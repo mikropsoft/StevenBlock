@@ -1,5 +1,9 @@
 # 🛡️ StevenBlock: The Zero-Bloat Digital Guardian 🛡️
 
+<p align="center">
+  <img src="assets/cover.png" width="100%" alt="StevenBlock: systemless ad blocking for rooted Android with a WebUI, 7 curated blocklists and your own domain rules">
+</p>
+
 ![Downloads](https://img.shields.io/github/downloads/Magisk-Modules-Alt-Repo/StevenBlock/total?color=green&style=for-the-badge)
 ![Release](https://img.shields.io/github/v/release/Magisk-Modules-Alt-Repo/StevenBlock?style=for-the-badge)
 ![Stars](https://img.shields.io/github/stars/Magisk-Modules-Alt-Repo/StevenBlock?style=for-the-badge)
@@ -7,10 +11,6 @@
 ![Magisk](https://img.shields.io/badge/Magisk-8A2BE2?style=for-the-badge&logo=magisk&logoColor=white)
 ![KernelSU](https://img.shields.io/badge/KernelSU-199116?style=for-the-badge&logo=kernelsu&logoColor=white)
 ![APatch](https://img.shields.io/badge/APatch-3086F8?style=for-the-badge&logo=apatch&logoColor=white)
-
-<p align="center">
-  <img src="assets/cover.png" width="100%" alt="StevenBlock: systemless ad blocking for rooted Android with a WebUI, 7 curated blocklists and your own domain rules">
-</p>
 
 Welcome to **StevenBlock** — the zero-bloat ad blocker for rooted Android. 🚀
 
