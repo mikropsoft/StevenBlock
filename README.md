@@ -8,19 +8,15 @@
 ![KernelSU](https://img.shields.io/badge/KernelSU-199116?style=for-the-badge&logo=kernelsu&logoColor=white)
 ![APatch](https://img.shields.io/badge/APatch-3086F8?style=for-the-badge&logo=apatch&logoColor=white)
 
-Welcome to **StevenBlock v3.0** — the zero-bloat ad blocker for rooted Android. Reboot-free, and now downloading through Android's own network stack, with pause, notifications and backups. 🚀
+Welcome to **StevenBlock** — the zero-bloat ad blocker for rooted Android. 🚀
 
 StevenBlock blocks ads, trackers and malware **across your entire device** with one carefully built `/system/etc/hosts` file. Your root manager mounts it **systemlessly**, so `/system` is never touched. There is no VPN to keep alive, no extra app to install and **no background process unless you ask for one** — just a clean hosts file and a polished WebUI to control it.
 
 Pick one of **7 curated main lists**, stack **14 optional add-ons** or **your own lists** on top, write **Allow / Block rules** with wildcard support, and watch every step in real time. With **⚡ live apply**, most changes are active the moment you tap — no reboot. Every change is downloaded, verified, optimized and installed with **automatic backups, checksums and rollback**, so a bad download can never leave you with a broken hosts file. 🛟
 
-> [!NOTE]
-> **New in v3.0:** 🌐 downloads through Android's own network stack (the network's DNS, TLS 1.3 and the system certificates), ⏸️ pause for 5 minutes, 15 minutes or an hour, 🔔 optional notifications, 💾 backup and restore of your whole setup, 🛡️ essential domains that no list can block, 🧯 unusual list updates held back for review and 🧩 a one-tap fix for conflicting modules. Coming from v2.0 or v1.0? Your lists, rules and settings are kept — read [⬆️ Upgrading](#upgrading).
-
 ## 📑 Table of Contents
 
 - [🚀 Why StevenBlock](#why-stevenblock)
-- [✨ What's New in v3.0](#whats-new)
 - [⚖️ How It Compares](#how-it-compares)
 - [🎯 Blocklists](#blocklists)
 - [➕ Add-ons](#add-ons)
@@ -33,7 +29,7 @@ Pick one of **7 curated main lists**, stack **14 optional add-ons** or **your ow
 - [🛟 Safety Net](#safety-net)
 - [🔒 Privacy & Security](#privacy-security)
 - [💻 Command Line](#command-line)
-- [⬆️ Upgrading](#upgrading)
+- [⬆️ Updating](#updating)
 - [🗑️ Uninstall](#uninstall)
 - [🧠 FAQ](#faq)
 - [🩺 Troubleshooting](#troubleshooting)
@@ -50,7 +46,7 @@ Pick one of **7 curated main lists**, stack **14 optional add-ons** or **your ow
 
 - **🖥️ A real WebUI.** Switch lists, toggle add-ons, manage domain rules, look up domains, check your setup's health and read logs from a fast, modern interface with dark and light themes. It opens right inside KernelSU, KernelSU Next, SukiSU and APatch, and from the Action button on Magisk.
 - **⚡ Live apply.** StevenBlock writes changes straight into the hosts file that is already mounted, then checks that Android really sees them. In most setups a new list or rule is active immediately. When that isn't possible, StevenBlock says so and asks for a reboot — it never pretends.
-- **🔋 Zero-bloat by default.** Blocking is a static hosts file. The local WebUI server only runs while you use it and shuts itself down after 10 minutes without activity. The only optional background process is the auto-update scheduler, and it is off until you turn it on.
+- **🔋 Zero-bloat by default.** Blocking is a static hosts file. The local WebUI server only runs while you use it and shuts itself down after 10 minutes without activity. Small helpers only run for features you turn on: the auto-update scheduler, a timer while blocking is paused, and one check after boot when notifications are on.
 - **🎯 7 curated main lists.** From the gentle, battle-tested StevenBlack list to HaGeZi Ultimate, each with a clear strength level, live entry count and last-update date.
 - **➕ 14 add-ons and your own lists.** Stack content categories, security feeds and device tracker lists on top of your main list, or add any HTTPS hosts list by its address. Duplicates across lists are merged automatically.
 - **🧩 Smart domain rules.** Always allow a domain a list blocks by mistake, allow a whole domain with `*.example.com`, or block one the lists miss. Paste a full URL and StevenBlock extracts the domain for you.
@@ -64,26 +60,6 @@ Pick one of **7 curated main lists**, stack **14 optional add-ons** or **your ow
 - **🔗 Works with or without a metamodule.** At every boot StevenBlock checks that Android really uses its hosts file. If your root manager didn't mount it, StevenBlock mounts it itself.
 - **🔒 Private by design.** Local only, token-protected, zero telemetry, and the WebUI loads nothing from the internet — not even fonts.
 - **🛡️ Safe by construction.** Every entry from every list is rewritten to `0.0.0.0`, so a list can only ever block a domain — it can never redirect you somewhere else.
-
-<a id="whats-new"></a>
-
-## ✨ What's New in v3.0
-
-| | v2.0 | v3.0 |
-|---|---|---|
-| **Downloads** | ⬇️ `curl` or BusyBox `wget` | 🌐 Android's own network stack, with `curl` and BusyBox `wget` as fallbacks |
-| **DNS for downloads** | ⚠️ BusyBox `wget` used its own lookup, which some networks block | ✅ The network's DNS, like every app |
-| **Secure connections** | ⚠️ BusyBox `wget`: TLS 1.2 only, no certificate check | ✅ TLS 1.3 (Android 10 and newer) and the system certificates |
-| **Compressed transfers** | 🗜️ Only with `curl` | 🗜️ On every device with the built-in downloader |
-| **Taking a break** | ⏻ Disable, then remember to enable | ⏸️ Pause for 5 minutes, 15 minutes or an hour |
-| **Notifications** | — | 🔔 Optional: updates, held updates, ended pauses, overrides after a reboot |
-| **Backups** | 📤 Rules only | 💾 Your whole setup: main list, add-ons, own lists, rules and settings |
-| **Never blocked** | 🔏 Your Private DNS provider | 🛡️ Also connectivity checks, push notifications, Play services, time sync and your list servers |
-| **Unusual updates** | — | 🧯 Held back until you confirm them |
-| **Conflicting modules** | ⚠️ A warning | 🧩 Turn them off with one tap |
-| **Download errors** | 🌐 “No connection” for everything | 🌐 DNS, TLS and connection problems are told apart |
-
-The full list of changes and fixes is in [CHANGELOG.md](CHANGELOG.md).
 
 <a id="how-it-compares"></a>
 
@@ -189,13 +165,12 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 3. **☕ Sit back.** The installer runs on its own:
    - ✅ detects your root manager, BusyBox and downloader,
    - 🧩 warns you about conflicting hosts blockers (installation continues),
-   - 🧹 moves v1.0 data to the new layout and removes leftovers from older versions,
    - ⬇️ downloads, verifies and installs **StevenBlack Main** — or rebuilds your existing setup without downloading anything.
 4. **🔁 Reboot.** Installing or updating the module itself is the one thing that always needs a restart.
 5. **🖥️ Open the WebUI** — see [📱 Compatibility](#compatibility) for your root manager.
 
 > [!TIP]
-> **No internet during install? No problem.** StevenBlock writes a clean localhost-only hosts file and finishes the installation anyway. After you reboot, it retries the download automatically as soon as you're online — at this boot and at every later one — and you can also tap **⬇️ Download now** in the WebUI.
+> **No internet during install? No problem.** StevenBlock writes a clean localhost-only hosts file and finishes the installation anyway. After you reboot it tries the download again by itself, a few times at every boot, and you can always tap **⬇️ Download now** in the WebUI.
 
 > [!NOTE]
 > Updating keeps your main list, add-ons, custom lists, domain rules, settings and your enabled or disabled state.
@@ -260,15 +235,15 @@ Links to the developer's GitHub and the Telegram group, plus the blocklist and f
 
 ## ⚡ Live Apply
 
-In v1.0 every change needed a reboot. Since v2.0, StevenBlock removes that wait whenever your device allows it:
+Most changes take effect right away, without a reboot, whenever your device allows it:
 
 1. **✍️ Write in place.** The new hosts file is first built and checked next to the old one, then written into the very file that is already mounted over `/system/etc/hosts`. Everything that reads the hosts file sees the new content right away.
 2. **🔍 Check the result.** StevenBlock compares the live `/system/etc/hosts` with its own file. Only when they match does it report **Active now**.
 3. **🔗 Mount directly if needed.** If Android is using a stale copy — some metamodules mount a copy made at install time — and no other module provides a hosts file, StevenBlock bind-mounts its own file.
-4. **🔁 Fall back honestly.** If none of that works, for example because another module owns the hosts file, you get the familiar **🟡 Reboot required** banner. Your change is saved either way.
+4. **🔁 Fall back honestly.** If none of that works, for example because another module owns the hosts file, you get the **🟡 Reboot required** banner. Your change is saved either way.
 
 - 🧽 After a live change StevenBlock asks Android to flush its DNS cache where the system supports it. Apps that were already open can hold on to old answers for a little while — close and reopen them if a change doesn't seem to arrive.
-- 🧱 **Prefer the classic behaviour?** Turn **⚡ Live apply** off in **⚙️ Settings**. StevenBlock then swaps the hosts file atomically and waits for a reboot, exactly like v1.0.
+- 🧱 **Prefer changes to wait for a reboot?** Turn **⚡ Live apply** off in **⚙️ Settings**. StevenBlock then swaps the hosts file atomically, and the change takes effect after the next reboot.
 - 📦 Installing or updating the module itself always needs a reboot, because your root manager only activates new module files at boot.
 
 <a id="auto-update"></a>
@@ -407,35 +382,14 @@ SB='sh /data/adb/modules/stevenblock/sb.sh'
 su -c "$SB update" && su -c "$SB wait 300"
 ```
 
-<a id="upgrading"></a>
+<a id="updating"></a>
 
-## ⬆️ Upgrading
+## ⬆️ Updating
 
-### From v2.0
+Your root manager shows new releases on the StevenBlock card. You can also install the new zip over the installed module by hand. Either way, reboot once afterwards.
 
-Install v3.0 over v2.0 and reboot. Your main list, add-ons, custom lists, domain rules and settings are kept, and nothing is downloaded again.
-
-- 🔔 **New defaults:** notifications are **off**. Turn them on in **⚙️ Settings**.
-- 🌐 **Downloads change automatically.** The built-in downloader replaces `curl` and BusyBox `wget`, which stay as fallbacks. On devices without `curl`, hBlock works again on Android 10 and newer.
-- 🧹 The `hosts.original` copy that earlier versions kept in `/data/adb/stevenblock/backup/` was never used and is removed during installation.
-
-### From v1.0
-
-Install v3.0 over v1.0 and reboot. That's it.
-
-- ♻️ **Everything is kept:** your main list, your domain rules and your enabled or disabled state. The cached list is moved to the new layout, so nothing is downloaded again.
-- ⚡ **New defaults:** live apply is **on**, auto-update is **off**, and no add-ons are selected.
-- 🧾 **The hosts file has no comment header anymore.** It now contains the two localhost lines and block entries only, which lets StevenBlock verify every single line.
-- 🗂️ **Backups are compressed** and taken before list changes. Rule changes can always be undone by removing the rule, so they no longer create a backup.
-- 🔁 The WebUI keeps working until you reboot, still on v1.0. After the reboot you're on v3.0.
-
-### From v5.0
-
-StevenBlock v1.0 was a complete rewrite of v5.0, and v3.0 builds on it. Its version code (3000) is higher than v5.0's (500), so your root manager offers it as a normal update.
-
-- 🧹 The v5.0 files `config.txt`, `hosts.bak` and `hosts.tmp` in `/data/adb/stevenblock/` are removed automatically during installation.
-- 🎯 Energized lists are no longer offered, so every v5.0 user starts with **StevenBlack Main**. Switch to any other list from the WebUI.
-- 🖥️ The terminal menu and the volume-key installer are gone. Everything is managed from the WebUI or the [💻 command line](#command-line).
+- ♻️ **Everything is kept:** your main list, add-ons, custom lists, domain rules, settings and your enabled or disabled state. Nothing is downloaded again.
+- 📝 **What changed** is listed in [CHANGELOG.md](CHANGELOG.md).
 
 <a id="uninstall"></a>
 
@@ -458,7 +412,7 @@ Please don't. Only one module can provide `/system/etc/hosts`, so two hosts-base
 </details>
 
 <details>
-<summary>❔ Do my changes still need a reboot?</summary>
+<summary>❔ Do my changes need a reboot?</summary>
 
 Usually not. With **⚡ live apply**, StevenBlock writes into the hosts file that is already mounted and then checks that Android really sees the new content. You only need a reboot when that check fails — typically because another module provides the hosts file — when you turned live apply off, or after installing or updating the module itself. The WebUI always tells you which case you're in. See [⚡ Live Apply](#live-apply).
 
@@ -516,14 +470,14 @@ No. Recent releases of these root managers only mount module files through a met
 <details>
 <summary>❔ Does StevenBlock slow down my phone or drain my battery?</summary>
 
-No background service runs for blocking — it's a static file read by Android's resolver. Downloading and processing a list takes a few seconds and only happens when you switch or update. The WebUI server only runs while you use it. If you turn on auto-update, one sleeping shell process wakes up every 15 minutes for a moment; without it, nothing runs at all.
+No background service runs for blocking — it's a static file read by Android's resolver. Downloading and processing a list takes a few seconds and only happens when you switch or update. The WebUI server only runs while you use it. Optional helpers only run for the features that need them: with auto-update on, one sleeping shell process wakes up every 15 minutes for a moment; a pause keeps a small timer until it ends; and with notifications on, one check runs shortly after boot. Without them, nothing runs at all.
 
 </details>
 
 <details>
 <summary>❔ How much storage does it use?</summary>
 
-Roughly the size of your hosts file plus a cache of similar size and three compressed backups. In our measurement with HaGeZi Ultimate, the current data layout used about 17 MB where v1.0 used about 56 MB.
+Roughly the size of your hosts file plus a cache of similar size and three compressed backups — about 17 MB with HaGeZi Ultimate in our measurement.
 
 </details>
 
