@@ -2,8 +2,8 @@
   'use strict';
 
   const MOD = '/data/adb/modules/stevenblock';
-  const VERSION = 'v2.0';
-  const VERSION_CODE = 2000;
+  const VERSION = 'v3.0';
+  const VERSION_CODE = 3000;
   const RULE_MAX = 1000;
   const LEVEL = { green: '🟢', blue: '🔵', yellow: '🟡', orange: '🟠', red: '🔴' };
   const STEPS = [
@@ -29,9 +29,10 @@
   ];
   const ADDON_WARN = {
     dns: '🔐 Encrypted DNS bypass blocks public DNS-over-HTTPS servers, so browsers and apps fall back to the system resolver. Your Android Private DNS provider stays reachable automatically.',
-    heavy: '🐘 Threat Intelligence is very large. On some ROMs a hosts file with over a million entries makes DNS lookups slower.',
+    heavy: '🐘 Threat Intelligence is very large. On some ROMs a very large hosts file makes DNS lookups slower.',
     breaks: '👥 Social networks blocks the networks themselves. Their apps and websites stop working.'
   };
+  const PAUSE_CHOICES = [[5, '⏸️ 5 min'], [15, '⏸️ 15 min'], [60, '⏸️ 1 hour']];
   const AUTO_CHOICES = [[0, 'Off'], [1, 'Daily'], [3, '3 days'], [7, 'Weekly']];
   const AUTO_TEXT = { 0: 'Off', 1: 'Daily', 3: 'Every 3 days', 7: 'Weekly' };
   const POWER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2v8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 6.8a7.7 7.7 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -136,6 +137,20 @@
     const now = new Date();
     if (d.toDateString() === now.toDateString()) return timeFmt.format(d);
     return dayFmt.format(d) + ' ' + timeFmt.format(d).slice(0, 5);
+  }
+
+  function clock(sec) {
+    return timeFmt.format(new Date(sec * 1000)).slice(0, 5);
+  }
+
+  function maskHost(host) {
+    const s = String(host || '');
+    const parts = s.split('.');
+    return parts.length > 2 ? '*.' + parts.slice(-2).join('.') : s;
+  }
+
+  function isPaused(st) {
+    return !!st && !st.enabled && Number(st.paused) > 0;
   }
 
   function stripLead(msg) {
@@ -579,6 +594,7 @@
     if (st.setup === 'pending') return { cls: 'is-wait', e: '⏳', t: 'Setup pending' };
     if (st.setup === 'failed') return { cls: 'is-off', e: '❌', t: 'Setup failed' };
     if (st.reboot) return { cls: 'is-warn', e: '🟡', t: 'Reboot required' };
+    if (isPaused(st)) return { cls: 'is-warn', e: '⏸️', t: 'Paused' };
     if (!st.enabled) return { cls: 'is-off', e: '🔴', t: 'Disabled' };
     if (st.applied === 'overridden') return { cls: 'is-warn', e: '⚠️', t: 'Overridden' };
     if (st.applied === 'inactive') return { cls: 'is-off', e: '🔴', t: 'Not active' };
@@ -639,20 +655,26 @@
     let mode = '';
     if (st.reboot) mode = 'reboot';
     else if (st.setup !== 'ready' && !S.busy) mode = 'setup';
+    else if (isPaused(st)) mode = 'paused';
+    else if (st.applied === 'overridden' && st.enabled && st.setup === 'ready' && (st.conflictModules || []).length) mode = 'overridden';
     else if (st.applied === 'inactive' && st.enabled && st.setup === 'ready') mode = 'inactive';
     if (mode) {
       const texts = {
         reboot: ['🟡 Reboot to apply changes', '🟡 Reboot required'],
         inactive: ['🔴 Reboot to activate', '🔴 Not active'],
+        paused: ['⏸️ Paused until ' + (isPaused(st) ? clock(st.paused) : ''), '⏸️ Paused'],
+        overridden: ['⚠️ Another module overrides the hosts file', '⚠️ Overridden'],
         setup: st.setup === 'failed' ? ['❌ First download failed', '❌ Download failed'] : ['⏳ First list not downloaded', '⏳ Setup pending']
       };
-      alert.classList.toggle('is-info', mode === 'setup');
+      const buttons = { setup: ['⬇️ Download now', 'btn-primary'], paused: ['▶️ Resume now', 'btn-primary'], overridden: ['🧩 Fix it', 'btn-warn'] };
+      const b = buttons[mode] || ['🔁 Reboot now', 'btn-warn'];
+      alert.classList.toggle('is-info', mode === 'setup' || mode === 'paused');
       $('ribbon-long').textContent = texts[mode][0];
       $('ribbon-short').textContent = texts[mode][1];
-      $('ribbon-btn').textContent = mode === 'setup' ? '⬇️ Download now' : '🔁 Reboot now';
-      $('ribbon-btn').className = 'btn btn-xs ' + (mode === 'setup' ? 'btn-primary' : 'btn-warn');
+      $('ribbon-btn').textContent = b[0];
+      $('ribbon-btn').className = 'btn btn-xs ' + b[1];
       $('ribbon-btn').setAttribute('data-mode', mode);
-      $('ribbon-btn').disabled = S.busy && mode === 'setup';
+      $('ribbon-btn').disabled = S.busy && (mode === 'setup' || mode === 'paused' || mode === 'overridden');
       alert.hidden = false;
       nav.hidden = true;
     } else {
@@ -666,8 +688,11 @@
     if (st.setup !== 'ready') {
       count.appendChild(h('span', { class: 'num is-muted', text: '—' }));
       sub.textContent = st.setup === 'failed' ? 'The first download failed — tap Download now to retry' : 'Waiting for the first download';
-    } else if (!st.enabled) {
+    } else if (isPaused(st)) {
       count.appendChild(h('span', { class: 'num is-muted', text: 'Paused' }));
+      sub.textContent = 'Blocking turns back on at ' + clock(st.paused);
+    } else if (!st.enabled) {
+      count.appendChild(h('span', { class: 'num is-muted', text: 'Off' }));
       sub.textContent = st.reboot ? 'Blocking turns off after the reboot' : 'Blocking is turned off';
     } else {
       count.appendChild(h('span', { class: 'num', text: fmtNum(st.domains) }));
@@ -699,17 +724,26 @@
     const tgl = $('act-toggle');
     tgl.classList.toggle('is-danger', !!st.enabled);
     tgl.classList.toggle('is-on', !st.enabled);
-    $('toggle-label').textContent = st.enabled ? 'Disable Blocker' : 'Enable Blocker';
+    $('toggle-label').textContent = isPaused(st) ? 'Resume Blocker' : (st.enabled ? 'Disable Blocker' : 'Enable Blocker');
     let actNote = '🔄 Updates only download when a source list has changed.';
-    if (!st.enabled) actNote = '🔴 The blocker is off. Enable it to switch or update lists.';
+    if (isPaused(st)) actNote = '⏸️ Blocking is paused until ' + clock(st.paused) + '. Tap Resume Blocker to turn it back on now.';
+    else if (!st.enabled) actNote = '🔴 The blocker is off. Enable it to switch or update lists.';
     else if (isStale(st)) actNote = '🕒 Your lists are ' + staleDaysOf(st) + ' days old. Tap Update Lists, or turn on auto-update in Settings.';
     $('actions-note').textContent = actNote;
     $('lists-note').textContent = st.enabled
       ? 'Pick a blocklist. Stronger lists block more, but can break more.'
-      : '🔴 The blocker is off. Enable it in ⚡ Actions to switch or update lists.';
+      : (isPaused(st) ? '⏸️ Blocking is paused. Resume it to switch or update lists.' : '🔴 The blocker is off. Enable it in ⚡ Actions to switch or update lists.');
+    clearTimeout(pauseTimer);
+    if (isPaused(st)) {
+      const left = Math.max(5, Number(st.paused) - Number(st.now || nowSec()));
+      pauseTimer = setTimeout(() => {
+        if (!document.hidden && !S.gate) loadStatus();
+      }, Math.min(left * 1000 + 3000, 2147000000));
+    }
     applyBusy();
   }
 
+  let pauseTimer = 0;
   const cards = {};
   const rows = {};
 
@@ -768,7 +802,12 @@
     clear(c.date);
     c.count.className = '';
     const hasCount = l.count !== null && l.count !== undefined;
-    if (hasCount) {
+    c.blocked = l.usable === false;
+    if (c.blocked) {
+      c.count.textContent = '🔒 Needs TLS 1.3';
+      c.count.className = 'is-err';
+      c.date.textContent = 'Not supported by this device’s downloader';
+    } else if (hasCount) {
       c.count.textContent = '🔢 ' + fmtNum(l.count) + ' entries';
       c.date.textContent = '📅 ' + (l.date ? fmtDate(l.date) : 'Unknown');
     } else if (l.busy || !l.error) {
@@ -779,15 +818,15 @@
       c.count.className = 'is-err';
       c.date.textContent = '📅 ' + (l.date ? fmtDate(l.date) : 'Unknown');
     }
-    c.retry.classList.toggle('invisible', !(l.error && !l.busy));
+    c.retry.classList.toggle('invisible', c.blocked || !(l.error && !l.busy));
     c.retry.disabled = !!l.busy;
     const isActive = !!(L && L.active === l.id && (!st || st.setup === 'ready'));
     c.card.classList.toggle('is-active', isActive);
     c.use.hidden = isActive;
     c.active.hidden = !isActive;
     const enabled = st ? st.enabled : (L ? L.enabled : true);
-    c.use.disabled = S.busy || S.syncBusy || !enabled;
-    c.use.title = !enabled ? 'Enable the blocker first' : '';
+    c.use.disabled = S.busy || S.syncBusy || !enabled || c.blocked;
+    c.use.title = c.blocked ? 'This list needs TLS 1.3, which the downloader on this device can’t use' : (!enabled ? 'Enable the blocker first' : '');
   }
 
   function activeAddonIds() {
@@ -1031,7 +1070,7 @@
     $('rules-import').disabled = busy;
     $('logs-clear').disabled = false;
     Object.keys(cards).forEach((id) => {
-      cards[id].use.disabled = busy || !enabled;
+      cards[id].use.disabled = busy || !enabled || !!cards[id].blocked;
     });
     Object.keys(rows).forEach((id) => {
       rows[id].sw.disabled = addonsLocked();
@@ -1046,7 +1085,8 @@
     for (let i = 0; i < lk.length; i++) lk[i].disabled = busy;
     if (st) {
       const rb = $('ribbon-btn');
-      if (rb.getAttribute('data-mode') === 'setup') rb.disabled = busy;
+      const rm = rb.getAttribute('data-mode');
+      if (rm === 'setup' || rm === 'paused' || rm === 'overridden') rb.disabled = busy;
     }
   }
 
@@ -1281,7 +1321,10 @@
     let actions = gotIt();
     const body = [para(msg, 'center')];
     if (op.state === 'success') {
-      if (op.code === 'up_to_date') title = 'Already up to date';
+      if (op.code === 'held') {
+        icon = '⚠️';
+        title = 'Update held back';
+      } else if (op.code === 'up_to_date') title = 'Already up to date';
       else if (op.code === 'unchanged') title = 'Nothing to change';
       else if (op.kind === 'update' || op.kind === 'auto') title = 'Lists updated';
       else if (op.kind === 'addons') title = 'Add-ons applied';
@@ -1294,6 +1337,13 @@
         ];
       } else if (op.live) {
         body.push(note('⚡ Applied live. Apps that were already open may need a restart to notice.'));
+      }
+      if (op.held) {
+        body.push(note('🛡️ A sudden jump in size usually means a list was broken or replaced on its way to you. Install it only if you expect the change.', 'warn'));
+        actions = [
+          { label: '⏰ Later', class: 'btn-ghost', onClick: () => Modal.close() },
+          { label: '⬇️ Install anyway', class: 'btn-warn', onClick: installHeld }
+        ];
       }
     } else if (op.state === 'cancelled') {
       icon = '✖️';
@@ -1396,6 +1446,12 @@
     if (!st || !st.enabled || S.busy) return null;
     const ready = st.setup === 'ready';
     return startJob(ready ? 'update' : 'setup', 'update', [], { list: st.list, phase: ready ? 'check' : 'prepare' });
+  }
+
+  function installHeld() {
+    const st = S.status;
+    if (!st || !st.enabled || S.busy) return null;
+    return startJob('update', 'update', ['force'], { list: st.list, phase: 'check' });
   }
 
   async function applyAddons() {
@@ -1509,14 +1565,80 @@
     }
   }
 
+  async function pauseBlocker(minutes) {
+    if (S.busy || S.syncBusy) return;
+    setSyncBusy(true);
+    const r = await api('pause', [minutes]);
+    setSyncBusy(false);
+    toast(r.message, r.ok ? 'warn' : 'err');
+    refreshAll();
+  }
+
+  async function resumeBlocker() {
+    if (S.busy || S.syncBusy) return;
+    setSyncBusy(true);
+    const r = await api('resume');
+    setSyncBusy(false);
+    if (r.ok && r.code === 'started') {
+      S.opView = true;
+      handleOp(r.data.op);
+      schedulePoll(400);
+    } else {
+      toast(r.message, r.ok ? 'ok' : 'err');
+    }
+    refreshAll();
+  }
+
+  async function resolveConflicts() {
+    const st = S.status;
+    const mods = (st && st.conflictModules) || [];
+    if (!mods.length || S.busy || S.syncBusy) return;
+    const names = mods.map((m) => m.name).join(', ');
+    const them = plural(mods.length, 'it', 'them');
+    const ok = await confirmBox({
+      icon: '🧩',
+      title: 'Turn off ' + names + '?',
+      body: [para(names + ' also ' + plural(mods.length, 'replaces', 'replace') + ' /system/etc/hosts, so StevenBlock can’t block anything. Turn ' + them + ' off to let StevenBlock take over. You can turn ' + them + ' back on in your root manager.', 'center')],
+      ok: '⏻ Turn off',
+      okClass: 'btn-warn'
+    });
+    if (!ok) return;
+    Modal.close();
+    setSyncBusy(true);
+    let last = null;
+    for (let i = 0; i < mods.length; i++) {
+      last = await api('conflict-disable', [mods[i].id]);
+      if (!last.ok) break;
+    }
+    setSyncBusy(false);
+    if (last) toast(last.message, last.ok ? 'ok' : 'err');
+    refreshAll();
+  }
+
   async function toggleBlocker() {
     const st = S.status;
     if (!st || S.busy || S.syncBusy) return;
+    if (isPaused(st)) {
+      resumeBlocker();
+      return;
+    }
     if (st.enabled) {
+      const body = [para('Ads and trackers won’t be blocked ' + (st.live ? 'from now on' : 'after the next reboot') + '. Your lists and domain rules are kept, so you can turn it back on anytime.', 'center')];
+      if (st.live && st.applied === 'applied' && st.setup === 'ready') {
+        body.push(para('⏸️ Or pause it for a while. Blocking turns back on by itself:', 'fine'));
+        body.push(h('div', { class: 'lk-actions' }, PAUSE_CHOICES.map((c) => {
+          const b = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: c[1] });
+          b.addEventListener('click', () => {
+            Modal.close();
+            pauseBlocker(c[0]);
+          });
+          return b;
+        })));
+      }
       const ok = await confirmBox({
         iconNode: powerIcon(),
         title: 'Disable StevenBlock?',
-        body: [para('Ads and trackers won’t be blocked ' + (st.live ? 'from now on' : 'after the next reboot') + '. Your lists and domain rules are kept, so you can turn it back on anytime.', 'center')],
+        body: body,
         ok: 'Disable',
         okClass: 'btn-danger',
         power: true
@@ -1568,8 +1690,9 @@
   function statusRows(st) {
     const addons = st.addons || [];
     const mounts = { manager: 'Root manager', self: 'StevenBlock (direct)', conflict: 'Another module', failed: '❌ Mount failed' };
+    const guarded = st.stats ? Number(st.stats.guarded) || 0 : 0;
     return [
-      ['🛡️ Blocker', st.enabled ? '🟢 On' : '🔴 Off'],
+      ['🛡️ Blocker', st.enabled ? '🟢 On' : (isPaused(st) ? '⏸️ Paused until ' + clock(st.paused) : '🔴 Off')],
       ['📋 Active list', st.listName || '—'],
       ['🎚️ Level', (LEVEL[st.level] || '') + ' ' + (st.levelText || '')],
       ['➕ Add-ons', addons.length ? addons.map((a) => a.name).join(', ') : 'None'],
@@ -1579,10 +1702,12 @@
       ['🕒 Last update', st.updated && st.setup === 'ready' ? stampFmt.format(new Date(st.updated * 1000)) + ' · ' + ago(st.updated) : 'Never'],
       ['🔄 Auto-update', (AUTO_TEXT[st.autoupdate] || 'Off') + (st.autoupdate ? (st.sched ? ' · running' : ' · starts at boot') : '')],
       ['⚡ Live apply', st.live ? 'On' : 'Off'],
+      ['🔔 Notifications', st.notify ? 'On' : 'Off'],
       ['🔁 Reboot pending', st.reboot ? '🟡 Yes' : 'No'],
       ['🧪 Applied', appliedText(st.applied)[0]],
       ['🔗 Mounted by', mounts[st.mount] || '—'],
       ['🔏 Private DNS', st.guard ? st.guard + ' (protected)' : 'No provider hostname set'],
+      ['🛡️ Kept reachable', guarded ? fmtNum(guarded) + ' essential ' + plural(guarded, 'domain', 'domains') + ' from your lists' : 'None of your lists block an essential domain'],
       ['🧾 Hosts file', fmtMB(st.hostsSize)],
       ['🧰 Root manager', (st.manager || 'Unknown') + (st.managerVersion ? ' ' + st.managerVersion : '')],
       ['📦 Module version', (st.version || VERSION) + ' (' + (st.versionCode || VERSION_CODE) + ')'],
@@ -1604,9 +1729,15 @@
     const st = r.data;
     const list = h('div', { class: 'kv-list' }, statusRows(st).map((row) => h('div', { class: 'kv' }, h('span', { class: 'k', text: row[0] }), h('span', { class: 'v', text: row[1] }))));
     const body = [list];
-    if (st.conflicts && st.conflicts.length) {
-      const names = st.conflicts.map((c) => (c === 'hosts' ? 'Systemless hosts' : c)).join(', ');
-      body.push(note('⚠️ These modules also replace /system/etc/hosts: ' + names + '. Disable them so StevenBlock can work.', 'warn'));
+    const mods = st.conflictModules || [];
+    if (mods.length) {
+      body.push(note('⚠️ These modules also replace /system/etc/hosts: ' + mods.map((m) => m.name).join(', ') + '. Turn them off so StevenBlock can work.', 'warn'));
+      const fix = h('button', { class: 'btn btn-xs btn-warn', type: 'button', text: '⏻ Turn ' + plural(mods.length, 'it', 'them') + ' off' });
+      fix.addEventListener('click', () => {
+        Modal.close();
+        resolveConflicts();
+      });
+      body.push(h('div', { class: 'lk-actions' }, fix));
     }
     if (st.adaway) body.push(note('⚠️ AdAway is installed. Don’t use its root or systemless mode together with StevenBlock.', 'warn'));
     if (st.applied === 'pending') body.push(note('🔁 Your latest changes are saved and become active after a reboot.'));
@@ -1666,13 +1797,189 @@
       h('div', { class: 'set-desc', text: 'Check your lists on a schedule and download only what changed. While it is on, one small sleeping process wakes up every 15 minutes to see whether a check is due.' }),
       seg
     );
+    const notify = switchRow('🔔 Notifications', 'Get a notification when an automatic update finishes or fails, when an update is held back, when a pause ends, or when another module overrides StevenBlock after a reboot.', !!st.notify, async (sw) => {
+      const next = sw.getAttribute('aria-checked') !== 'true';
+      sw.disabled = true;
+      const r = await saveSetting('notify', next ? 1 : 0);
+      sw.disabled = false;
+      if (r.ok) sw.setAttribute('aria-checked', next ? 'true' : 'false');
+    });
+    const exportBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '📤 Export backup' });
+    const restoreBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '📥 Restore backup' });
+    exportBtn.addEventListener('click', exportBackup);
+    restoreBtn.addEventListener('click', restoreBackup);
+    restoreBtn.disabled = S.busy || S.syncBusy;
+    const backup = h('div', { class: 'set-block' },
+      h('div', { class: 'set-name', text: '💾 Backup' }),
+      h('div', { class: 'set-desc', text: 'Save your main list, add-ons, your own lists, rules and settings as text, and restore them on this or another device.' }),
+      h('div', { class: 'lk-actions' }, exportBtn, restoreBtn)
+    );
     Modal.show({
       icon: '⚙️',
       title: 'Settings',
-      body: [live, auto, note('🌙 The sun and moon button at the top switches between the dark and light theme.')],
+      body: [live, notify, auto, backup, note('🌙 The sun and moon button at the top switches between the dark and light theme.')],
       view: 'settings',
       actions: gotIt()
     });
+  }
+
+  async function exportBackup() {
+    const r = await api('backup');
+    if (!r.ok) {
+      toast(r.message, 'err');
+      return;
+    }
+    textSheet({ icon: '💾', title: 'Backup', text: (r.data && r.data.text) || '', hint: 'Keep this text somewhere safe. Paste it into 📥 Restore backup to bring your setup back.' });
+  }
+
+  function parseBackup(text) {
+    const out = { ok: false, list: '', addons: null, sources: [], settings: {}, allow: [], block: [], skipped: 0 };
+    const seen = {};
+    String(text || '').split(/\r?\n/).forEach((raw) => {
+      const line = raw.trim();
+      if (!line) return;
+      const parts = line.split(/\s+/);
+      const key = parts[0].toLowerCase();
+      if (key === 'stevenblock-backup') {
+        out.ok = parts[1] === '1';
+        return;
+      }
+      if (key === 'list' && parts.length === 2 && /^[a-z0-9-]+$/.test(parts[1])) {
+        out.list = parts[1];
+        return;
+      }
+      if (key === 'addons') {
+        out.addons = parts.slice(1).filter((x) => /^[a-z0-9-]+$/.test(x));
+        return;
+      }
+      if (key === 'source' && /^c-[0-9a-f]{8}$/.test(parts[1] || '')) {
+        const u = checkUrl(parts[2] || '');
+        if (u.url) {
+          out.sources.push({ id: parts[1], url: u.url, name: parts.slice(3).join(' ') });
+          return;
+        }
+      }
+      if (key === 'set' && parts.length === 3) {
+        const v = Number(parts[2]);
+        if ((parts[1] === 'live' || parts[1] === 'notify') && (v === 0 || v === 1)) {
+          out.settings[parts[1]] = v;
+          return;
+        }
+        if (parts[1] === 'autoupdate' && [0, 1, 3, 7].indexOf(v) >= 0) {
+          out.settings.autoupdate = v;
+          return;
+        }
+      }
+      if ((key === 'allow' || key === 'block') && parts.length === 2) {
+        const r = extractDomain(parts[1], key);
+        if (!r.err && !seen[r.domain]) {
+          seen[r.domain] = true;
+          out[key].push(r.domain);
+          return;
+        }
+      }
+      out.skipped++;
+    });
+    return out;
+  }
+
+  function restoreBackup() {
+    if (S.busy || S.syncBusy) return;
+    let mode = 'replace';
+    const ta = h('textarea', { class: 'area', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', 'aria-label': 'Backup to restore', placeholder: 'stevenblock-backup 1\nlist stevenblack\naddons hz-doh\nallow example.com' });
+    const info = h('p', { class: 'fine', text: 'Paste the text from 📤 Export backup.' });
+    const refresh = () => {
+      const p = parseBackup(ta.value);
+      if (!ta.value.trim()) {
+        info.textContent = 'Paste the text from 📤 Export backup.';
+        info.className = 'fine';
+      } else if (!p.ok) {
+        info.textContent = '🚫 This isn’t a StevenBlock backup.';
+        info.className = 'fine is-err';
+      } else {
+        const parts = [];
+        if (p.list) parts.push('📋 ' + listName(p.list));
+        if (p.addons) parts.push('➕ ' + p.addons.length + ' ' + plural(p.addons.length, 'add-on', 'add-ons'));
+        if (p.sources.length) parts.push('🔗 ' + p.sources.length + ' ' + plural(p.sources.length, 'own list', 'own lists'));
+        parts.push('✅ ' + p.allow.length + ' · ⛔ ' + p.block.length);
+        if (p.skipped) parts.push('🚫 ' + p.skipped + ' skipped');
+        info.textContent = parts.join(' · ');
+        info.className = 'fine is-ok';
+      }
+      return p;
+    };
+    ta.addEventListener('input', refresh);
+    const submit = async () => {
+      const p = refresh();
+      if (!p.ok) {
+        info.textContent = '🚫 This isn’t a StevenBlock backup.';
+        info.className = 'fine is-err';
+        return;
+      }
+      const sure = await confirmBox({
+        icon: '📥',
+        title: 'Restore this backup?',
+        body: [para('Your settings, your own lists and the main list with its add-ons are taken from the backup. ' + (mode === 'replace' ? 'Your current rules are replaced.' : 'The rules from the backup are added to your current ones.'), 'center')],
+        ok: '📥 Restore'
+      });
+      if (!sure) return;
+      Modal.close();
+      runRestore(p, mode);
+    };
+    Modal.show({
+      icon: '📥',
+      title: 'Restore backup',
+      body: [
+        ta,
+        info,
+        h('div', { class: 'set-desc', text: 'What should happen to your current rules?' }),
+        segmented([['replace', '♻️ Replace all'], ['merge', '➕ Keep and add']], mode, (v) => { mode = v; })
+      ],
+      view: 'restore',
+      actions: [
+        { label: '↩️ Not now', class: 'btn-ghost', onClick: () => Modal.close() },
+        { label: '📥 Restore', class: 'btn-primary', onClick: submit }
+      ]
+    });
+  }
+
+  async function runRestore(p, mode) {
+    setSyncBusy(true);
+    const problems = [];
+    const keys = ['live', 'autoupdate', 'notify'];
+    for (let i = 0; i < keys.length; i++) {
+      if (p.settings[keys[i]] === undefined) continue;
+      const r = await api('set', [keys[i], String(p.settings[keys[i]])]);
+      if (!r.ok) problems.push(r.message);
+    }
+    const ids = {};
+    const known = {};
+    ((S.lists && S.lists.addons) || []).forEach((a) => {
+      if (a.custom && a.url) known[a.url] = a.id;
+    });
+    for (let i = 0; i < p.sources.length; i++) {
+      const s = p.sources[i];
+      if (known[s.url]) {
+        ids[s.id] = known[s.url];
+        continue;
+      }
+      const r = await api('source-add', [s.url, s.name, 'register']);
+      if (r.ok && r.data && r.data.id) ids[s.id] = r.data.id;
+      else problems.push(r.message);
+    }
+    const rules = await sendImport(p.allow, p.block, mode);
+    if (rules && rules.data) takeRules(rules.data);
+    if (rules && !rules.ok && rules.code !== 'import_nothing') problems.push(rules.message);
+    setSyncBusy(false);
+    renderRules();
+    if (problems.length) toast(problems[0], 'warn');
+    if (p.list) {
+      const addons = (p.addons || []).map((id) => ids[id] || id);
+      await startJob('apply', 'restore', [p.list, addons.join(',')], { list: p.list });
+    } else {
+      if (!problems.length) toast('📥 Backup restored.', 'ok');
+      refreshAll();
+    }
   }
 
   function diagIcon(level) {
@@ -1727,7 +2034,8 @@
       out.push('', 'Recent log');
       logs.forEach((l) => out.push(new Date(l.t * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' ' + l.l + ' ' + l.m));
     }
-    return out.join('\n');
+    const text = out.join('\n');
+    return st.guard ? text.split(st.guard).join(maskHost(st.guard)) : text;
   }
 
   async function showReport(diag) {
@@ -1737,7 +2045,7 @@
       return;
     }
     await loadLogs();
-    textSheet({ icon: '📋', title: 'Report', text: reportText(r.data, diag), hint: 'Paste this into a bug report. It holds no personal data — only StevenBlock’s own state.' });
+    textSheet({ icon: '📋', title: 'Report', text: reportText(r.data, diag), hint: 'Paste this into a bug report. Your Private DNS address is shortened. The log part can include domains from your rules, so look it over before sharing.' });
   }
 
   async function repairFlow() {
@@ -1908,7 +2216,7 @@
     box.hidden = false;
     let cls = 'lookup';
     if (d.type === 'domain' && d.status === 'blocked') cls += ' is-blocked';
-    else if (d.type === 'domain' && (d.status === 'clear' || d.status === 'allowed')) cls += ' is-clear';
+    else if (d.type === 'domain' && (d.status === 'clear' || d.status === 'allowed' || d.status === 'protected')) cls += ' is-clear';
     box.className = cls;
     box.appendChild(h('div', { class: 'lk-msg', text: r.message }));
     if (d.applied === 'pending') box.appendChild(h('div', { class: 'lk-sub', text: '🟡 This reflects your saved setup. It becomes active after a reboot.' }));
@@ -2060,27 +2368,29 @@
     return last;
   }
 
+  function segmented(items, current, onPick) {
+    const box = h('div', { class: 'seg seg-2', role: 'tablist' });
+    items.forEach((it) => {
+      const b = h('button', { class: 'seg-btn' + (it[0] === current ? ' is-on' : ''), type: 'button', role: 'tab', 'aria-selected': it[0] === current ? 'true' : 'false', text: it[1] });
+      b.addEventListener('click', () => {
+        for (let i = 0; i < box.children.length; i++) {
+          box.children[i].classList.toggle('is-on', box.children[i] === b);
+          box.children[i].setAttribute('aria-selected', box.children[i] === b ? 'true' : 'false');
+        }
+        onPick(it[0]);
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
   function importRules() {
     if (S.busy || S.syncBusy) return;
     let mode = 'merge';
     let fallback = S.tab;
     const ta = h('textarea', { class: 'area', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', 'aria-label': 'Rules to import', placeholder: 'allow example.com\nallow *.cdn.example.com\nblock ads.example.net\n\nPlain domains, one per line, work too.' });
     const info = h('p', { class: 'fine', text: 'Paste an exported list, or one domain per line.' });
-    const seg = (items, current, onPick) => {
-      const box = h('div', { class: 'seg seg-2', role: 'tablist' });
-      items.forEach((it) => {
-        const b = h('button', { class: 'seg-btn' + (it[0] === current ? ' is-on' : ''), type: 'button', role: 'tab', 'aria-selected': it[0] === current ? 'true' : 'false', text: it[1] });
-        b.addEventListener('click', () => {
-          for (let i = 0; i < box.children.length; i++) {
-            box.children[i].classList.toggle('is-on', box.children[i] === b);
-            box.children[i].setAttribute('aria-selected', box.children[i] === b ? 'true' : 'false');
-          }
-          onPick(it[0]);
-        });
-        box.appendChild(b);
-      });
-      return box;
-    };
+    const seg = segmented;
     const refresh = () => {
       const p = parseRules(ta.value, fallback);
       if (!ta.value.trim()) {
@@ -2306,6 +2616,8 @@
       const mode = $('ribbon-btn').getAttribute('data-mode');
       if (mode === 'reboot' || mode === 'inactive') rebootFlow();
       else if (mode === 'setup' && S.status) runUpdate();
+      else if (mode === 'paused') resumeBlocker();
+      else if (mode === 'overridden') resolveConflicts();
     });
     $('lists-refresh').addEventListener('click', () => refreshMeta(''));
     $('addon-apply').addEventListener('click', applyAddons);

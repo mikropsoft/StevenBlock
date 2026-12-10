@@ -2,7 +2,7 @@
 
 ui_print " "
 ui_print "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-ui_print "  🛡️ StevenBlock v2.0"
+ui_print "  🛡️ StevenBlock v3.0"
 ui_print "  The Zero-Bloat Digital Guardian"
 ui_print "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 ui_print " "
@@ -19,5 +19,6 @@ SB_MODDIR="$MODPATH" BOOTMODE="${BOOTMODE:-true}" \
 
 set_perm "$MODPATH/system/etc/hosts" 0 0 0644 u:object_r:system_file:s0
 rm -f "$MODPATH/CHANGELOG.md" "$MODPATH/LICENSE" "$MODPATH/update.json" 2>/dev/null
+rm -rf "$MODPATH/src" 2>/dev/null
 unset SB_FILE SB_LINE
 ui_print " "

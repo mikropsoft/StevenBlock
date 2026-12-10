@@ -2163,7 +2163,8 @@ p {
 
 .set-row + .set-row,
 .set-row + .set-block,
-.set-block + .set-row {
+.set-block + .set-row,
+.set-block + .set-block {
   margin-top: 10px;
 }
 

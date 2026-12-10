@@ -1,30 +1,26 @@
 # 🛡️ StevenBlock: The Zero-Bloat Digital Guardian 🛡️
 
-<p align="center">
-  <img src="assets/cover.png" width="100%" alt="StevenBlock: systemless ad blocking for rooted Android with a WebUI, 7 curated blocklists and your own domain rules">
-</p>
-
-![Downloads](https://img.shields.io/github/downloads/mikropsoft/StevenBlock/total?color=green&style=for-the-badge)
-![Release](https://img.shields.io/github/v/release/mikropsoft/StevenBlock?style=for-the-badge)
-![Stars](https://img.shields.io/github/stars/mikropsoft/StevenBlock?style=for-the-badge)
+![Downloads](https://img.shields.io/github/downloads/Magisk-Modules-Alt-Repo/StevenBlock/total?color=green&style=for-the-badge)
+![Release](https://img.shields.io/github/v/release/Magisk-Modules-Alt-Repo/StevenBlock?style=for-the-badge)
+![Stars](https://img.shields.io/github/stars/Magisk-Modules-Alt-Repo/StevenBlock?style=for-the-badge)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Magisk](https://img.shields.io/badge/Magisk-8A2BE2?style=for-the-badge&logo=magisk&logoColor=white)
 ![KernelSU](https://img.shields.io/badge/KernelSU-199116?style=for-the-badge&logo=kernelsu&logoColor=white)
 ![APatch](https://img.shields.io/badge/APatch-3086F8?style=for-the-badge&logo=apatch&logoColor=white)
 
-Welcome to **StevenBlock v2.0** — the zero-bloat ad blocker for rooted Android, now smarter, lighter and reboot-free. 🚀
+Welcome to **StevenBlock v3.0** — the zero-bloat ad blocker for rooted Android. Reboot-free, and now downloading through Android's own network stack, with pause, notifications and backups. 🚀
 
 StevenBlock blocks ads, trackers and malware **across your entire device** with one carefully built `/system/etc/hosts` file. Your root manager mounts it **systemlessly**, so `/system` is never touched. There is no VPN to keep alive, no extra app to install and **no background process unless you ask for one** — just a clean hosts file and a polished WebUI to control it.
 
 Pick one of **7 curated main lists**, stack **14 optional add-ons** or **your own lists** on top, write **Allow / Block rules** with wildcard support, and watch every step in real time. With **⚡ live apply**, most changes are active the moment you tap — no reboot. Every change is downloaded, verified, optimized and installed with **automatic backups, checksums and rollback**, so a bad download can never leave you with a broken hosts file. 🛟
 
 > [!NOTE]
-> **New in v2.0:** ⚡ live apply without rebooting, ➕ add-on lists, 🔗 custom lists, 🔄 optional auto-update, ✳️ wildcard allow rules, 🔍 domain lookup, 📥 rule import and export, 🩺 a health check with one-tap repair and a 🔏 Private DNS guard. Coming from v1.0? Your list, rules and settings are kept — read [⬆️ Upgrading](#upgrading).
+> **New in v3.0:** 🌐 downloads through Android's own network stack (the network's DNS, TLS 1.3 and the system certificates), ⏸️ pause for 5 minutes, 15 minutes or an hour, 🔔 optional notifications, 💾 backup and restore of your whole setup, 🛡️ essential domains that no list can block, 🧯 unusual list updates held back for review and 🧩 a one-tap fix for conflicting modules. Coming from v2.0 or v1.0? Your lists, rules and settings are kept — read [⬆️ Upgrading](#upgrading).
 
 ## 📑 Table of Contents
 
 - [🚀 Why StevenBlock](#why-stevenblock)
-- [✨ What's New in v2.0](#whats-new)
+- [✨ What's New in v3.0](#whats-new)
 - [⚖️ How It Compares](#how-it-compares)
 - [🎯 Blocklists](#blocklists)
 - [➕ Add-ons](#add-ons)
@@ -60,31 +56,34 @@ Pick one of **7 curated main lists**, stack **14 optional add-ons** or **your ow
 - **🧩 Smart domain rules.** Always allow a domain a list blocks by mistake, allow a whole domain with `*.example.com`, or block one the lists miss. Paste a full URL and StevenBlock extracts the domain for you.
 - **🔍 Domain lookup.** Ask whether a domain is blocked and by which list or rule, search your blocklist by keyword, and fix things with one tap.
 - **🔄 Optional auto-update.** Check your lists daily, every 3 days or weekly. Only lists that actually changed are downloaded, with compressed transfers that use about 75% less data.
-- **🛟 Backed-up, verified updates.** Every download is validated before it can touch your hosts file. Changes are staged, written, verified and checksummed. If anything fails, the previous state is restored automatically.
+- **🌐 Downloads that just work.** Lists are downloaded through Android's own network stack: the network's DNS servers, TLS 1.3 and the system certificate store — also on networks that block public DNS.
+- **🛟 Backed-up, verified updates.** Every download is validated before it can touch your hosts file. Changes are staged, written, verified and checksummed. If anything fails, the previous state is restored automatically, and a list that suddenly shrinks or grows is held back until you confirm it.
+- **⏸️ Pause, 🔔 notifications and 💾 backups.** Pause blocking for a few minutes without forgetting to turn it back on, get notified when something needs you, and move your whole setup to another device as plain text.
 - **🩺 Health check and repair.** One tap checks the hosts file, the mount, your lists, the downloader and the network — and one more tap rebuilds everything from the cache.
-- **🔏 Private DNS guard.** If you use Android's Private DNS with a provider hostname, StevenBlock never blocks that provider, even when a list contains it.
+- **🛡️ Essential domains guard.** Connectivity checks, push notifications, Play services, time sync, the servers your lists come from and your Private DNS provider are never blocked, even when a list contains them.
 - **🔗 Works with or without a metamodule.** At every boot StevenBlock checks that Android really uses its hosts file. If your root manager didn't mount it, StevenBlock mounts it itself.
 - **🔒 Private by design.** Local only, token-protected, zero telemetry, and the WebUI loads nothing from the internet — not even fonts.
 - **🛡️ Safe by construction.** Every entry from every list is rewritten to `0.0.0.0`, so a list can only ever block a domain — it can never redirect you somewhere else.
 
 <a id="whats-new"></a>
 
-## ✨ What's New in v2.0
+## ✨ What's New in v3.0
 
-| | v1.0 | v2.0 |
+| | v2.0 | v3.0 |
 |---|---|---|
-| **Applying changes** | 🔁 Reboot after every change | ⚡ Live apply, with an honest reboot fallback |
-| **Lists** | 🎯 One of 7 lists | 🎯 One of 7 main lists ➕ 14 add-ons 🔗 up to 8 custom lists |
-| **Updates** | 🔄 Manual | 🔄 Manual or scheduled, compressed, only what changed |
-| **Allow rules** | ✅ Exact domains | ✅ Exact domains and `*.example.com` wildcards |
-| **Rule tools** | — | 🔍 Lookup and keyword search, 📥 import, 📤 export, 🔎 filter |
-| **Diagnostics** | 📊 Check Status | 📊 Check Status, 🩺 Health Check, 🛠️ Repair, 📋 copyable report |
-| **Integrity** | ✅ Verified after writing | ✅ Verified after writing and by checksum at every boot |
-| **Backups** | 🗂️ 3 full copies | 🗂️ 3 compressed copies, about 70% less storage in our measurements |
-| **Private DNS** | — | 🔏 Your provider is never blocked |
-| **Automation** | — | 💻 Documented command line with JSON output |
+| **Downloads** | ⬇️ `curl` or BusyBox `wget` | 🌐 Android's own network stack, with `curl` and BusyBox `wget` as fallbacks |
+| **DNS for downloads** | ⚠️ BusyBox `wget` used its own lookup, which some networks block | ✅ The network's DNS, like every app |
+| **Secure connections** | ⚠️ BusyBox `wget`: TLS 1.2 only, no certificate check | ✅ TLS 1.3 (Android 10 and newer) and the system certificates |
+| **Compressed transfers** | 🗜️ Only with `curl` | 🗜️ On every device with the built-in downloader |
+| **Taking a break** | ⏻ Disable, then remember to enable | ⏸️ Pause for 5 minutes, 15 minutes or an hour |
+| **Notifications** | — | 🔔 Optional: updates, held updates, ended pauses, overrides after a reboot |
+| **Backups** | 📤 Rules only | 💾 Your whole setup: main list, add-ons, own lists, rules and settings |
+| **Never blocked** | 🔏 Your Private DNS provider | 🛡️ Also connectivity checks, push notifications, Play services, time sync and your list servers |
+| **Unusual updates** | — | 🧯 Held back until you confirm them |
+| **Conflicting modules** | ⚠️ A warning | 🧩 Turn them off with one tap |
+| **Download errors** | 🌐 “No connection” for everything | 🌐 DNS, TLS and connection problems are told apart |
 
-The full list of changes, fixes and measurements is in [CHANGELOG.md](CHANGELOG.md).
+The full list of changes and fixes is in [CHANGELOG.md](CHANGELOG.md).
 
 <a id="how-it-compares"></a>
 
@@ -109,17 +108,20 @@ Every approach has trade-offs. Here is an honest look at how a systemless hosts 
 
 Your **main list** is the foundation. All lists are downloaded straight from their official sources. Pick one in **📋 Lists** — the WebUI shows each list's live entry count and last-update date, read from the list's own header without downloading the whole file.
 
-| # | List | Type | Level | Approx. entries* | Best for |
-|---|---|---|---|---|---|
-| 1 | **StevenBlack Main** | Unified list (default) | 🟢 Balanced | ~78K | Everyone. The safe, battle-tested default. |
-| 2 | **hBlock** | Mixed list built from many sources | 🔵 Mixed | Varies | Broad coverage from many public lists in one file. |
-| 3 | **HaGeZi Light** | Basic protection | 🟢 Basic | ~161K | Zero-hassle blocking that shouldn't break anything. |
-| 4 | **HaGeZi Normal** | All-round protection | 🔵 All-round | ~427K | Stronger everyday protection, rarely breaks anything. |
-| 5 | **HaGeZi Pro** | Extended protection | 🟡 Extended | ~497K | Power users who don't mind an occasional allow rule. |
-| 6 | **HaGeZi Pro++** | Aggressive | 🟠 Aggressive | ~561K | Experienced users. Some legitimate sites may break. |
-| 7 | **HaGeZi Ultimate** | Most aggressive | 🔴 Maximum | ~614K | Maximum blocking. Can restrict app and site features. |
+| # | List | Type | Level | Best for |
+|---|---|---|---|---|
+| 1 | **StevenBlack Main** | Unified list (default) | 🟢 Balanced | Everyone. The safe, battle-tested default. |
+| 2 | **hBlock** | Mixed list built from many sources | 🔵 Mixed | Broad coverage from many public lists in one file. |
+| 3 | **HaGeZi Light** | Basic protection | 🟢 Basic | Zero-hassle blocking that shouldn't break anything. |
+| 4 | **HaGeZi Normal** | All-round protection | 🔵 All-round | Stronger everyday protection, rarely breaks anything. |
+| 5 | **HaGeZi Pro** | Extended protection | 🟡 Extended | Power users who don't mind an occasional allow rule. |
+| 6 | **HaGeZi Pro++** | Aggressive | 🟠 Aggressive | Experienced users. Some legitimate sites may break. |
+| 7 | **HaGeZi Ultimate** | Most aggressive | 🔴 Maximum | Maximum blocking. Can restrict app and site features. |
 
-<sub>*As of November 2026. Lists update often, so the WebUI always shows the current numbers.</sub>
+Lists change every day, so this table has no entry counts. The WebUI shows the current count of every list.
+
+> [!NOTE]
+> 🔒 hBlock's server only accepts TLS 1.3 connections. StevenBlock's built-in downloader speaks TLS 1.3 on Android 10 and newer. On a device where only BusyBox `wget` works, hBlock is marked **🔒 Needs TLS 1.3** and can't be selected.
 
 > [!WARNING]
 > 🟠 Pro++ and 🔴 Ultimate are strict on purpose. If something stops working, use **🔍 Check this domain** to find the culprit, add it as an **✅ Allow** rule, or step down to a lighter list.
@@ -130,29 +132,27 @@ Your **main list** is the foundation. All lists are downloaded straight from the
 
 Add-ons are optional lists that are **stacked on top of your main list**. Flip the switches you want in **📋 Lists → ➕ Add-ons**, tap **✅ Apply**, and StevenBlock downloads, merges and de-duplicates everything in one go. Each add-on shows how many entries it has and how many of them are actually new on top of your main list.
 
-| Group | Add-on | Source | Approx. entries* | What it blocks |
-|---|---|---|---|---|
-| 🎭 Content | 🗞️ **Fake news** | StevenBlack | ~2.2K | Sites known for publishing fabricated news stories. |
-| 🎭 Content | 🎰 **Gambling** | StevenBlack | ~6.7K | Online casinos, betting and lottery sites. |
-| 🎭 Content | 🔞 **Adult content** | StevenBlack | ~77K | Pornography and other adult sites. |
-| 🎭 Content | 👥 **Social networks** | StevenBlack | ~3.8K | The social networks themselves, such as Facebook, Instagram and X. |
-| 🔐 Security | 🔐 **Encrypted DNS bypass** | HaGeZi | ~4K | Public DNS-over-HTTPS servers, so apps can't sidestep your hosts file. |
-| 🔐 Security | 🦠 **Threat Intelligence** | HaGeZi | ~1.1M | Malware, phishing and scam domains. |
-| 📱 Trackers | 📱 **Xiaomi** | HaGeZi | ~470 | Telemetry built into Xiaomi, Redmi and POCO devices. |
-| 📱 Trackers | 📱 **Samsung** | HaGeZi | ~270 | Telemetry built into Samsung devices. |
-| 📱 Trackers | 📱 **Huawei** | HaGeZi | ~180 | Telemetry built into Huawei and Honor devices. |
-| 📱 Trackers | 📱 **OPPO & Realme** | HaGeZi | ~590 | Telemetry built into OPPO, Realme and OnePlus devices. |
-| 📱 Trackers | 📱 **Vivo** | HaGeZi | ~250 | Telemetry built into Vivo and iQOO devices. |
-| 📱 Trackers | 📦 **Amazon** | HaGeZi | ~740 | Tracking built into Amazon devices and apps. |
-| 📱 Trackers | 🎵 **TikTok** | HaGeZi | ~550 | Tracking and fingerprinting domains used by TikTok. |
-| 📱 Trackers | 🪟 **Microsoft** | HaGeZi | ~730 | Telemetry from Windows, Office and other Microsoft apps. |
-
-<sub>*As of November 2026.</sub>
+| Group | Add-on | Source | What it blocks |
+|---|---|---|---|
+| 🎭 Content | 🗞️ **Fake news** | StevenBlack | Sites known for publishing fabricated news stories. |
+| 🎭 Content | 🎰 **Gambling** | StevenBlack | Online casinos, betting and lottery sites. |
+| 🎭 Content | 🔞 **Adult content** | StevenBlack | Pornography and other adult sites. |
+| 🎭 Content | 👥 **Social networks** | StevenBlack | The social networks themselves, such as Facebook, Instagram and X. |
+| 🔐 Security | 🔐 **Encrypted DNS bypass** | HaGeZi | Public DNS-over-HTTPS servers, so apps can't sidestep your hosts file. |
+| 🔐 Security | 🦠 **Threat Intelligence** | HaGeZi | Malware, phishing and scam domains. |
+| 📱 Trackers | 📱 **Xiaomi** | HaGeZi | Telemetry built into Xiaomi, Redmi and POCO devices. |
+| 📱 Trackers | 📱 **Samsung** | HaGeZi | Telemetry built into Samsung devices. |
+| 📱 Trackers | 📱 **Huawei** | HaGeZi | Telemetry built into Huawei and Honor devices. |
+| 📱 Trackers | 📱 **OPPO & Realme** | HaGeZi | Telemetry built into OPPO, Realme and OnePlus devices. |
+| 📱 Trackers | 📱 **Vivo** | HaGeZi | Telemetry built into Vivo and iQOO devices. |
+| 📱 Trackers | 📦 **Amazon** | HaGeZi | Tracking built into Amazon devices and apps. |
+| 📱 Trackers | 🎵 **TikTok** | HaGeZi | Tracking and fingerprinting domains used by TikTok. |
+| 📱 Trackers | 🪟 **Microsoft** | HaGeZi | Telemetry from Windows, Office and other Microsoft apps. |
 
 - ✨ **For your device.** StevenBlock reads your device's brand and marks the matching tracker add-on with **✨ For your device**.
 - 🧮 **No double counting.** The device tracker add-ons are almost completely contained in HaGeZi Pro, Pro++ and Ultimate. They add the most on top of StevenBlack Main, hBlock, HaGeZi Light and HaGeZi Normal — the **➕ new** number on each row tells you exactly how much.
 - 🔐 **Encrypted DNS bypass** makes browsers and apps with their own secure DNS fall back to the system resolver, where your hosts file applies. Your Android Private DNS provider is kept reachable automatically — see [🔏 the Private DNS guard](#safety-net).
-- 🐘 **Threat Intelligence is very large.** Some ROMs read the whole hosts file on every lookup, so more than a million extra entries can make name resolution slower. Turn it off again if your device feels sluggish.
+- 🐘 **Threat Intelligence is very large.** Some ROMs read the whole hosts file on every lookup, so a very large hosts file can make name resolution slower. Turn it off again if your device feels sluggish.
 - 👥 **Social networks** blocks the networks themselves. Their apps and websites stop working.
 
 ### 🔗 Your own lists
@@ -177,7 +177,8 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 - 🌐 **Magisk** has no built-in module WebUI. The **Action** button (Magisk v28+) starts a private server on `127.0.0.1:9090` and opens the WebUI in your browser. You can also open the WebUI natively with **KsuWebUI**, **MMRL** or **WebUI X**. Installing needs Magisk v20.4 or newer.
 - ▶️ On **KernelSU, KernelSU Next, SukiSU and APatch** the Action button works too: it opens the same WebUI in your browser.
 - 🔗 **Metamodules:** recent KernelSU, SukiSU and APatch releases leave module mounting to a *metamodule* (such as meta-overlayfs). StevenBlock doesn't depend on one: right after the boot-time mount, and again when boot finishes, it checks that `/system/etc/hosts` really is its file and bind-mounts the file itself if not.
-- 🧰 StevenBlock uses the BusyBox that ships with your root manager for every task, including requests from the browser WebUI. It downloads with `curl` when available, otherwise with BusyBox `wget`. Without a root manager BusyBox it falls back to Android's own tools.
+- 🧰 StevenBlock uses the BusyBox that ships with your root manager for every task, including requests from the browser WebUI. Without a root manager BusyBox it falls back to Android's own tools.
+- 🌐 Lists are downloaded by a tiny bundled helper that runs on Android's own network stack through `app_process`: it uses the network's DNS servers, the system certificate store, compressed transfers and, on Android 10 and newer, TLS 1.3. If the helper can't start, StevenBlock falls back to `curl` and then to BusyBox `wget`. **🩺 Health Check** shows which one is in use.
 
 <a id="installation"></a>
 
@@ -188,8 +189,7 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 3. **☕ Sit back.** The installer runs on its own:
    - ✅ detects your root manager, BusyBox and downloader,
    - 🧩 warns you about conflicting hosts blockers (installation continues),
-   - 🧹 moves v1.0 data to the new layout and removes leftovers from v5.0,
-   - 💾 keeps a copy of your original hosts file,
+   - 🧹 moves v1.0 data to the new layout and removes leftovers from older versions,
    - ⬇️ downloads, verifies and installs **StevenBlack Main** — or rebuilds your existing setup without downloading anything.
 4. **🔁 Reboot.** Installing or updating the module itself is the one thing that always needs a restart.
 5. **🖥️ Open the WebUI** — see [📱 Compatibility](#compatibility) for your root manager.
@@ -206,11 +206,15 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 
 ### 🛡️ Header
 
-The StevenBlock logo, the version and a live status badge: **🟢 Active**, **🔴 Disabled**, **🟡 Reboot required**, **⚠️ Overridden** or **🔴 Not active**. The 🌙 / ☀️ button switches between the dark (default) and light themes and remembers your choice. Right below, quick links jump to every section.
+The StevenBlock logo, the version and a live status badge: **🟢 Active**, **⏸️ Paused**, **🔴 Disabled**, **🟡 Reboot required**, **⚠️ Overridden** or **🔴 Not active**. The 🌙 / ☀️ button switches between the dark (default) and light themes and remembers your choice. Right below, quick links jump to every section.
 
-### 🔁 Reboot banner
+### 🔔 Banner
 
-It only appears when saved changes really are waiting for a reboot, with a **🔁 Reboot now** button that always asks for confirmation first. With live apply you will rarely see it.
+The banner below the header only appears when something needs you:
+
+- 🔁 **Saved changes are waiting for a reboot.** **🔁 Reboot now** always asks for confirmation first. With live apply you will rarely see it.
+- ⏸️ **Blocking is paused.** It shows when blocking turns back on, and **▶️ Resume now** ends the pause right away.
+- ⚠️ **Another module overrides the hosts file.** **🧩 Fix it** turns that module off after a confirmation, and StevenBlock takes over — live when your device allows it, otherwise after a reboot.
 
 ### 📊 Protection overview
 
@@ -239,8 +243,9 @@ Type a domain or paste a full URL, then tap **✅ Allow Domain** or **⛔ Block 
 - **🔄 Update Lists** — checks your main list and every add-on, and only downloads what changed. Otherwise you'll see **✅ Already up to date**.
 - **📊 Check Status** — the main list, add-ons, enabled state, total blocked domains, rule counts, last update, auto-update and live apply, whether a reboot is pending, how the hosts file is mounted, your Private DNS provider, the hosts file size, your root manager and the module version.
 - **⏻ Disable / Enable Blocker** — Disable swaps in a clean localhost-only hosts file but keeps your lists and rules. Enable rebuilds the hosts file from the cache instantly, without downloading again.
+- **⏸️ Pause** — The Disable dialog also offers **5 min**, **15 min** and **1 hour**. Blocking turns back on by itself when the time is up, even across a reboot. While paused, the tile reads **Resume Blocker**. Pausing needs live apply, because a pause that only starts after a reboot wouldn't help.
 - **🩺 Health Check** — verifies the hosts file line by line and by checksum, the mount, conflicting modules, the cache, list age, the scheduler, the downloader, the connection to the list server, BusyBox, free storage and your Private DNS provider. **📋 Report** turns it all into text you can copy into a bug report.
-- **⚙️ Settings** — **⚡ Live apply** on or off, and the **🔄 Auto-update** interval.
+- **⚙️ Settings** — **⚡ Live apply** on or off, **🔔 Notifications** on or off, the **🔄 Auto-update** interval, and **💾 Backup**: **📤 Export backup** shows your whole setup as text, and **📥 Restore backup** brings it back on this or another device, with a preview before anything changes.
 - **🛠️ Repair** — rebuilds the hosts file from your cached lists and rules, checks it again and mounts it if needed. Nothing is downloaded.
 
 ### 📜 Logs
@@ -255,7 +260,7 @@ Links to the developer's GitHub and the Telegram group, plus the blocklist and f
 
 ## ⚡ Live Apply
 
-In v1.0 every change needed a reboot. v2.0 removes that wait whenever your device allows it:
+In v1.0 every change needed a reboot. Since v2.0, StevenBlock removes that wait whenever your device allows it:
 
 1. **✍️ Write in place.** The new hosts file is first built and checked next to the old one, then written into the very file that is already mounted over `/system/etc/hosts`. Everything that reads the hosts file sees the new content right away.
 2. **🔍 Check the result.** StevenBlock compares the live `/system/etc/hosts` with its own file. Only when they match does it report **Active now**.
@@ -274,9 +279,11 @@ Auto-update is **off by default**. Turn it on in **⚙️ Settings** and choose 
 
 - 😴 **One small sleeping process.** While auto-update is on, a single shell process wakes up every 15 minutes, sees whether a check is due and goes back to sleep. Turn the setting off and the process ends.
 - 🔎 **Cheap checks.** A check asks each list's server for the first 8 KB only and compares the list's version with the one you have. A list is downloaded only when it actually changed.
-- 🗜️ **Compressed downloads.** With `curl`, lists are transferred compressed — in our measurements about 75–79% less data than the plain file. HaGeZi Ultimate, for example, came down from about 21 MB to about 4.5 MB.
+- 🗜️ **Compressed downloads.** Lists are transferred compressed — in our measurements about 75–80% less data than the plain file. Only BusyBox `wget`, the last fallback, can't do this.
 - ⚡ **No reboot.** With live apply, an updated list is active as soon as it is installed.
+- 🧯 **Held for review.** If a list suddenly shrinks below half or grows to more than three times its size (by at least 10,000 entries), the new version is held back and the previous one stays in use. Open **🔄 Update Lists** and tap **⬇️ Install anyway** if you expect the change.
 - 🛑 **Polite on failure.** If an update fails, for example because you're offline, StevenBlock waits about an hour before trying again and logs it once.
+- 🔔 **Notifications.** With notifications on, you're told when an automatic update installed something, was held back or failed.
 - 📶 Some lists change several times a day. If you're on a metered connection, **Weekly** keeps data use low.
 
 <a id="domain-rules-guide"></a>
@@ -332,7 +339,7 @@ Your hosts file is too important to gamble with, so StevenBlock checks everythin
 
 1. **🔒 One task at a time.** A lock (with stale-lock detection) prevents two operations from colliding. Quick actions wait their turn for a moment; long downloads make the busy buttons unavailable.
 2. **💾 Free space check** before every download.
-3. **🔍 Download validation.** The server must answer **HTTP 200**, the file can't be empty or an HTML error page, it must contain enough valid entries (**at least 1,000** for a main list), it can't be larger than **64 MB**, and its size must match what the server announced. With `curl`, lists must come over HTTPS all the way — a redirect to plain HTTP is refused.
+3. **🔍 Download validation.** The server must answer **HTTP 200**, the file can't be empty or an HTML error page, it must contain enough valid entries (**at least 1,000** for a main list), it can't be larger than **64 MB**, and its size must match what the server announced. With the built-in downloader and with `curl`, lists must come over HTTPS all the way — a redirect to plain HTTP is refused.
 4. **🧹 One-pass normalization** with `awk`: comments, blank lines and CRLF line endings are removed, every redirect becomes `0.0.0.0`, localhost and other system entries are skipped, invalid domains are dropped, and everything is lowercased and de-duplicated — within each list and across all of your lists.
 5. **🧱 Staged changes.** New lists are prepared on the side. Nothing — not the cache, not your settings — is replaced until the new hosts file has been written and verified. If one add-on can't be refreshed during an update, its previous version stays in use and you're told about it.
 6. **🗂️ Backups.** Before every list change the current hosts file is backed up, compressed. The last 3 backups are kept, and if the newest one is unusable the older ones are tried.
@@ -340,8 +347,10 @@ Your hosts file is too important to gamble with, so StevenBlock checks everythin
 8. **🧾 Checksum at every boot.** StevenBlock records a checksum after each change and compares it at boot. A truncated, tampered or missing hosts file is rebuilt from the cache before it is mounted.
 9. **🔗 Mount check at every boot.** If Android isn't using StevenBlock's file and no other module provides one, StevenBlock bind-mounts it directly — `/system` itself is never written.
 10. **🔏 Private DNS guard.** If Android's Private DNS is set to a provider hostname, that hostname is left out of the blocklist, so a list can never cut you off from your own DNS provider. Your own Block rule still wins if you add one.
-11. **🧽 DNS cache flush.** StevenBlock tries the `ndc resolver` methods your Android version supports after a live change.
-12. **📜 Nothing fails silently.** Every error appears in the WebUI and in the log, and **🩺 Health Check** re-verifies the whole setup whenever you ask.
+11. **🛡️ Essential domains guard.** Android's connectivity checks, push notifications (FCM), Play services, time sync and the servers your lists are downloaded from are left out of the blocklist too, whatever a list contains. Your own Block rule still wins. **🔍 Check this domain** tells you when a domain is kept reachable this way.
+12. **🧯 Unusual updates are held back.** A list that suddenly shrinks below half or grows to more than three times its size keeps its previous version until you confirm the new one.
+13. **🧽 DNS cache flush.** StevenBlock tries the `ndc resolver` methods your Android version supports after a live change.
+14. **📜 Nothing fails silently.** Every error appears in the WebUI and in the log, and **🩺 Health Check** re-verifies the whole setup whenever you ask.
 
 <a id="privacy-security"></a>
 
@@ -355,7 +364,8 @@ Your hosts file is too important to gamble with, so StevenBlock checks everythin
 - 🔤 **No external requests from the WebUI.** Fonts, icons and code are all bundled in the module.
 - 🌐 **The only network traffic** is downloading the lists you chose — and reading their first 8 KB for entry counts, dates and update checks — from their official sources.
 - 🎯 **Lists can only block.** Every entry is rewritten to `0.0.0.0`, so even a tampered list can't redirect a domain to another server.
-- 🔐 **Transport.** `curl` verifies the server's certificate. BusyBox `wget`, which is only used on devices without `curl`, can't do that — which is exactly why lists can only block and never redirect.
+- 🔐 **Transport.** The built-in downloader and `curl` verify the server's certificate, the built-in downloader against Android's own certificate store. BusyBox `wget`, the last fallback, can't do that — which is exactly why lists can only block and never redirect.
+- 🔔 **Notifications** are posted with Android's own `cmd notification` command and stay on your device. Apart from one check about a minute after each boot, nothing runs in the background for them.
 - 🗄️ **Systemless.** StevenBlock never writes to `/system`. Its data lives in `/data/adb/stevenblock/` and is readable by root only.
 
 <a id="command-line"></a>
@@ -375,15 +385,18 @@ Every command except `help` prints exactly one line of JSON — `{"ok":…,"code
 | `status` | Overall state: lists, counts, applied state, settings. |
 | `lists` | The catalog of main lists and add-ons. |
 | `apply <list>` | Switch the main list, for example `apply hagezi-pro`. |
-| `update` | Check every active list and download what changed. |
+| `update [force]` | Check every active list and download what changed. `force` also installs updates that were held back. |
 | `addons <id,id,…>` | Set the active add-ons, for example `addons sb-gambling,hz-doh`. An empty value turns all of them off. |
-| `source-add <https-url> [name]` · `source-del <id>` | Add or remove a custom list. |
+| `source-add <https-url> [name] [register]` · `source-del <id>` | Add or remove a custom list. `register` only saves it, without downloading. |
 | `progress` · `wait [seconds]` · `cancel` | Follow, wait for or cancel the running task. |
 | `rules` · `rule-add <allow\|block> <domain>` · `rule-del <allow\|block> <domain>` | Manage domain rules. |
 | `rules-import <allow,csv> <block,csv> [replace]` | Import rules in bulk. |
 | `lookup <domain\|keyword>` | Explain whether and why a domain is blocked. |
 | `enable` · `disable` | Turn blocking on or off. |
-| `settings` · `set live <0\|1>` · `set autoupdate <0\|1\|3\|7>` | Read and change settings. |
+| `pause <minutes>` · `resume` | Pause blocking for 1 to 1,440 minutes, or end the pause early. |
+| `settings` · `set live <0\|1>` · `set autoupdate <0\|1\|3\|7>` · `set notify <0\|1>` | Read and change settings. |
+| `conflict-disable <module>` | Turn off a module that also replaces the hosts file. |
+| `backup` · `restore <list> <id,id,…>` | Print your whole setup as text, or switch to the main list and add-ons of a backup. |
 | `diag` · `repair` | Run the health check, rebuild the hosts file. |
 | `logs` · `logs-clear` · `reboot` | Housekeeping. |
 
@@ -398,19 +411,27 @@ su -c "$SB update" && su -c "$SB wait 300"
 
 ## ⬆️ Upgrading
 
+### From v2.0
+
+Install v3.0 over v2.0 and reboot. Your main list, add-ons, custom lists, domain rules and settings are kept, and nothing is downloaded again.
+
+- 🔔 **New defaults:** notifications are **off**. Turn them on in **⚙️ Settings**.
+- 🌐 **Downloads change automatically.** The built-in downloader replaces `curl` and BusyBox `wget`, which stay as fallbacks. On devices without `curl`, hBlock works again on Android 10 and newer.
+- 🧹 The `hosts.original` copy that earlier versions kept in `/data/adb/stevenblock/backup/` was never used and is removed during installation.
+
 ### From v1.0
 
-Install v2.0 over v1.0 and reboot. That's it.
+Install v3.0 over v1.0 and reboot. That's it.
 
 - ♻️ **Everything is kept:** your main list, your domain rules and your enabled or disabled state. The cached list is moved to the new layout, so nothing is downloaded again.
 - ⚡ **New defaults:** live apply is **on**, auto-update is **off**, and no add-ons are selected.
 - 🧾 **The hosts file has no comment header anymore.** It now contains the two localhost lines and block entries only, which lets StevenBlock verify every single line.
 - 🗂️ **Backups are compressed** and taken before list changes. Rule changes can always be undone by removing the rule, so they no longer create a backup.
-- 🔁 The WebUI keeps working until you reboot, still on v1.0. After the reboot you're on v2.0.
+- 🔁 The WebUI keeps working until you reboot, still on v1.0. After the reboot you're on v3.0.
 
 ### From v5.0
 
-StevenBlock v1.0 was a complete rewrite of v5.0, and v2.0 builds on it. Its version code (2000) is higher than v5.0's (500), so your root manager offers it as a normal update.
+StevenBlock v1.0 was a complete rewrite of v5.0, and v3.0 builds on it. Its version code (3000) is higher than v5.0's (500), so your root manager offers it as a normal update.
 
 - 🧹 The v5.0 files `config.txt`, `hosts.bak` and `hosts.tmp` in `/data/adb/stevenblock/` are removed automatically during installation.
 - 🎯 Energized lists are no longer offered, so every v5.0 user starts with **StevenBlack Main**. Switch to any other list from the WebUI.
@@ -423,7 +444,7 @@ StevenBlock v1.0 was a complete rewrite of v5.0, and v2.0 builds on it. Its vers
 1. Open your root manager → **Modules** → StevenBlock → **Remove**.
 2. **Reboot.**
 
-On removal StevenBlock stops its WebUI server and the auto-update scheduler, then deletes `/data/adb/stevenblock/` with all of its lists, rules and temporary files. Because `/system` was never modified, your original hosts file is back after the reboot — no traces left. Want to keep your rules? Use **📤 Export rules** first.
+On removal StevenBlock stops its WebUI server, the auto-update scheduler and a running pause timer, then deletes `/data/adb/stevenblock/` with all of its lists, rules and temporary files. Because `/system` was never modified, your original hosts file is back after the reboot — no traces left. Want to keep your rules? Use **📤 Export rules** first.
 
 <a id="faq"></a>
 
@@ -502,7 +523,7 @@ No background service runs for blocking — it's a static file read by Android's
 <details>
 <summary>❔ How much storage does it use?</summary>
 
-Roughly the size of your hosts file plus a cache of similar size and three compressed backups. In our measurement with HaGeZi Ultimate, v2.0 used about 17 MB of data where v1.0 used about 56 MB.
+Roughly the size of your hosts file plus a cache of similar size and three compressed backups. In our measurement with HaGeZi Ultimate, the current data layout used about 17 MB where v1.0 used about 56 MB.
 
 </details>
 
@@ -515,7 +536,7 @@ Start with **🩺 Health Check** — it finds most problems on its own — and t
 | Symptom | Solution |
 |---|---|
 | 🟡 “Not applied yet — reboot required” | Reboot. This appears when live apply is off or when Android couldn't be switched to the new file right away. |
-| ⚠️ “Overridden by another module” | Another module provides `/system/etc/hosts` (often Magisk's Systemless hosts or AdAway). Remove or disable it and reboot. **📊 Check Status** lists the conflicting modules. |
+| ⚠️ “Overridden by another module” | Another module provides `/system/etc/hosts` (often Magisk's Systemless hosts or AdAway). Tap **🧩 Fix it** in the banner to turn it off, or remove it in your root manager. **📊 Check Status** lists the conflicting modules. |
 | 🔴 “Not active” | Android isn't using StevenBlock's hosts file. Tap **🛠️ Repair**, or reboot — StevenBlock mounts it at startup. If it stays, share the **📋 Report** from **🩺 Health Check** in the Telegram group. |
 | 🧾 “The hosts file doesn't match what StevenBlock built” | Something else changed the file. Tap **🛠️ Repair**. |
 | 🔏 “Your Private DNS provider … is blocked right now” | Tap **🛠️ Repair**. StevenBlock picks up the provider you set in Android and leaves it out of the blocklist. |
@@ -524,6 +545,11 @@ Start with **🩺 Health Check** — it finds most problems on its own — and t
 | ❌ “Port 9090 is already in use by another app” | Another app is using port 9090. Close it (or reboot) and press **Action ▶️** again. |
 | ❌ “BusyBox httpd isn't available” | Your BusyBox lacks `httpd`. Open the WebUI with KsuWebUI, MMRL or WebUI X instead. |
 | 🌐 “Couldn't reach the list server” | Check your connection and try again. Your previous hosts file stays in place. |
+| 🌐 “… couldn't be looked up (DNS lookup failed)” | The network's DNS didn't answer. The built-in downloader uses the same DNS as your apps, so check your connection or switch networks. If **🩺 Health Check** says BusyBox `wget` is in use, some networks block the DNS it uses. |
+| 🔒 “… only accepts TLS 1.3 connections” | That list's server (hBlock) needs TLS 1.3, which the downloader on your device can't make. Pick another list. |
+| 🧯 “… changed unusually … the previous version was kept” | A list shrank or grew far more than usual, so StevenBlock kept the version you had. If you expect the change, open **🔄 Update Lists** and tap **⬇️ Install anyway**, or run `update force`. |
+| ⏸️ “Pausing needs live apply” | Pausing only works when changes take effect without a reboot. Use **⏻ Disable** instead, or turn **⚡ Live apply** on and fix what keeps it from working. |
+| 🔔 No notifications appear | Make sure notifications for Android's **Shell** app are allowed in the system settings. Turning **🔔 Notifications** on sends a test notification. |
 | 🧱 “The server sent a web page instead of a hosts list” | A captive portal or network filter answered instead of the list server. Sign in to the network or switch networks, then retry. |
 | 🐘 “… is larger than 64 MB” | The list is too big for a hosts file. Pick a smaller edition of it. |
 | 📉 “Only … valid entries were found” | The address doesn't point to a list StevenBlock can read. Use the list's hosts-format address. |
@@ -559,7 +585,7 @@ StevenBlock is built and maintained in spare time. If it keeps your phone clean,
 
 - ⭐ **Star the repository** — it helps others find StevenBlock.
 - 📣 **Share it** with friends who root their phones.
-- 🐞 **Report bugs** with the **📋 Report** from **🩺 Health Check** — it contains everything that's needed and nothing personal.
+- 🐞 **Report bugs** with the **📋 Report** from **🩺 Health Check** — it contains everything that's needed, and your Private DNS address is shortened. The log part can include domains from your rules, so look it over before you share it.
 
 <a id="community"></a>
 
