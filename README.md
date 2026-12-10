@@ -8,6 +8,10 @@
 ![KernelSU](https://img.shields.io/badge/KernelSU-199116?style=for-the-badge&logo=kernelsu&logoColor=white)
 ![APatch](https://img.shields.io/badge/APatch-3086F8?style=for-the-badge&logo=apatch&logoColor=white)
 
+<p align="center">
+  <img src="assets/cover.png" width="100%" alt="StevenBlock: systemless ad blocking for rooted Android with a WebUI, 7 curated blocklists and your own domain rules">
+</p>
+
 Welcome to **StevenBlock** — the zero-bloat ad blocker for rooted Android. 🚀
 
 StevenBlock blocks ads, trackers and malware **across your entire device** with one carefully built `/system/etc/hosts` file. Your root manager mounts it **systemlessly**, so `/system` is never touched. There is no VPN to keep alive, no extra app to install and **no background process unless you ask for one** — just a clean hosts file and a polished WebUI to control it.
