@@ -10,8 +10,8 @@
 <title>StevenBlock</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3000">
-<script src="theme.js?v=3000"></script>
+<link rel="stylesheet" href="style.css?v=4000">
+<script src="theme.js?v=4000"></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -21,7 +21,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">🛡️</div>
       <div class="brand-text">
-        <div class="brand-name">StevenBlock <span class="ver" id="ver">v3.0</span></div>
+        <div class="brand-name">StevenBlock <span class="ver" id="ver">v4.0</span></div>
         <div class="badge is-wait" id="badge"><span class="badge-emoji" id="badge-emoji">⏳</span><span id="badge-text">Loading…</span></div>
       </div>
     </div>
@@ -29,10 +29,11 @@
   </div>
   <div class="ribbon">
     <nav class="ribbon-nav" id="ribbon-nav" aria-label="Sections">
-      <a class="chip" href="#lists">📋 Lists</a>
-      <a class="chip" href="#rules">🧩 Rules</a>
-      <a class="chip" href="#actions">⚡ Actions</a>
-      <a class="chip" href="#logs">📜 Logs</a>
+      <a class="chip" href="#lists"><span class="chip-e" aria-hidden="true">📋</span>Lists</a>
+      <a class="chip" href="#rules"><span class="chip-e" aria-hidden="true">🧩</span>Rules</a>
+      <a class="chip" href="#actions"><span class="chip-e" aria-hidden="true">⚡</span>Actions</a>
+      <a class="chip" href="#tools"><span class="chip-e" aria-hidden="true">🧰</span>Tools</a>
+      <a class="chip" href="#logs"><span class="chip-e" aria-hidden="true">📜</span>Logs</a>
     </nav>
     <div class="ribbon-alert" id="ribbon-alert" hidden>
       <span class="ribbon-text"><span class="rt-long" id="ribbon-long">🟡 Reboot to apply changes</span><span class="rt-short" id="ribbon-short">🟡 Reboot required</span></span>
@@ -64,6 +65,8 @@
     <div class="hero-tags" id="hero-tags"></div>
   </section>
 
+  <section class="notices" id="notices" aria-label="Notices" aria-live="polite" hidden></section>
+
   <section class="panel glass" id="lists" aria-labelledby="lists-title">
     <div class="panel-head">
       <h2 id="lists-title">📋 Lists</h2>
@@ -93,6 +96,11 @@
       <button class="btn btn-ghost btn-xs" id="addon-reset" type="button">↩️ Reset</button>
       <button class="btn btn-primary btn-xs" id="addon-apply" type="button">✅ Apply</button>
     </div>
+
+    <h3 class="group-title">🩹 Fix packs <span class="group-sub">Let through what strict lists often break</span></h3>
+    <div class="addons" id="packs">
+      <div class="arow is-skel"><span class="sk sk-ico"></span><span class="arow-text"><span class="sk sk-line w-50"></span><span class="sk sk-line w-90"></span></span><span class="sk sk-switch"></span></div>
+    </div>
   </section>
 
   <section class="panel glass" id="rules" aria-labelledby="rules-title">
@@ -109,9 +117,15 @@
       <button class="btn btn-allow" id="rule-allow" type="button">✅ Allow Domain</button>
       <button class="btn btn-block" id="rule-block" type="button">⛔ Block Domain</button>
     </div>
+    <div class="seg seg-4 rule-dur" id="rule-dur" role="tablist" aria-label="How long the rule lasts">
+      <button class="seg-btn is-on" type="button" role="tab" aria-selected="true" data-min="0">♾️ Always</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" data-min="15">⏳ 15 min</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" data-min="60">⏳ 1 hour</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" data-min="1440">⏳ 1 day</button>
+    </div>
     <button class="btn btn-ghost btn-wide" id="rule-check" type="button">🔍 Check this domain</button>
     <div class="lookup" id="lookup" hidden></div>
-    <p class="tip">💡 Rules match that exact domain. To allow a domain together with all of its subdomains, start an allow rule with *. — for example *.example.com.</p>
+    <p class="tip">💡 Rules match that exact domain. To allow a domain together with all of its subdomains, start an allow rule with *. — for example *.example.com. Pick a duration above the list to make a rule end by itself.</p>
     <div class="seg" role="tablist" aria-label="Rule lists">
       <button class="seg-btn is-on" id="tab-allow" type="button" role="tab" aria-selected="true">✅ Allowed <span class="seg-count" id="count-allow">0</span></button>
       <button class="seg-btn" id="tab-block" type="button" role="tab" aria-selected="false">⛔ Blocked <span class="seg-count" id="count-block">0</span></button>
@@ -140,6 +154,21 @@
       <button class="tile" id="act-repair" type="button"><span class="tile-emoji">🛠️</span><span class="tile-label">Repair</span></button>
     </div>
     <p class="panel-note tiles-note" id="actions-note">Updates only download when the source has changed.</p>
+  </section>
+
+  <section class="panel glass" id="tools" aria-labelledby="tools-title">
+    <div class="panel-head">
+      <h2 id="tools-title">🧰 Tools</h2>
+    </div>
+    <div class="tiles">
+      <button class="tile" id="tool-recorder" type="button"><span class="tile-emoji">🎬</span><span class="tile-label">Block Recorder</span></button>
+      <button class="tile" id="tool-ptest" type="button"><span class="tile-emoji">🛡️</span><span class="tile-label">Protection Test</span></button>
+      <button class="tile" id="tool-speed" type="button"><span class="tile-emoji">⚡</span><span class="tile-label">Speed Test</span></button>
+      <button class="tile" id="tool-profiles" type="button"><span class="tile-emoji">⏰</span><span class="tile-label">Profiles</span></button>
+      <button class="tile" id="tool-history" type="button"><span class="tile-emoji">🕘</span><span class="tile-label">History</span></button>
+      <button class="tile" id="tool-family" type="button"><span class="tile-emoji">👨‍👩‍👧</span><span class="tile-label">Family Mode</span></button>
+    </div>
+    <p class="panel-note tiles-note">🔎 See what gets blocked, check that every app is protected, and switch setups on a schedule.</p>
   </section>
 
   <section class="panel glass" id="logs" aria-labelledby="logs-title">
@@ -173,7 +202,7 @@
       <button class="btn btn-ghost" type="button" data-link="hagezi">📋 HaGeZi</button>
       <button class="btn btn-ghost" type="button" data-link="inter">🔤 Inter</button>
     </div>
-    <p class="credits-ver" id="credits-ver">StevenBlock v3.0 • 🔒 Local only • No telemetry • Inter by Rasmus Andersson (SIL OFL 1.1)</p>
+    <p class="credits-ver" id="credits-ver">StevenBlock v4.0 • 🔒 Local only • No telemetry • Inter by Rasmus Andersson (SIL OFL 1.1)</p>
   </footer>
 </main>
 
@@ -204,6 +233,6 @@
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script src="app.js?v=3000"></script>
+<script src="app.js?v=4000"></script>
 </body>
 </html>

@@ -358,7 +358,7 @@ p {
   bottom: 0;
   left: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
   align-items: center;
 }
@@ -378,6 +378,10 @@ p {
   text-decoration: none;
   white-space: nowrap;
   transition: transform 150ms ease;
+}
+
+.chip-e {
+  margin-right: 5px;
 }
 
 .chip::after {
@@ -2328,6 +2332,358 @@ p {
   border-top: 1px solid var(--line);
 }
 
+.notices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.ncard {
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  animation: rise 200ms ease both;
+}
+
+.ncard.is-warn {
+  border-color: var(--warn-line);
+  background: linear-gradient(180deg, var(--warn-soft), transparent 160%), var(--glass);
+}
+
+.ncard.is-info {
+  border-color: var(--line-2);
+}
+
+.ncard.is-tip {
+  border-color: var(--accent-line);
+}
+
+.ncard-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ncard-ico {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: var(--inner-2);
+}
+
+.ncard-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ncard-title {
+  font-size: 14.5px;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.ncard.is-warn .ncard-title {
+  color: var(--warn);
+}
+
+.ncard-body {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.ncard-acts {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.toast.has-act {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-act {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  background: var(--inner-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rule-dur {
+  margin-top: 10px;
+}
+
+.seg-3 {
+  margin-top: 10px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.seg-3 .seg-btn {
+  font-size: 12.5px;
+}
+
+.lc-left,
+.lc-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rule .tag {
+  margin-right: 2px;
+}
+
+.set-sub {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.set-usage {
+  margin-top: 12px;
+}
+
+.set-name.sect {
+  margin-top: 18px;
+}
+
+.copyable.is-copied {
+  border-radius: 6px;
+  background: var(--accent-soft);
+  transition: background 150ms ease;
+}
+
+.rec-live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.rec-group {
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--inner);
+  overflow: hidden;
+}
+
+.rec-app {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--inner-2);
+}
+
+.rec-app-name {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.rec-app-n {
+  flex: none;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-row {
+  padding: 10px 12px;
+}
+
+.rec-row + .rec-row {
+  border-top: 1px solid var(--line);
+}
+
+.rec-d {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.rec-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.rec-acts {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rec-acts .tag {
+  height: 24px;
+  font-size: 12px;
+}
+
+.prow {
+  margin-top: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--inner);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prow.is-on {
+  border-color: var(--accent-line);
+  background: linear-gradient(180deg, var(--accent-soft), transparent 180%), var(--inner);
+}
+
+.prow-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.prow-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.prow-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.prow-add {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prow-add .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-add {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-2);
+}
+
+.sched-add .row-2,
+.sched-add > .field,
+.sched-add > .btn {
+  margin-top: 10px;
+}
+
+.sched-add > .btn {
+  width: 100%;
+}
+
+.sched-add .row-2 .field + .field {
+  margin-top: 0;
+}
+
+.day-chips {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.day-chip {
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--inner);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.day-chip.is-on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.select {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line-2);
+  background: var(--inner);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.select option {
+  background: var(--glass-solid);
+  color: var(--text);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -2406,6 +2762,12 @@ p {
 
   .hero-num {
     font-size: 48px;
+  }
+}
+
+@media (max-width: 389px) {
+  .chip-e {
+    display: none;
   }
 }
 

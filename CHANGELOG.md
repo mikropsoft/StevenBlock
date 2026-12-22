@@ -1,77 +1,115 @@
-# 🛡️ StevenBlock v3.0
+# 🛡️ StevenBlock v4.0
 
-v3.0 makes downloads work on every network, lets you take a break from blocking without forgetting to come back, and protects the parts of Android that must never be blocked. Your lists, rules and settings are carried over automatically.
+v4.0 shows you what gets blocked and for which app, checks that every browser is really protected, and lets you try, schedule and undo changes without risk. Your lists, rules and settings are carried over automatically.
 
 ## 🚀 Highlights
 
-- 🌐 **Downloads through Android's own network stack** — the network's DNS servers, TLS 1.3 and the system certificate store, with compressed transfers on every device.
-- ⏸️ **Pause** — for 5 minutes, 15 minutes or an hour. Blocking turns back on by itself, even across a reboot.
-- 🔔 **Notifications** — optional, for automatic updates, held updates, ended pauses and conflicts found after a reboot.
-- 💾 **Backup and restore** — your main list, add-ons, own lists, rules and settings as plain text.
-- 🛡️ **Essential domains guard** — connectivity checks, push notifications, Play services, time sync and your list servers are never blocked.
-- 🧯 **Unusual updates are held back** — a list that suddenly shrinks or grows keeps its previous version until you confirm the new one.
-- 🧩 **One-tap conflict fix** — turn off a module that also replaces the hosts file.
+- 🎬 **Block Recorder** — record for a few minutes and see every blocked domain an app tries to reach, grouped by app, with **✅ Allow**, **⏳ 15 min** and **🚩 Report** on each row.
+- 🛡️ **Protection Test** — checks that Android's resolver answers with `0.0.0.0`, that your browsers can see StevenBlock's hosts file and that none of them skips it with its own secure DNS.
+- ⚠️ **KernelSU reminder: “Make sure to disable Umount for Chrome.”** — a notice right below the overview explains where to turn off **Umount modules** for your browsers, and the Protection Test checks it.
+- ⏳ **Timed rules and list trials** — allow or block a domain for 15 minutes, an hour or a day, or try a stricter list that switches back by itself.
+- 👨‍👩‍👧 **Family Mode** — SafeSearch on Google, Bing and DuckDuckGo and YouTube Restricted Mode for every app, together with the Adult content, Gambling and Encrypted DNS bypass add-ons.
+- ⏰ **Profiles and schedules** — save setups such as *Work* or *Kids* and let StevenBlock switch between them by day and time.
+- 🕘 **History and undo** — StevenBlock saves your setup before every change. **↩️ Undo** brings the last one back in a tap.
+- 🩹 **Fix packs** — one switch lets through what strict lists often break: banking and payment checks, Microsoft 365 and Teams, and smart home apps.
 
-## 🌐 Downloads
+## 🎬 Block Recorder
 
-- 📦 A tiny bundled helper (`bin/fetch.dex`, started with `app_process`) downloads every list through Android's own network stack: the network's DNS servers like any app, TLS 1.3 on Android 10 and newer, the system certificate store and gzip compression.
-- 🔁 `curl` and BusyBox `wget` stay as fallbacks, in that order. **🩺 Health Check** and the installer show which downloader is in use.
-- 🧭 Download errors are told apart: a failed DNS lookup, a failed secure connection and a missing connection each have their own message. A failed secure connection isn't retried, because retrying can't fix it.
-- 🔒 On devices where only BusyBox `wget` works, hBlock — whose server only accepts TLS 1.3 — is marked **🔒 Needs TLS 1.3** and can't be selected, instead of failing on every attempt.
-- 🧰 The helper's source is in `src/` and `src/build.sh` rebuilds `bin/fetch.dex` byte for byte. The source isn't copied to the device.
-- 🧠 With the built-in downloader, list details are refreshed with fewer parallel requests to keep memory use low.
+- 🎥 **🧰 Tools → 🎬 Block Recorder** records for 2, 5 or 10 minutes (1 to 30 from the command line). Open the app that misbehaves, come back, and every blocked domain it tried to reach is listed under the app, with how often it was tried and which list or rule blocks it.
+- 🔌 While it records, a small helper listens on `127.0.0.1` ports 443 and 80 and reads only the name of the server an app wanted (the TLS server name or the HTTP `Host` header). It answers nothing and closes each connection right away. The hosts file isn't changed.
+- 🛑 It stops by itself when the time is up, and nothing of it runs afterwards. The recording lives in StevenBlock's run folder and is cleared at every boot.
+- 🌐 Chrome and other Chromium browsers drop blocked requests before they leave the browser, so websites in them don't show up. Apps, Firefox and its forks do.
 
-## ⏸️ Pause
+## 🛡️ Protection Test
 
-- ⏱️ The Disable dialog offers **5 min**, **15 min** and **1 hour**. While paused, the badge, the banner and the module description show when blocking turns back on, and **▶️ Resume now** ends the pause early.
-- 🔁 A pause survives a reboot: if it ran out while the device was off, blocking is back on at the next boot.
-- ⚡ Pausing needs live apply, so a pause never waits for a reboot to start.
-- 🧽 Choosing **Disable** while paused turns the pause into a normal stop.
+- 🧭 Looks up a blocked domain through Android's resolver, the same way apps do, and checks that the answer is `0.0.0.0`.
+- 👀 Checks every running browser — Chrome, Brave, Edge, Firefox, Samsung Internet and many more — for whether it sees StevenBlock's hosts file or the original one. On Magisk it also reads the DenyList.
+- 🔐 Finds browsers that use their own secure DNS provider (Chromium's **Use secure DNS** with a custom provider, Firefox's DNS over HTTPS in Increased or Max protection) and tells you how to turn it off.
+- 🧰 Each problem comes with the fix for your root manager: KernelSU and its forks, APatch or Magisk.
 
-## 🔔 Notifications
+## ⚠️ KernelSU, KernelSU Next and SukiSU
 
-- 🔕 Off by default. Turning them on sends a test notification.
-- 📬 You're notified when an automatic update installed something, was held back or failed (once, not every hour), when a pause ends, when the first download keeps failing, and when another module overrides StevenBlock after a reboot.
-- 📮 Notifications are posted with Android's own `cmd notification` command. Apart from one check about a minute after each boot, nothing runs in the background for them.
+- 📣 A notice below the overview says **“Make sure to disable Umount for Chrome.”** and explains the way: open your root manager → **Superuser** → **Chrome** → turn off **Umount modules**, and do the same for every browser you use. **🛡️ Check my browsers** runs the Protection Test, and **👍 Got it** hides the notice.
+- 📦 The installer shows the same reminder, and **🩺 Health Check** lists it too.
 
-## 💾 Backup and restore
+## ⏳ Timed rules and list trials
 
-- 📤 **Export backup** in **⚙️ Settings** shows your main list, add-ons, own lists, domain rules and settings as plain text.
-- 📥 **Restore backup** previews what the text contains, then applies the settings, adds missing own lists, replaces or extends your rules and switches to the main list and add-ons of the backup — downloading only what's missing.
-- 🔗 Own lists are matched by address, so a backup also restores correctly on a device where they got a different ID.
+- ⏱️ Below **✅ Allow Domain** and **⛔ Block Domain**, pick **♾️ Always**, **⏳ 15 min**, **⏳ 1 hour** or **⏳ 1 day**. A timed rule shows when it ends and removes itself on time. Adding the same timed rule again extends it.
+- 🔍 **Check this domain** offers **⏳ Allow for 15 min** next to **✅ Allow it**.
+- 🧪 **🧪 Try** on every list card uses that list for 30 minutes, 1 hour or 4 hours. A notice shows the trial with **📌 Keep it** and **↩️ Switch back now**, and when the time is up StevenBlock switches back by itself and tells you.
 
-## 🛡️ Safety
+## 👨‍👩‍👧 Family Mode
 
-- 🛡️ Android's connectivity checks, push notifications (FCM), Play services, time sync and the servers your lists are downloaded from are left out of the hosts file, whatever a list contains. Your own Block rule still wins. **🔍 Check this domain** explains when a domain is kept reachable this way, and **🩺 Health Check** verifies it.
-- 🧯 During an update, a list that shrinks below half or grows to more than three times its size, by at least 10,000 entries, is held back and keeps its previous version. **⬇️ Install anyway** installs it after you've checked. Small lists are never held for normal growth.
+- 🔍 Sends Google (all of its country domains), Bing and DuckDuckGo to their SafeSearch servers and YouTube to its Restricted Mode server — **🔒 Strict** or **🙂 Moderate** — the way the providers document it.
+- 🧩 Turns on the Adult content, Gambling and Encrypted DNS bypass add-ons and keeps them on. Turning Family Mode off removes only the add-ons it turned on.
+- 🛡️ The redirect lines are written by StevenBlock itself, never by a list, and are verified like everything else.
 
-## 🧩 Conflicting modules
+## ⏰ Profiles and schedules
 
-- ⚠️ When another module overrides the hosts file, the banner offers **🧩 Fix it**. After a confirmation StevenBlock turns that module off and takes over — right away when live apply works, otherwise after a reboot.
+- 💾 **🧰 Tools → ⏰ Profiles** saves your current main list and add-ons under a name, up to 8 profiles.
+- 🗓️ Schedules pick the days and a time range, overnight ranges included. StevenBlock switches to the profile when a schedule starts and back to your usual setup when it ends. Changes you make in between stay until the next switch, and a notice shows which profile is active.
+
+## 🕘 History and undo
+
+- 🧾 Before every change of lists, add-ons, fix packs, Family Mode or rules, StevenBlock saves your setup. **🧰 Tools → 🕘 History** lists the last 30 changes and brings back any of them.
+- ↩️ A toast with **↩️ Undo** appears after every rule change, fix pack change and rule cleanup.
+
+## 🩹 Fix packs and the list catalog
+
+- 🏦 **Banking & payments**, 🪟 **Microsoft 365 & Teams** and 🏠 **Smart home** let through the services that strict lists often break. They're shown below the add-ons with one switch each. Your own Block rules still win.
+- 📚 The main lists, add-ons and fix packs now come from a catalog file. StevenBlock looks for a newer catalog once a day during updates and only uses it when its digital signature checks out with the key built into the module.
+
+## 💡 Suggestions
+
+- 💬 Cards below the overview point out things worth doing, each with a one-tap fix and **✕ Hide**: the tracker add-on for your phone, add-ons that add almost nothing on top of your main list, allow rules that don't match anything, block rules your lists already cover, old lists, live apply being off, browsers that skip the hosts file and a slow hosts file.
+
+## ⚡ Speed Test
+
+- ⏱️ **🧰 Tools → ⚡ Speed Test** measures how long Android takes to look up domains near the start and near the end of your hosts file, and tells you whether a smaller list would make apps load faster on your ROM. **🩺 Health Check** shows the last result.
+
+## 🔄 Updates
+
+- 📶 **Only on Wi-Fi** and 🔌 **Only while charging** for automatic updates.
+- 📊 After an update, the result shows how many domains were added and removed, with examples. A held-back update shows examples from the held version, so you can decide with **⬇️ Install anyway**.
+- 📈 **⚙️ Settings** shows how much data StevenBlock used for downloads this month.
+- 💽 Lists you switch away from stay in a compressed cache (up to 50 MB), so switching back, trials, profiles and restores need no download. Lists older than a week are checked once when they come back.
+
+## 🧯 Connectivity Guard
+
+- 🛡️ The connectivity check addresses your phone actually uses, read from Android's settings, and those of Xiaomi, Huawei, Honor, OPPO, OnePlus, realme and vivo are never blocked.
+- 🔁 On Android 9 and older, where a blocked check address can cut the connection, StevenBlock asks Android to check the connection after every list change and rolls back automatically if the check fails because of the new hosts file.
+
+## ✨ Quick improvements
+
+- ▶️ **Action button** — on KernelSU, KernelSU Next, SukiSU and APatch it can pause blocking for 15 minutes (or end the pause) or update your lists instead of opening the WebUI. Choose in **⚙️ Settings**.
+- 🔔 **Tappable notifications** with the StevenBlock shield open your root manager.
+- ⏱️ **Custom pause** — any number of minutes, or until a time of day. `pause 07:30` works from the command line too.
+- 🚩 **Report a false positive** opens the list maintainer's issue page with the domain already filled in.
+- 📋 **Long-press to copy** domains, rules, lookup results and log lines.
+- 💾 **Share** a backup with another app or **Save to Downloads** (`Download/StevenBlock`).
+
+## 🧰 Under the hood
+
+- ⏱️ One small timer process handles automatic updates, pauses, timed rules, trials and schedules, and only runs while one of them is in use. It checks the clock every minute while an event is near, so it stays on time after the phone wakes up.
+- 🧩 Adding or removing a rule usually changes only the matching lines of the hosts file instead of rebuilding it, which is much faster with large lists.
+- 🧪 `sb.sh selftest` runs more than 40 checks of the list catalog, list processing, rules, schedules, history and cache in a sandbox.
 
 ## 🐛 Fixed
 
-- 🌐 On networks that block public DNS servers, such as many company Wi-Fi networks, every download failed with “bad address”, because BusyBox `wget` didn't use the network's DNS servers. Downloads now use Android's resolver. Reported on GitHub.
-- 🔒 hBlock couldn't be downloaded without `curl`: its server only accepts TLS 1.3, and BusyBox's TLS client stops at TLS 1.2. Reported on GitHub.
-- 🧨 Stopping the WebUI server, and removing the module, could send a stop signal to an unrelated process that had reused a recorded process ID. Process IDs are now checked before anything is stopped.
-- 🔤 Custom list names lost non-English letters: in the browser WebUI a name like “Türkçe liste” was replaced by the list's domain, and in the root manager WebUI those letters were dropped. Names now keep every letter, up to 40 characters.
-- 🔏 The bug report said it contained nothing personal, yet included your Private DNS address, which can carry a personal profile ID. The address is now shortened, and the report points out that its log part can include domains from your rules.
-- ✏️ The keyword lookup said “1 blocked domain contain” instead of “contains”.
+- 🧮 The merged add-on file was moved into the list cache and then deleted after every list change, so the next rule change had to merge all add-ons again.
 
 ## 🔁 Changed
 
-- 🧹 The copy of the original hosts file that was never used (`backup/hosts.original`) is no longer made, and an old one is removed.
-- 📄 The README no longer prints estimated entry counts, which went out of date quickly. The WebUI shows the current counts.
-- 🔴 A disabled blocker now shows **Off** in the overview. **Paused** means a real pause.
+- 🔄 The auto-update scheduler and the pause timer are now one timer process.
+- 📜 Notifications cover ended trials and schedule switches too.
 
 ## 💻 Command line
 
-- ➕ New commands: `pause <minutes>`, `resume`, `set notify <0|1>`, `conflict-disable <module>`, `backup` and `restore <list> <id,id,…>`.
-- 🧯 `update force` also installs updates that were held back. `source-add <url> [name] register` saves a custom list without downloading it.
-- 🧾 New JSON fields: `notify`, `paused` and `conflictModules` in `status`, `notify` in `settings`, `tls13` and `usable` for each main list in `lists`, and `held` in task progress. All existing fields are unchanged.
+- ➕ New commands: `try`, `packs`, `family`, `rules-prune`, `record`, `feed`, `ptest`, `bench`, `advice`, `advice-dismiss`, `history`, `history-restore`, `undo`, `profiles`, `profile-save`, `profile-put`, `profile-apply`, `profile-del`, `schedule-add`, `schedule-del` and `selftest`.
+- ⏳ `rule-add <allow|block> <domain> [minutes]` adds a timed rule. `pause` accepts `HH:MM`. `backup share` and `backup save` share or save the backup. `restore` takes the Family Mode state of a backup. `set wifionly`, `set charging` and `set action` are new settings.
+- 🧾 New JSON fields: `family`, `familyYt`, `packs`, `temp`, `trial`, `recording`, `profile`, `ksu`, `timer` and `catalog` in `status`; `packs` and `cached` in `lists`; `temp` in `rules`; `until` and `report` in `lookup`; `added`, `removed` and `diff` in task progress. All existing fields are unchanged.
 
 ## ⬆️ Upgrading
 
 - ♻️ Everything is kept: main list, add-ons, custom lists, domain rules and settings. Nothing is downloaded again.
-- 🔔 Notifications start off.
 - 🔁 Reboot once after installing the update.

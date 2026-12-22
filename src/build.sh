@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 "$JAVA_HOME/bin/javac" --release 8 -d "$out/classes" src/stevenblock/Fetch.java
-"$JAVA_HOME/bin/java" -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api 21 --lib "$JAVA_HOME" --output "$out" "$out/classes/stevenblock/Fetch.class"
+"$JAVA_HOME/bin/java" -cp "$out/classes" stevenblock.Fetch selftest
+"$JAVA_HOME/bin/java" -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api 21 --lib "$JAVA_HOME" --output "$out" "$out"/classes/stevenblock/*.class
 mkdir -p bin
 cp "$out/classes.dex" bin/fetch.dex
 echo "bin/fetch.dex is ready"

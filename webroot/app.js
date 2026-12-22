@@ -2,8 +2,8 @@
   'use strict';
 
   const MOD = '/data/adb/modules/stevenblock';
-  const VERSION = 'v3.0';
-  const VERSION_CODE = 3000;
+  const VERSION = 'v4.0';
+  const VERSION_CODE = 4000;
   const RULE_MAX = 1000;
   const LEVEL = { green: '🟢', blue: '🔵', yellow: '🟡', orange: '🟠', red: '🔴' };
   const STEPS = [
@@ -19,7 +19,8 @@
     verify: '🔍 Verifying the download…',
     optimize: '🧹 Cleaning and optimizing…',
     install: '📦 Installing the hosts file…',
-    finish: '✨ Finishing up…'
+    finish: '✨ Finishing up…',
+    netcheck: '🧯 Checking that Android still gets online…'
   };
   const ADDON_GROUPS = [
     ['content', '🎭 Content categories'],
@@ -33,6 +34,10 @@
     breaks: '👥 Social networks blocks the networks themselves. Their apps and websites stop working.'
   };
   const PAUSE_CHOICES = [[5, '⏸️ 5 min'], [15, '⏸️ 15 min'], [60, '⏸️ 1 hour']];
+  const TRY_CHOICES = [[30, '🧪 30 min'], [60, '🧪 1 hour'], [240, '🧪 4 hours']];
+  const REC_CHOICES = [[2, '🎬 2 min'], [5, '🎬 5 min'], [10, '🎬 10 min']];
+  const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const ACTION_CHOICES = [['webui', '🌐 WebUI'], ['pause', '⏸️ Pause'], ['update', '🔄 Update']];
   const AUTO_CHOICES = [[0, 'Off'], [1, 'Daily'], [3, '3 days'], [7, 'Weekly']];
   const AUTO_TEXT = { 0: 'Off', 1: 'Daily', 3: 'Every 3 days', 7: 'Weekly' };
   const POWER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2v8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 6.8a7.7 7.7 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -82,7 +87,7 @@
     status: null,
     lists: null,
     refreshing: false,
-    rules: { allow: [], block: [] },
+    rules: { allow: [], block: [], temp: [] },
     tab: 'allow',
     ruleFilter: '',
     logs: [],
@@ -97,7 +102,10 @@
     ready: false,
     gate: '',
     addonSel: null,
-    lookup: null
+    lookup: null,
+    advice: [],
+    ruleMin: 0,
+    recAllowed: {}
   };
 
   function fmtNum(n) {
@@ -335,19 +343,32 @@
     return r;
   }
 
-  function toast(msg, kind) {
+  function toast(msg, kind, action) {
     if (!msg) return;
     const box = $('toasts');
-    const t = h('div', { class: 'toast is-' + (kind || 'info'), role: 'status', text: msg });
+    const t = h('div', { class: 'toast is-' + (kind || 'info'), role: 'status' }, h('span', { class: 'toast-text', text: msg }));
+    if (action) {
+      const b = h('button', { class: 'toast-act', type: 'button', text: action.label });
+      b.addEventListener('click', () => {
+        dropToast(t);
+        action.onClick();
+      });
+      t.appendChild(b);
+      t.classList.add('has-act');
+    }
     box.appendChild(t);
     while (box.children.length > 3) box.removeChild(box.firstChild);
     requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-in')));
+    setTimeout(() => dropToast(t), action ? 7000 : (kind === 'err' ? 5600 : 3800));
+  }
+
+  function dropToast(t) {
+    if (!t.parentNode || t.classList.contains('is-out')) return;
+    t.classList.add('is-out');
+    t.classList.remove('is-in');
     setTimeout(() => {
-      t.classList.remove('is-in');
-      setTimeout(() => {
-        if (t.parentNode) t.parentNode.removeChild(t);
-      }, 260);
-    }, kind === 'err' ? 5600 : 3800);
+      if (t.parentNode) t.parentNode.removeChild(t);
+    }, 260);
   }
 
   const Modal = (() => {
@@ -365,15 +386,19 @@
     let view = '';
 
     function render(v) {
+      const keep = !!v.keep && isOpen && view === (v.view || '');
+      const top = sheet.scrollTop;
       clear(icon);
       if (v.iconNode) icon.appendChild(v.iconNode);
       else icon.textContent = v.icon || '';
       title.textContent = v.title || '';
       clear(body);
       (v.body || []).forEach((n) => { if (n) body.appendChild(n); });
-      body.classList.remove('is-swap');
-      void body.offsetWidth;
-      body.classList.add('is-swap');
+      if (!keep) {
+        body.classList.remove('is-swap');
+        void body.offsetWidth;
+        body.classList.add('is-swap');
+      }
       clear(actions);
       (v.actions || []).forEach((a) => {
         const b = h('button', { class: 'btn ' + (a.class || 'btn-ghost'), type: 'button', id: a.id || null });
@@ -387,7 +412,7 @@
       dismissible = v.dismissible !== false;
       onDismiss = v.onDismiss || null;
       view = v.view || '';
-      sheet.scrollTop = 0;
+      sheet.scrollTop = keep ? top : 0;
     }
 
     function show(v) {
@@ -720,6 +745,9 @@
     tags.appendChild(h('span', { class: 'fact', text: st.live ? '⚡ Live apply' : '🔁 Applies on reboot' }));
     tags.appendChild(h('span', { class: 'fact', text: '🔄 Auto-update: ' + (AUTO_TEXT[st.autoupdate] || 'Off') }));
     if (st.guard) tags.appendChild(h('span', { class: 'fact', text: '🔏 Private DNS protected' }));
+    if (st.family) tags.appendChild(h('span', { class: 'fact', text: '👨‍👩‍👧 Family Mode' }));
+    if ((st.packs || []).length) tags.appendChild(h('span', { class: 'fact', text: '🩹 ' + st.packs.length + ' ' + plural(st.packs.length, 'fix pack', 'fix packs') }));
+    if (st.temp) tags.appendChild(h('span', { class: 'fact', text: '⏳ ' + st.temp + ' timed ' + plural(st.temp, 'rule', 'rules') }));
 
     const tgl = $('act-toggle');
     tgl.classList.toggle('is-danger', !!st.enabled);
@@ -734,12 +762,21 @@
       ? 'Pick a blocklist. Stronger lists block more, but can break more.'
       : (isPaused(st) ? '⏸️ Blocking is paused. Resume it to switch or update lists.' : '🔴 The blocker is off. Enable it in ⚡ Actions to switch or update lists.');
     clearTimeout(pauseTimer);
-    if (isPaused(st)) {
-      const left = Math.max(5, Number(st.paused) - Number(st.now || nowSec()));
+    const ends = [];
+    if (isPaused(st)) ends.push(Number(st.paused));
+    if (st.trial) ends.push(Number(st.trial.until));
+    if (st.temp) ends.push(Number(st.tempNext));
+    if (st.recording) ends.push(Number(st.recording.until));
+    if (ends.length) {
+      const left = Math.max(5, Math.min.apply(null, ends) - Number(st.now || nowSec()));
       pauseTimer = setTimeout(() => {
-        if (!document.hidden && !S.gate) loadStatus();
+        if (!document.hidden && !S.gate) {
+          loadStatus();
+          loadRules();
+        }
       }, Math.min(left * 1000 + 3000, 2147000000));
     }
+    renderNotices();
     applyBusy();
   }
 
@@ -756,14 +793,17 @@
     c.date = h('span');
     c.retry = h('button', { class: 'btn btn-ghost btn-xs invisible', type: 'button', text: '🔁 Retry' });
     c.use = h('button', { class: 'btn btn-primary btn-xs', type: 'button', text: '⬇️ Use this list' });
+    c.tryBtn = h('button', { class: 'btn btn-ghost btn-xs', type: 'button', text: '🧪 Try', 'aria-label': 'Try this list for a while' });
     c.active = h('span', { class: 'lc-active', text: '✅ Active' });
+    c.cached = h('span', { class: 'tag tag-good', text: '⚡ Cached', title: 'Switching to this list doesn’t need a download' });
     c.retry.addEventListener('click', () => refreshMeta(id));
     c.use.addEventListener('click', () => confirmApply(id));
+    c.tryBtn.addEventListener('click', () => tryList(id));
     c.card = h('article', { class: 'lcard' },
       h('div', { class: 'lc-top' }, c.name, c.lvl),
       c.desc,
       h('div', { class: 'lc-meta' }, c.count, c.date),
-      h('div', { class: 'lc-foot' }, c.retry, h('span', null, c.use, c.active))
+      h('div', { class: 'lc-foot' }, h('span', { class: 'lc-left' }, c.retry, c.cached), h('span', { class: 'lc-btns' }, c.tryBtn, c.use, c.active))
     );
     return c;
   }
@@ -824,8 +864,15 @@
     c.card.classList.toggle('is-active', isActive);
     c.use.hidden = isActive;
     c.active.hidden = !isActive;
+    c.tryBtn.hidden = isActive || !st || st.setup !== 'ready';
+    c.cached.hidden = isActive || !l.cached || c.blocked;
+    if (l.warn === 'retired') {
+      c.count.textContent = '📦 No longer maintained';
+      c.count.className = 'is-err';
+    }
     const enabled = st ? st.enabled : (L ? L.enabled : true);
     c.use.disabled = S.busy || S.syncBusy || !enabled || c.blocked;
+    c.tryBtn.disabled = c.use.disabled;
     c.use.title = c.blocked ? 'This list needs TLS 1.3, which the downloader on this device can’t use' : (!enabled ? 'Enable the blocker first' : '');
   }
 
@@ -879,6 +926,7 @@
     r.ico.textContent = a.icon || '🧩';
     r.name.textContent = a.name;
     while (r.top.children.length > 1) r.top.removeChild(r.top.lastChild);
+    if (a.family) r.top.appendChild(h('span', { class: 'tag tag-good', text: '👨‍👩‍👧 Family Mode' }));
     if (a.suggested) r.top.appendChild(h('span', { class: 'tag tag-good', text: '✨ For your device' }));
     if (a.warn === 'heavy') r.top.appendChild(h('span', { class: 'tag tag-warn', text: '🐘 Large' }));
     if (a.warn === 'breaks') r.top.appendChild(h('span', { class: 'tag tag-warn', text: '⚠️ Strict' }));
@@ -903,7 +951,8 @@
     r.row.classList.toggle('is-changed', on !== !!a.enabled);
     r.sw.setAttribute('aria-checked', on ? 'true' : 'false');
     r.sw.setAttribute('aria-label', (on ? 'Turn off ' : 'Turn on ') + a.name);
-    r.sw.disabled = addonsLocked();
+    r.sw.disabled = addonsLocked() || !!a.family;
+    r.sw.title = a.family ? 'Family Mode keeps this add-on on' : '';
     r.del.hidden = !a.custom;
     r.del.disabled = S.busy || S.syncBusy;
     r.del.setAttribute('aria-label', 'Remove ' + a.name);
@@ -944,6 +993,7 @@
     const add = $('custom-add');
     if (add) add.disabled = S.busy || S.syncBusy || L.addons.filter((a) => a.custom).length >= (L.customMax || 8);
     renderAddonBar();
+    renderPacks();
   }
 
   function renderAddonBar() {
@@ -957,6 +1007,11 @@
   }
 
   function toggleAddon(id) {
+    const fa = findAddon(id);
+    if (fa && fa.family) {
+      toast('👨‍👩‍👧 Family Mode keeps this add-on on. Turn Family Mode off in 🧰 Tools first.', 'warn');
+      return;
+    }
     if (addonsLocked()) {
       const st = S.status;
       if (st && !st.enabled) toast('🔴 Enable the blocker first.', 'warn');
@@ -978,8 +1033,9 @@
 
   function renderRules() {
     const R = S.rules;
-    $('count-allow').textContent = String(R.allow.length);
-    $('count-block').textContent = String(R.block.length);
+    const tc = (t) => (R.temp || []).filter((x) => x.type === t).length;
+    $('count-allow').textContent = String(R.allow.length + tc('allow'));
+    $('count-block').textContent = String(R.block.length + tc('block'));
     const ta = $('tab-allow');
     const tb = $('tab-block');
     ta.classList.toggle('is-on', S.tab === 'allow');
@@ -987,7 +1043,7 @@
     ta.setAttribute('aria-selected', S.tab === 'allow' ? 'true' : 'false');
     tb.setAttribute('aria-selected', S.tab === 'block' ? 'true' : 'false');
     const ul = clear($('rule-list'));
-    const all = R[S.tab] || [];
+    const all = (R[S.tab] || []).concat((R.temp || []).filter((t) => t.type === S.tab && (R[S.tab] || []).indexOf(t.domain) < 0).map((t) => t.domain));
     const wrap = $('rule-filter-wrap');
     wrap.hidden = all.length <= 8 && !S.ruleFilter;
     const q = S.ruleFilter.trim().toLowerCase();
@@ -1002,11 +1058,16 @@
     }
     const type = S.tab;
     const frag = document.createDocumentFragment();
+    const temps = {};
+    (R.temp || []).forEach((t) => { if (t.type === type) temps[t.domain] = t.until; });
     list.slice().reverse().forEach((d) => {
       const x = h('button', { class: 'rule-x', type: 'button', 'aria-label': 'Remove ' + d, text: '🗑️' });
       x.disabled = S.busy || S.syncBusy;
       x.addEventListener('click', () => deleteRule(type, d, x));
-      frag.appendChild(h('li', { class: 'rule' }, h('span', { class: 'rule-d', text: (type === 'allow' ? '✅ ' : '⛔ ') + d }), x));
+      const li = h('li', { class: 'rule' }, h('span', { class: 'rule-d copyable', 'data-copy': d, text: (type === 'allow' ? '✅ ' : '⛔ ') + d }));
+      if (temps[d]) li.appendChild(h('span', { class: 'tag tag-warn', text: '⏳ ' + clock(temps[d]) }));
+      li.appendChild(x);
+      frag.appendChild(li);
     });
     ul.appendChild(frag);
   }
@@ -1039,7 +1100,7 @@
       frag.appendChild(h('div', { class: 'log ' + lvl[0] },
         h('span', { class: 'log-t', text: logTime(l.t) }),
         h('span', { class: 'log-l', text: lvl[1] }),
-        h('span', { class: 'log-m', text: l.m })
+        h('span', { class: 'log-m copyable', 'data-copy': l.m, text: l.m })
       ));
     });
     box.appendChild(frag);
@@ -1083,6 +1144,10 @@
     for (let i = 0; i < xs.length; i++) xs[i].disabled = busy;
     const lk = document.querySelectorAll('#lookup .btn');
     for (let i = 0; i < lk.length; i++) lk[i].disabled = busy;
+    const tools = ['tool-recorder', 'tool-ptest', 'tool-speed', 'tool-profiles', 'tool-history', 'tool-family'];
+    tools.forEach((id) => { $(id).disabled = !st; });
+    $('tool-family').disabled = !st || busy;
+    renderPacks();
     if (st) {
       const rb = $('ribbon-btn');
       const rm = rb.getAttribute('data-mode');
@@ -1115,13 +1180,18 @@
     if (op.kind === 'enable') return 'Turning blocking back on';
     if (op.kind === 'addons') return 'Applying add-ons';
     if (op.kind === 'setup') return 'Downloading ' + name;
+    if (op.kind === 'trial') return 'Trying ' + name;
+    if (op.kind === 'revert') return 'Switching back to ' + name;
+    if (op.kind === 'profile') return 'Applying a profile';
+    if (op.kind === 'history') return 'Restoring an earlier setup';
+    if (op.kind === 'restore') return 'Restoring your backup';
+    if (op.kind === 'family') return 'Family Mode';
     return 'Installing ' + name;
   }
 
   function opIcon(op) {
-    if (op.kind === 'update' || op.kind === 'auto') return '🔄';
-    if (op.kind === 'addons') return '🧩';
-    return '⬇️';
+    const icons = { update: '🔄', auto: '🔄', addons: '🧩', trial: '🧪', revert: '↩️', profile: '⏰', history: '🕘', restore: '📥', family: '👨‍👩‍👧' };
+    return icons[op.kind] || '⬇️';
   }
 
   function showProgress(op) {
@@ -1321,6 +1391,7 @@
     let actions = gotIt();
     const body = [para(msg, 'center')];
     if (op.state === 'success') {
+      const done = { trial: 'Trial started', revert: 'Back to your list', profile: 'Profile applied', history: 'Setup restored', restore: 'Backup restored', family: 'Family Mode' };
       if (op.code === 'held') {
         icon = '⚠️';
         title = 'Update held back';
@@ -1328,7 +1399,11 @@
       else if (op.code === 'unchanged') title = 'Nothing to change';
       else if (op.kind === 'update' || op.kind === 'auto') title = 'Lists updated';
       else if (op.kind === 'addons') title = 'Add-ons applied';
-      else title = 'Ready to go';
+      else if (done[op.kind]) {
+        title = done[op.kind];
+        icon = opIcon(op);
+      } else title = 'Ready to go';
+      if (Number(op.added) || Number(op.removed)) body.push(diffNote(op, false));
       if (op.reboot) {
         body.push(note('💡 No rush — your current protection keeps working until you reboot.', 'warn'));
         actions = [
@@ -1339,6 +1414,7 @@
         body.push(note('⚡ Applied live. Apps that were already open may need a restart to notice.'));
       }
       if (op.held) {
+        if (op.diff) body.push(diffNote(op, true));
         body.push(note('🛡️ A sudden jump in size usually means a list was broken or replaced on its way to you. Install it only if you expect the change.', 'warn'));
         actions = [
           { label: '⏰ Later', class: 'btn-ghost', onClick: () => Modal.close() },
@@ -1349,9 +1425,9 @@
       icon = '✖️';
       title = 'Cancelled';
     } else {
-      icon = '❌';
-      const t = { apply: 'Couldn’t switch lists', update: 'Update failed', auto: 'Update failed', enable: 'Couldn’t enable blocking', setup: 'Download failed', addons: 'Couldn’t apply add-ons' };
-      title = t[op.kind] || 'Something went wrong';
+      icon = op.code === 'netguard' ? '🧯' : '❌';
+      const t = { apply: 'Couldn’t switch lists', update: 'Update failed', auto: 'Update failed', enable: 'Couldn’t enable blocking', setup: 'Download failed', addons: 'Couldn’t apply add-ons', trial: 'Couldn’t start the trial', revert: 'Couldn’t switch back', profile: 'Couldn’t apply the profile', history: 'Couldn’t restore that setup', restore: 'Couldn’t restore the backup', family: 'Couldn’t change Family Mode' };
+      title = op.code === 'netguard' ? 'Rolled back' : (t[op.kind] || 'Something went wrong');
       if (!/nothing was changed|restored|intact/i.test(op.message || '')) body.push(note('🛟 Nothing was lost — your previous hosts file is still in place.', 'err'));
       if (op.kind === 'apply' || op.kind === 'update' || op.kind === 'setup' || op.kind === 'enable') {
         actions = [
@@ -1367,6 +1443,18 @@
     if (op.kind === 'update' || op.kind === 'setup') return runUpdate();
     if (op.kind === 'enable') return toggleBlocker();
     return startApply(op.list);
+  }
+
+  function diffNote(op, held) {
+    const parts = [];
+    if (Number(op.added)) parts.push('➕ ' + fmtNum(op.added) + ' new');
+    if (Number(op.removed)) parts.push('➖ ' + fmtNum(op.removed) + ' removed');
+    const box = h('div', { class: 'note' + (held ? ' is-warn' : '') }, h('div', { text: '📊 ' + (parts.length ? parts.join(' · ') : (held ? 'Examples from the held version' : 'What changed')) }));
+    const samples = String(op.diff || '').split(' ').filter((x) => x.length > 1);
+    if (samples.length) {
+      box.appendChild(h('div', { class: 'lk-chips' }, samples.map((x) => h('span', { class: 'chiplet copyable', 'data-copy': x.slice(1), text: (x.charAt(0) === '+' ? '➕ ' : '➖ ') + x.slice(1) }))));
+    }
+    return box;
   }
 
   function showReplyError(r, kind) {
@@ -1626,14 +1714,18 @@
       const body = [para('Ads and trackers won’t be blocked ' + (st.live ? 'from now on' : 'after the next reboot') + '. Your lists and domain rules are kept, so you can turn it back on anytime.', 'center')];
       if (st.live && st.applied === 'applied' && st.setup === 'ready') {
         body.push(para('⏸️ Or pause it for a while. Blocking turns back on by itself:', 'fine'));
-        body.push(h('div', { class: 'lk-actions' }, PAUSE_CHOICES.map((c) => {
+        const choices = PAUSE_CHOICES.map((c) => {
           const b = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: c[1] });
           b.addEventListener('click', () => {
             Modal.close();
             pauseBlocker(c[0]);
           });
           return b;
-        })));
+        });
+        const custom = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '⏱️ Custom' });
+        custom.addEventListener('click', customPause);
+        choices.push(custom);
+        body.push(h('div', { class: 'lk-actions' }, choices));
       }
       const ok = await confirmBox({
         iconNode: powerIcon(),
@@ -1703,6 +1795,13 @@
       ['🔄 Auto-update', (AUTO_TEXT[st.autoupdate] || 'Off') + (st.autoupdate ? (st.sched ? ' · running' : ' · starts at boot') : '')],
       ['⚡ Live apply', st.live ? 'On' : 'Off'],
       ['🔔 Notifications', st.notify ? 'On' : 'Off'],
+      ['👨‍👩‍👧 Family Mode', st.family ? 'On · YouTube ' + (st.familyYt === 'moderate' ? 'moderate' : 'strict') : 'Off'],
+      ['🩹 Fix packs', (st.packs || []).length ? st.packs.map(packName).join(', ') : 'None'],
+      ['⏳ Timed rules', st.temp ? fmtNum(st.temp) + ' · the next ends at ' + clock(st.tempNext) : 'None'],
+      ['🧪 List trial', st.trial ? st.trial.name + ' until ' + clock(st.trial.until) : 'None'],
+      ['⏰ Schedule', st.profile ? st.profile + ' is active' : 'No profile active'],
+      ['⏱️ Timer', st.timer ? 'Running' : 'Not needed'],
+      ['📚 List catalog', 'Revision ' + (st.catalog || 0)],
       ['🔁 Reboot pending', st.reboot ? '🟡 Yes' : 'No'],
       ['🧪 Applied', appliedText(st.applied)[0]],
       ['🔗 Mounted by', mounts[st.mount] || '—'],
@@ -1792,32 +1891,82 @@
       seg.appendChild(b);
     });
     paint(st.autoupdate || 0);
+    const usage = h('div', { class: 'set-desc set-usage', text: '📊 Checking how much data StevenBlock used this month…' });
+    const cond = (key, name, desc, on) => {
+      const sw = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': name });
+      sw.addEventListener('click', async () => {
+        const next = sw.getAttribute('aria-checked') !== 'true';
+        sw.disabled = true;
+        const r = await saveSetting(key, next ? 1 : 0);
+        sw.disabled = false;
+        if (r.ok) sw.setAttribute('aria-checked', next ? 'true' : 'false');
+      });
+      return h('div', { class: 'set-sub' }, h('div', { class: 'set-text' }, h('div', { class: 'set-name', text: name }), h('div', { class: 'set-desc', text: desc })), sw);
+    };
     const auto = h('div', { class: 'set-block' },
       h('div', { class: 'set-name', text: '🔄 Auto-update' }),
-      h('div', { class: 'set-desc', text: 'Check your lists on a schedule and download only what changed. While it is on, one small sleeping process wakes up every 15 minutes to see whether a check is due.' }),
-      seg
+      h('div', { class: 'set-desc', text: 'Check your lists on a schedule and download only what changed. A small sleeping timer wakes up to see whether a check is due.' }),
+      seg,
+      cond('wifionly', '📶 Only on Wi-Fi', 'Wait for Wi-Fi or another unmetered network.', !!st.wifiOnly),
+      cond('charging', '🔌 Only while charging', 'Wait until the device is plugged in.', !!st.chargingOnly),
+      usage
     );
-    const notify = switchRow('🔔 Notifications', 'Get a notification when an automatic update finishes or fails, when an update is held back, when a pause ends, or when another module overrides StevenBlock after a reboot.', !!st.notify, async (sw) => {
+    api('settings').then((r) => {
+      if (r.ok) usage.textContent = '📊 Data used for downloads this month: ' + fmtMB(r.data.usage);
+      else usage.textContent = '';
+    });
+    let action = null;
+    if (st.actionModes) {
+      const aseg = h('div', { class: 'seg seg-3', role: 'tablist', 'aria-label': 'Action button' });
+      const apaint = (v) => {
+        for (let i = 0; i < aseg.children.length; i++) {
+          const on = aseg.children[i].getAttribute('data-v') === v;
+          aseg.children[i].classList.toggle('is-on', on);
+          aseg.children[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+      };
+      ACTION_CHOICES.forEach((c) => {
+        const b = h('button', { class: 'seg-btn', type: 'button', role: 'tab', 'data-v': c[0], text: c[1] });
+        b.addEventListener('click', async () => {
+          for (let i = 0; i < aseg.children.length; i++) aseg.children[i].disabled = true;
+          const r = await saveSetting('action', c[0]);
+          for (let i = 0; i < aseg.children.length; i++) aseg.children[i].disabled = false;
+          if (r.ok) apaint(c[0]);
+        });
+        aseg.appendChild(b);
+      });
+      apaint(st.action || 'webui');
+      action = h('div', { class: 'set-block' },
+        h('div', { class: 'set-name', text: '▶️ Action button' }),
+        h('div', { class: 'set-desc', text: 'Your root manager already has a WebUI button, so the Action button can do something else: pause blocking for 15 minutes (or end the pause), or update your lists.' }),
+        aseg
+      );
+    }
+    const notify = switchRow('🔔 Notifications', 'Get a notification when an automatic update finishes or fails, when an update is held back, when a pause or a list trial ends, when a schedule switches profiles, or when another module overrides StevenBlock after a reboot. Tap one to open your root manager.', !!st.notify, async (sw) => {
       const next = sw.getAttribute('aria-checked') !== 'true';
       sw.disabled = true;
       const r = await saveSetting('notify', next ? 1 : 0);
       sw.disabled = false;
       if (r.ok) sw.setAttribute('aria-checked', next ? 'true' : 'false');
     });
-    const exportBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '📤 Export backup' });
+    const exportBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '📤 Export' });
+    const shareBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '🔗 Share' });
+    const saveBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '💾 Save to Downloads' });
     const restoreBtn = h('button', { class: 'btn btn-xs btn-ghost', type: 'button', text: '📥 Restore backup' });
     exportBtn.addEventListener('click', exportBackup);
+    shareBtn.addEventListener('click', () => backupTo('share', shareBtn));
+    saveBtn.addEventListener('click', () => backupTo('save', saveBtn));
     restoreBtn.addEventListener('click', restoreBackup);
     restoreBtn.disabled = S.busy || S.syncBusy;
     const backup = h('div', { class: 'set-block' },
       h('div', { class: 'set-name', text: '💾 Backup' }),
-      h('div', { class: 'set-desc', text: 'Save your main list, add-ons, your own lists, rules and settings as text, and restore them on this or another device.' }),
-      h('div', { class: 'lk-actions' }, exportBtn, restoreBtn)
+      h('div', { class: 'set-desc', text: 'Your main list, add-ons, fix packs, Family Mode, your own lists, profiles, schedules, rules and settings as text. Copy it, share it with another app, or save it to Download/StevenBlock, and restore it on this or another device.' }),
+      h('div', { class: 'lk-actions' }, exportBtn, shareBtn, saveBtn, restoreBtn)
     );
     Modal.show({
       icon: '⚙️',
       title: 'Settings',
-      body: [live, notify, auto, backup, note('🌙 The sun and moon button at the top switches between the dark and light theme.')],
+      body: [live, notify, auto, action, backup, note('🌙 The sun and moon button at the top switches between the dark and light theme.')],
       view: 'settings',
       actions: gotIt()
     });
@@ -1833,7 +1982,7 @@
   }
 
   function parseBackup(text) {
-    const out = { ok: false, list: '', addons: null, sources: [], settings: {}, allow: [], block: [], skipped: 0 };
+    const out = { ok: false, list: '', addons: null, sources: [], settings: {}, allow: [], block: [], skipped: 0, packs: null, family: null, profiles: [], schedules: [] };
     const seen = {};
     String(text || '').split(/\r?\n/).forEach((raw) => {
       const line = raw.trim();
@@ -1861,7 +2010,7 @@
       }
       if (key === 'set' && parts.length === 3) {
         const v = Number(parts[2]);
-        if ((parts[1] === 'live' || parts[1] === 'notify') && (v === 0 || v === 1)) {
+        if ((parts[1] === 'live' || parts[1] === 'notify' || parts[1] === 'wifionly' || parts[1] === 'charging') && (v === 0 || v === 1)) {
           out.settings[parts[1]] = v;
           return;
         }
@@ -1869,6 +2018,26 @@
           out.settings.autoupdate = v;
           return;
         }
+        if (parts[1] === 'action' && ['webui', 'pause', 'update'].indexOf(parts[2]) >= 0) {
+          out.settings.action = parts[2];
+          return;
+        }
+      }
+      if (key === 'family' && (parts[1] === '0' || parts[1] === '1')) {
+        out.family = { on: parts[1], yt: parts[2] === 'moderate' ? 'moderate' : 'strict', add: /^[a-z0-9,-]*$/.test(parts[3] || '') ? (parts[3] || '') : '' };
+        return;
+      }
+      if (key === 'packs') {
+        out.packs = parts.slice(1).filter((x) => /^[a-z0-9-]+$/.test(x));
+        return;
+      }
+      if (key === 'profile' && parts.length >= 5 && /^p-[0-9a-f]{6}$/.test(parts[1]) && /^[a-z0-9-]+$/.test(parts[2])) {
+        out.profiles.push({ id: parts[1], list: parts[2], addons: /^[a-z0-9,-]*$/.test(parts[3]) ? parts[3] : '', name: parts.slice(4).join(' ') });
+        return;
+      }
+      if (key === 'schedule' && parts.length === 5 && /^[1-7]+$/.test(parts[2]) && /^\d{4}-\d{4}$/.test(parts[3]) && /^p-[0-9a-f]{6}$/.test(parts[4])) {
+        out.schedules.push({ days: parts[2], range: parts[3], profile: parts[4] });
+        return;
       }
       if ((key === 'allow' || key === 'block') && parts.length === 2) {
         const r = extractDomain(parts[1], key);
@@ -1901,6 +2070,8 @@
         if (p.list) parts.push('📋 ' + listName(p.list));
         if (p.addons) parts.push('➕ ' + p.addons.length + ' ' + plural(p.addons.length, 'add-on', 'add-ons'));
         if (p.sources.length) parts.push('🔗 ' + p.sources.length + ' ' + plural(p.sources.length, 'own list', 'own lists'));
+        if (p.profiles.length) parts.push('⏰ ' + p.profiles.length + ' ' + plural(p.profiles.length, 'profile', 'profiles'));
+        if (p.family && p.family.on === '1') parts.push('👨‍👩‍👧 Family Mode');
         parts.push('✅ ' + p.allow.length + ' · ⛔ ' + p.block.length);
         if (p.skipped) parts.push('🚫 ' + p.skipped + ' skipped');
         info.textContent = parts.join(' · ');
@@ -1946,7 +2117,7 @@
   async function runRestore(p, mode) {
     setSyncBusy(true);
     const problems = [];
-    const keys = ['live', 'autoupdate', 'notify'];
+    const keys = ['live', 'autoupdate', 'notify', 'wifionly', 'charging', 'action'];
     for (let i = 0; i < keys.length; i++) {
       if (p.settings[keys[i]] === undefined) continue;
       const r = await api('set', [keys[i], String(p.settings[keys[i]])]);
@@ -1970,12 +2141,43 @@
     const rules = await sendImport(p.allow, p.block, mode);
     if (rules && rules.data) takeRules(rules.data);
     if (rules && !rules.ok && rules.code !== 'import_nothing') problems.push(rules.message);
+    if (p.packs) {
+      const r = await api('packs', [p.packs.join(',')]);
+      if (!r.ok) problems.push(r.message);
+    }
+    if (p.profiles.length) {
+      const pr = await api('profiles');
+      const have = {};
+      ((pr.ok && pr.data.profiles) || []).forEach((x) => { have[x.name] = x.id; });
+      const pids = {};
+      for (let i = 0; i < p.profiles.length; i++) {
+        const x = p.profiles[i];
+        if (have[x.name]) {
+          pids[x.id] = have[x.name];
+          continue;
+        }
+        const addons = x.addons.split(',').filter(Boolean).map((id) => ids[id] || id).join(',');
+        const r = await api('profile-put', [x.name, x.list, addons]);
+        if (r.ok && r.data && r.data.id) pids[x.id] = r.data.id;
+        else problems.push(r.message);
+      }
+      const known = {};
+      ((pr.ok && pr.data.schedules) || []).forEach((x) => { known[x.days + x.start + x.end + x.profile] = true; });
+      for (let i = 0; i < p.schedules.length; i++) {
+        const x = p.schedules[i];
+        const pid = pids[x.profile];
+        if (!pid || known[x.days + x.range.replace('-', '') + pid]) continue;
+        const r = await api('schedule-add', [x.days, x.range, pid]);
+        if (!r.ok) problems.push(r.message);
+      }
+    }
     setSyncBusy(false);
     renderRules();
     if (problems.length) toast(problems[0], 'warn');
     if (p.list) {
       const addons = (p.addons || []).map((id) => ids[id] || id);
-      await startJob('apply', 'restore', [p.list, addons.join(',')], { list: p.list });
+      const fam = p.family ? [p.family.on, p.family.yt, p.family.add].join(':') : '';
+      await startJob('restore', 'restore', [p.list, addons.join(','), fam], { list: p.list });
     } else {
       if (!problems.length) toast('📥 Backup restored.', 'ok');
       refreshAll();
@@ -2036,6 +2238,11 @@
     }
     const text = out.join('\n');
     return st.guard ? text.split(st.guard).join(maskHost(st.guard)) : text;
+  }
+
+  function packName(id) {
+    const p = ((S.lists && S.lists.packs) || []).filter((x) => x.id === id)[0];
+    return p ? p.name : id;
   }
 
   async function showReport(diag) {
@@ -2126,10 +2333,10 @@
   }
 
   function takeRules(data) {
-    if (data && data.rules) S.rules = { allow: data.rules.allow || [], block: data.rules.block || [] };
+    if (data && data.rules) S.rules = { allow: data.rules.allow || [], block: data.rules.block || [], temp: data.rules.temp || [] };
   }
 
-  async function addRule(type, value) {
+  async function addRule(type, value, minutes) {
     if (S.busy || S.syncBusy) return false;
     const input = $('rule-input');
     const r = extractDomain(value === undefined ? input.value : value, type);
@@ -2155,7 +2362,8 @@
     const label = btn.textContent;
     btn.textContent = '⏳ Saving…';
     setSyncBusy(true);
-    const res = await api('rule-add', [type, r.domain]);
+    const mins = minutes === undefined ? S.ruleMin : minutes;
+    const res = await api('rule-add', mins ? [type, r.domain, mins] : [type, r.domain]);
     setSyncBusy(false);
     btn.textContent = label;
     if (res.ok) {
@@ -2164,7 +2372,7 @@
       takeRules(res.data);
       S.tab = type;
       renderRules();
-      toast(res.message, 'ok');
+      toast(res.message, 'ok', UNDO);
       loadStatus();
       loadLogs();
       return true;
@@ -2182,7 +2390,7 @@
     if (res.ok) {
       takeRules(res.data);
       renderRules();
-      toast(res.message, 'ok');
+      toast(res.message, 'ok', UNDO);
       loadStatus();
       loadLogs();
       return true;
@@ -2217,15 +2425,16 @@
     let cls = 'lookup';
     if (d.type === 'domain' && d.status === 'blocked') cls += ' is-blocked';
     else if (d.type === 'domain' && (d.status === 'clear' || d.status === 'allowed' || d.status === 'protected')) cls += ' is-clear';
+    if (d.type === 'domain' && d.status === 'family') cls += ' is-clear';
     box.className = cls;
-    box.appendChild(h('div', { class: 'lk-msg', text: r.message }));
+    box.appendChild(h('div', { class: 'lk-msg copyable', 'data-copy': d.domain || d.query || '', text: r.message }));
     if (d.applied === 'pending') box.appendChild(h('div', { class: 'lk-sub', text: '🟡 This reflects your saved setup. It becomes active after a reboot.' }));
     if (d.type === 'keyword') {
       if (d.matchCount > 0) {
         const more = d.matchCount > d.matches.length ? ' Showing the first ' + d.matches.length + '.' : '';
         box.appendChild(h('div', { class: 'lk-sub', text: 'Tap a domain to check it.' + more }));
         box.appendChild(h('div', { class: 'lk-chips' }, d.matches.map((m) => {
-          const c = h('button', { class: 'chiplet', type: 'button', text: m });
+          const c = h('button', { class: 'chiplet copyable', type: 'button', 'data-copy': m, text: m });
           c.addEventListener('click', () => {
             $('rule-input').value = m;
             runLookup(m);
@@ -2241,10 +2450,14 @@
     }
     const acts = [];
     if (d.status === 'blocked' && d.rule === 'block') acts.push(lookupAction('🗑️ Remove my block rule', 'btn-ghost', () => deleteRule('block', d.domain)));
-    else if (d.status === 'blocked') acts.push(lookupAction('✅ Allow it', 'btn-allow', () => addRule('allow', d.domain)));
+    else if (d.status === 'blocked') {
+      acts.push(lookupAction('✅ Allow it', 'btn-allow', () => addRule('allow', d.domain, 0)));
+      acts.push(lookupAction('⏳ Allow for 15 min', 'btn-ghost', () => addRule('allow', d.domain, 15)));
+      if (d.report) acts.push(lookupAction('🚩 Report a false positive', 'btn-ghost', () => reportFP(d.report, d.domain)));
+    }
     if (d.status === 'allowed' && d.ref) acts.push(lookupAction('🗑️ Remove my allow rule', 'btn-ghost', () => deleteRule('allow', d.ref)));
-    if (d.status === 'clear') acts.push(lookupAction('⛔ Block it', 'btn-block', () => addRule('block', d.domain)));
-    if (d.subCount > 0 && d.status !== 'allowed' && d.status !== 'disabled') acts.push(lookupAction('✅ Allow all subdomains', 'btn-allow', () => addRule('allow', '*.' + d.domain)));
+    if (d.status === 'clear') acts.push(lookupAction('⛔ Block it', 'btn-block', () => addRule('block', d.domain, 0)));
+    if (d.subCount > 0 && d.status !== 'allowed' && d.status !== 'disabled') acts.push(lookupAction('✅ Allow all subdomains', 'btn-allow', () => addRule('allow', '*.' + d.domain, 0)));
     if (acts.length) box.appendChild(h('div', { class: 'lk-actions' }, acts));
   }
 
@@ -2543,7 +2756,7 @@
   async function loadRules() {
     const r = await api('rules');
     if (r.ok) {
-      S.rules = { allow: r.data.allow || [], block: r.data.block || [] };
+      S.rules = { allow: r.data.allow || [], block: r.data.block || [], temp: r.data.temp || [] };
       renderRules();
     }
     return r;
@@ -2563,9 +2776,648 @@
     loadLists();
     loadRules();
     loadLogs();
+    loadAdvice();
   }
 
-  function setupTheme() {
+  async function loadAdvice() {
+    const r = await api('advice');
+    if (r.ok) {
+      S.advice = r.data.items || [];
+      renderNotices();
+    }
+    return r;
+  }
+
+    const UNDO = { label: '↩️ Undo', onClick: undoLast };
+
+  function scrollToId(id) {
+    const target = $(id);
+    if (!target) return;
+    Modal.close();
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function mmss(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function smallBtn(label, cls, fn, aria) {
+    const b = h('button', { class: 'btn btn-xs ' + cls, type: 'button', text: label, 'aria-label': aria || null });
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function jobOrToast(r, kind) {
+    if (r.ok && r.code === 'started') {
+      S.opView = true;
+      handleOp(r.data.op);
+      schedulePoll(400);
+      return;
+    }
+    if (!r.ok && r.code === 'busy') {
+      showReplyError(r, kind);
+      return;
+    }
+    toast(r.message, r.ok ? 'ok' : 'err');
+    refreshAll();
+  }
+
+  async function undoLast() {
+    if (S.busy || S.syncBusy) return;
+    setSyncBusy(true);
+    const r = await api('undo');
+    setSyncBusy(false);
+    if (r.data && r.data.rules) {
+      takeRules(r.data);
+      renderRules();
+    }
+    jobOrToast(r, 'history');
+  }
+
+  function noticeCard(o) {
+    const head = h('div', { class: 'ncard-head' }, h('span', { class: 'ncard-ico', 'aria-hidden': 'true', text: o.icon }), h('div', { class: 'ncard-text' }, o.title ? h('div', { class: 'ncard-title', text: o.title }) : null, h('div', { class: 'ncard-body', text: o.text })));
+    const card = h('div', { class: 'ncard glass is-' + o.kind, role: o.kind === 'warn' ? 'alert' : null }, head);
+    if (o.actions && o.actions.length) {
+      card.appendChild(h('div', { class: 'ncard-acts' }, o.actions.map((a) => smallBtn(a[0], a[1], a[2], a[3]))));
+    }
+    return card;
+  }
+
+  function renderNotices() {
+    const st = S.status;
+    const box = $('notices');
+    if (!st) return;
+    clear(box);
+    const items = [];
+    const mgr = st.manager || 'KernelSU';
+    if (st.ksu && !st.ksuNote) {
+      items.push(noticeCard({
+        kind: 'warn',
+        icon: '⚠️',
+        title: 'Make sure to disable Umount for Chrome.',
+        text: mgr + ' unmounts module files for apps by default, so Chrome can’t see StevenBlock’s hosts file and keeps showing ads. Open the ' + mgr + ' app → Superuser → Chrome and turn off Umount modules. Do the same for every browser you use.',
+        actions: [['🛡️ Check my browsers', 'btn-ghost', openProtection], ['👍 Got it', 'btn-primary', dismissKsuNote]]
+      }));
+    }
+    if (st.trial) {
+      items.push(noticeCard({
+        kind: 'info',
+        icon: '🧪',
+        title: 'Trying ' + st.trial.name,
+        text: 'StevenBlock switches back to ' + st.trial.prevName + ' at ' + clock(st.trial.until) + ' unless you keep it.',
+        actions: [['📌 Keep it', 'btn-primary', () => trialAction('keep')], ['↩️ Switch back now', 'btn-ghost', () => trialAction('revert')]]
+      }));
+    }
+    if (st.recording) {
+      items.push(noticeCard({
+        kind: 'info',
+        icon: '🎬',
+        title: 'The Block Recorder is running',
+        text: 'It stops by itself at ' + clock(st.recording.until) + '.',
+        actions: [['🎬 Open', 'btn-primary', openRecorder]]
+      }));
+    }
+    if (st.profile) {
+      items.push(noticeCard({
+        kind: 'info',
+        icon: '⏰',
+        title: st.profile + ' is active',
+        text: 'A schedule switched to this profile. Your usual setup comes back when the schedule ends.',
+        actions: [['⏰ Schedules', 'btn-ghost', openProfiles]]
+      }));
+    }
+    (S.advice || []).forEach((a) => {
+      const acts = [];
+      if (a.cmd) acts.push([a.label, 'btn-primary', () => runAdvice(a)]);
+      acts.push(['✕ Hide', 'btn-ghost', () => dismissAdvice(a.id), 'Hide this suggestion']);
+      items.push(noticeCard({ kind: a.level === 'warn' ? 'warn' : 'tip', icon: a.icon || '💡', title: '', text: a.text, actions: acts }));
+    });
+    items.forEach((n) => box.appendChild(n));
+    box.hidden = !items.length;
+  }
+
+  async function dismissKsuNote() {
+    const r = await api('set', ['ksunote', '1']);
+    if (r.ok && S.status) S.status.ksuNote = true;
+    renderNotices();
+  }
+
+  async function runAdvice(a) {
+    if (a.cmd === 'ui') {
+      if (a.arg === 'ptest') openProtection();
+      else scrollToId(a.arg);
+      return;
+    }
+    if (S.busy || S.syncBusy) return;
+    if (a.cmd === 'addons') {
+      await startJob('addons', 'addons', [a.arg], { list: S.status ? S.status.list : '' });
+      return;
+    }
+    setSyncBusy(true);
+    const r = a.cmd === 'set' ? await api('set', a.arg.split(':')) : await api(a.cmd, [a.arg]);
+    setSyncBusy(false);
+    if (r.data && r.data.rules) {
+      takeRules(r.data);
+      renderRules();
+    }
+    toast(r.message, r.ok ? 'ok' : 'err', r.ok && a.cmd === 'rules-prune' ? UNDO : null);
+    refreshAll();
+  }
+
+  async function dismissAdvice(id) {
+    S.advice = (S.advice || []).filter((x) => x.id !== id);
+    renderNotices();
+    await api('advice-dismiss', [id]);
+  }
+
+  async function trialAction(what) {
+    if (S.busy || S.syncBusy) return;
+    if (what === 'revert') {
+      S.opView = true;
+      const r = await startJob('revert', 'try', ['revert'], { list: S.status && S.status.trial ? S.status.trial.prev : '' });
+      return r;
+    }
+    setSyncBusy(true);
+    const r = await api('try', ['keep']);
+    setSyncBusy(false);
+    toast(r.message, r.ok ? 'ok' : 'err');
+    refreshAll();
+    return r;
+  }
+
+  function tryList(id) {
+    const l = findList(id);
+    const st = S.status;
+    if (!l || !st || S.busy) return;
+    if (!st.enabled) {
+      toast('🔴 Enable the blocker first.', 'warn');
+      return;
+    }
+    const pick = h('div', { class: 'lk-actions' }, TRY_CHOICES.map((c) => smallBtn(c[1], 'btn-primary', () => {
+      Modal.close();
+      startJob('trial', 'try', [id, c[0]], { list: id });
+    })));
+    const body = [
+      h('div', { class: 'facts facts-top' }, h('span', { class: 'lvl lvl-' + l.level, text: (LEVEL[l.level] || '') + ' ' + l.levelText })),
+      para('Use ' + l.name + ' for a while. When the time is up, StevenBlock switches back to ' + listName(st.list) + ' by itself — unless you tap Keep it.', 'center'),
+      pick
+    ];
+    if (l.cached) body.push(note('⚡ ' + l.name + ' is cached, so the trial starts without a download.'));
+    if (l.level === 'orange' || l.level === 'red') body.push(note('⚠️ A strict list can break sites and app features. A trial is the safe way to find out.', 'warn'));
+    Modal.show({ icon: '🧪', title: 'Try ' + l.name + '?', body: body, view: 'try', actions: [{ label: '↩️ Not now', class: 'btn-ghost', onClick: () => Modal.close() }] });
+  }
+
+  function renderPacks() {
+    const L = S.lists;
+    const box = $('packs');
+    if (!box || !L || !L.packs) return;
+    clear(box);
+    if (!L.packs.length) {
+      box.appendChild(h('div', { class: 'empty', text: '🌱 No fix packs are available right now.' }));
+      return;
+    }
+    L.packs.forEach((p) => {
+      const sw = h('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': p.enabled ? 'true' : 'false', 'aria-label': (p.enabled ? 'Turn off ' : 'Turn on ') + p.name });
+      sw.disabled = addonsLocked();
+      sw.addEventListener('click', () => togglePack(p.id));
+      box.appendChild(h('div', { class: 'arow' + (p.enabled ? ' is-on' : '') },
+        h('span', { class: 'arow-ico', 'aria-hidden': 'true', text: p.icon || '🩹' }),
+        h('div', { class: 'arow-text' },
+          h('div', { class: 'arow-top' }, h('span', { class: 'arow-name', text: p.name })),
+          h('div', { class: 'arow-desc', text: p.desc, title: p.desc }),
+          h('div', { class: 'arow-meta', text: '✅ Lets ' + fmtNum(p.count) + ' ' + plural(p.count, 'domain', 'domains') + ' through' })
+        ),
+        h('div', { class: 'arow-side' }, sw)
+      ));
+    });
+  }
+
+  async function togglePack(id) {
+    if (addonsLocked()) return;
+    const on = ((S.lists && S.lists.packs) || []).filter((p) => p.enabled).map((p) => p.id);
+    const i = on.indexOf(id);
+    if (i >= 0) on.splice(i, 1);
+    else on.push(id);
+    setSyncBusy(true);
+    const r = await api('packs', [on.join(',')]);
+    setSyncBusy(false);
+    toast(r.message, r.ok ? 'ok' : 'err', r.ok && r.code !== 'unchanged' ? UNDO : null);
+    loadLists();
+    loadStatus();
+  }
+
+  function customPause() {
+    const mins = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '1440', placeholder: 'Minutes, like 45', 'aria-label': 'Minutes' });
+    const until = h('input', { type: 'time', 'aria-label': 'Until' });
+    const msg = h('p', { class: 'fine', text: 'Pause for a number of minutes, or until a time of day (at most 24 hours).' });
+    const submit = () => {
+      let arg = '';
+      if (until.value && /^\d{2}:\d{2}$/.test(until.value)) arg = until.value;
+      else {
+        const n = Math.round(Number(mins.value));
+        if (n >= 1 && n <= 1440) arg = String(n);
+      }
+      if (!arg) {
+        msg.textContent = '✏️ Enter 1 to 1,440 minutes, or pick a time.';
+        msg.className = 'fine is-err';
+        return;
+      }
+      Modal.close();
+      pauseBlocker(arg);
+    };
+    mins.addEventListener('input', () => { if (mins.value) until.value = ''; });
+    until.addEventListener('input', () => { if (until.value) mins.value = ''; });
+    Modal.show({
+      icon: '⏸️',
+      title: 'Pause for a while',
+      body: [h('label', { class: 'field' }, mins), para('or until', 'fine center'), h('label', { class: 'field' }, until), msg],
+      view: 'pause',
+      actions: [
+        { label: '↩️ Not now', class: 'btn-ghost', onClick: () => Modal.close() },
+        { label: '⏸️ Pause', class: 'btn-primary', onClick: submit }
+      ]
+    });
+  }
+
+  async function backupTo(where, btn) {
+    btn.disabled = true;
+    const r = await api('backup', [where]);
+    btn.disabled = false;
+    toast(r.message, r.ok ? 'ok' : 'err');
+  }
+
+  function reportable(id) {
+    const all = ((S.lists && S.lists.lists) || []).concat((S.lists && S.lists.addons) || []);
+    for (let i = 0; i < all.length; i++) if (all[i].id === id) return !!all[i].report;
+    return false;
+  }
+
+  async function reportFP(list, domain) {
+    const r = await api('open', ['report', list, domain]);
+    toast(r.message, r.ok ? 'info' : 'err');
+    return false;
+  }
+
+  const REC = { timer: 0, open: false };
+
+  function openRecorder() {
+    REC.open = true;
+    Modal.show({ icon: '🎬', title: 'Block Recorder', body: [para('Loading…', 'center')], view: 'recorder', onDismiss: closeRecorder, actions: [] });
+    pollFeed();
+  }
+
+  function closeRecorder() {
+    REC.open = false;
+    clearTimeout(REC.timer);
+  }
+
+  async function pollFeed() {
+    clearTimeout(REC.timer);
+    if (!REC.open || Modal.view() !== 'recorder') {
+      REC.open = false;
+      return;
+    }
+    const r = await api('feed');
+    if (!REC.open || Modal.view() !== 'recorder') return;
+    if (!r.ok) {
+      Modal.show({ icon: '❌', title: 'Block Recorder', body: [para(stripLead(r.message), 'center')], view: 'recorder', onDismiss: closeRecorder, actions: gotIt() });
+      return;
+    }
+    renderRecorder(r.data);
+    if (r.data.recording) REC.timer = setTimeout(pollFeed, document.hidden ? 5000 : 2000);
+  }
+
+  function appLabel(a) {
+    const names = { '': '❔ Unknown app', root: '🛠️ Root process', android: '🤖 Android system', isolated: '🧩 Isolated process' };
+    if (names[a.pkg] !== undefined) return names[a.pkg];
+    return '📱 ' + a.pkg;
+  }
+
+  function recRow(dm) {
+    const src = dm.src === 'rule' ? 'your Block rule' : (dm.src === 'temp' ? 'your timed Block rule' : (dm.src ? listName(dm.src) : 'your lists'));
+    const meta = fmtNum(dm.n) + '× · ' + src + (Number(dm.port) === 80 ? ' · HTTP' : '');
+    const acts = h('div', { class: 'rec-acts' });
+    if (S.recAllowed[dm.d]) acts.appendChild(h('span', { class: 'tag tag-good', text: '✅ ' + S.recAllowed[dm.d] }));
+    else if (dm.src !== 'rule' && dm.src !== 'temp') {
+      acts.appendChild(smallBtn('✅ Allow', 'btn-allow', () => recAllow(dm.d, 0)));
+      acts.appendChild(smallBtn('⏳ 15 min', 'btn-ghost', () => recAllow(dm.d, 15), 'Allow ' + dm.d + ' for 15 minutes'));
+      if (dm.src && reportable(dm.src)) acts.appendChild(smallBtn('🚩 Report', 'btn-ghost', () => reportFP(dm.src, dm.d), 'Report ' + dm.d + ' as a false positive'));
+    }
+    return h('div', { class: 'rec-row' }, h('div', { class: 'rec-d copyable', 'data-copy': dm.d, text: dm.d }), h('div', { class: 'rec-meta', text: meta }), acts);
+  }
+
+  function renderRecorder(d) {
+    const apps = (d.apps || []).slice().sort((a, b) => b.total - a.total);
+    const body = [];
+    const actions = [];
+    if (d.recording) {
+      body.push(h('div', { class: 'rec-live' }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), h('span', { text: 'Recording · ' + mmss(Number(d.until) - Number(d.now)) + ' left' })));
+      body.push(para('Open the app or website that misbehaves now. Every blocked domain it tries to reach shows up here.', 'fine center'));
+      actions.push({ label: '⏹️ Stop', class: 'btn-ghost', onClick: stopRecording });
+    } else {
+      body.push(para(apps.length ? '✅ Recording finished. This is what StevenBlock blocked, grouped by app:' : 'Start recording, then open the app or website that doesn’t work. StevenBlock lists every blocked domain it tries to reach, grouped by app.', 'center'));
+      body.push(h('div', { class: 'lk-actions' }, REC_CHOICES.map((c) => smallBtn(c[1], 'btn-primary', () => startRecording(c[0])))));
+      if (apps.length) actions.push({ label: '🧹 Clear', class: 'btn-ghost', onClick: clearRecording });
+    }
+    apps.forEach((a) => {
+      const list = a.domains.slice().sort((x, y) => y.n - x.n).map(recRow);
+      body.push(h('div', { class: 'rec-group' },
+        h('div', { class: 'rec-app' }, h('span', { class: 'rec-app-name copyable', 'data-copy': a.pkg, text: appLabel(a) }), h('span', { class: 'rec-app-n', text: fmtNum(a.total) + '×' })),
+        h('div', { class: 'rec-list' }, list)
+      ));
+    });
+    if (!apps.length && d.recording) body.push(h('div', { class: 'empty', text: '👀 Nothing was blocked yet.' }));
+    body.push(note('ℹ️ Chrome and other Chromium browsers drop blocked requests before they leave the browser, so websites in them don’t show up here. Apps, Firefox and its forks do.'));
+    actions.push({ label: '👌 Done', class: 'btn-primary', onClick: () => { closeRecorder(); Modal.close(); } });
+    Modal.show({ icon: '🎬', title: 'Block Recorder', body: body, view: 'recorder', onDismiss: closeRecorder, actions: actions, keep: true });
+  }
+
+  async function startRecording(min) {
+    S.recAllowed = {};
+    const r = await api('record', ['start', min]);
+    toast(r.message, r.ok ? 'info' : 'err');
+    loadStatus();
+    if (r.ok) pollFeed();
+  }
+
+  async function stopRecording() {
+    const r = await api('record', ['stop']);
+    if (!r.ok) toast(r.message, 'err');
+    loadStatus();
+    pollFeed();
+  }
+
+  async function clearRecording() {
+    const r = await api('record', ['clear']);
+    toast(r.message, r.ok ? 'ok' : 'err');
+    S.recAllowed = {};
+    pollFeed();
+  }
+
+  async function recAllow(domain, minutes) {
+    if (S.busy || S.syncBusy) return;
+    setSyncBusy(true);
+    const r = await api('rule-add', minutes ? ['allow', domain, minutes] : ['allow', domain]);
+    setSyncBusy(false);
+    if (r.ok) {
+      S.recAllowed[domain] = minutes ? 'Allowed until ' + clock(r.data.until) : 'Allowed';
+      takeRules(r.data);
+      renderRules();
+      loadStatus();
+    }
+    toast(r.message, r.ok ? 'ok' : 'err', r.ok ? UNDO : null);
+    if (REC.open) pollFeed();
+  }
+
+  async function openProtection() {
+    Modal.show({ icon: '🛡️', title: 'Protection Test', body: [para('Checking Android’s resolver, your browsers and their secure DNS settings…', 'center')], view: 'ptest', actions: [] });
+    const r = await api('ptest');
+    if (Modal.view() !== 'ptest') return;
+    if (!r.ok) {
+      Modal.show({ icon: '❌', title: 'Protection Test', body: [para(stripLead(r.message), 'center')], view: 'result', actions: gotIt() });
+      return;
+    }
+    const body = diagView(r.data);
+    body.push(note('💡 Open the browsers you use before the test: StevenBlock can only look inside apps that are running.'));
+    Modal.show({
+      icon: '🛡️',
+      title: 'Protection Test',
+      body: body,
+      view: 'ptest',
+      actions: [
+        { label: '🔁 Test again', class: 'btn-ghost', onClick: openProtection },
+        { label: '👌 Got it', class: 'btn-primary', onClick: () => Modal.close() }
+      ]
+    });
+    loadAdvice();
+  }
+
+  async function openSpeed() {
+    Modal.show({ icon: '⚡', title: 'Speed Test', body: [para('Measuring how long Android takes to look up domains near the start and the end of your hosts file…', 'center')], view: 'speed', actions: [] });
+    const r = await api('bench');
+    if (Modal.view() !== 'speed') return;
+    if (!r.ok) {
+      Modal.show({ icon: '⚡', title: 'Speed Test', body: [para(stripLead(r.message), 'center')], view: 'result', actions: gotIt() });
+      return;
+    }
+    const d = r.data;
+    const kv = h('div', { class: 'kv-list' },
+      h('div', { class: 'kv' }, h('span', { class: 'k', text: '⏩ Near the start' }), h('span', { class: 'v', text: d.front + ' ms' })),
+      h('div', { class: 'kv' }, h('span', { class: 'k', text: '⏭️ Near the end' }), h('span', { class: 'v', text: d.back + ' ms' })),
+      h('div', { class: 'kv' }, h('span', { class: 'k', text: '➕ Cost of the file' }), h('span', { class: 'v', text: d.delta + ' ms per lookup' })),
+      h('div', { class: 'kv' }, h('span', { class: 'k', text: '🧾 Hosts file' }), h('span', { class: 'v', text: fmtMB(d.size) + ' · ' + fmtNum(d.domains) + ' domains' }))
+    );
+    const kind = d.verdict === 'slow' ? 'warn' : '';
+    Modal.show({
+      icon: '⚡',
+      title: 'Speed Test',
+      body: [para(stripLead(r.message), 'center'), kv, note('ℹ️ Android reads the hosts file from top to bottom on every lookup. The difference between the start and the end shows what a big list costs on this ROM.', kind)],
+      view: 'speed',
+      actions: [
+        { label: '🔁 Test again', class: 'btn-ghost', onClick: openSpeed },
+        { label: '👌 Got it', class: 'btn-primary', onClick: () => Modal.close() }
+      ]
+    });
+    loadAdvice();
+  }
+
+  function daysText(days) {
+    const d = String(days);
+    if (d === '1234567') return 'Every day';
+    if (d === '12345') return 'Weekdays';
+    if (d === '67') return 'Weekends';
+    return d.split('').map((x) => DAY_NAMES[Number(x) - 1]).join(', ');
+  }
+
+  function hhmm(v) {
+    const s = String(v || '');
+    return s.slice(0, 2) + ':' + s.slice(2, 4);
+  }
+
+  async function openProfiles() {
+    const r = await api('profiles');
+    if (!r.ok) {
+      toast(r.message, 'err');
+      return;
+    }
+    const d = r.data;
+    const profs = d.profiles || [];
+    const byId = {};
+    profs.forEach((p) => { byId[p.id] = p; });
+    const body = [];
+    body.push(h('div', { class: 'set-name', text: '⏰ Profiles' }));
+    body.push(h('div', { class: 'set-desc', text: 'A profile is a main list with its add-ons. Apply one with a tap, or let a schedule switch to it.' }));
+    if (!profs.length) body.push(h('div', { class: 'empty', text: '🌱 No profiles yet. Save your current lists as the first one.' }));
+    profs.forEach((p) => {
+      const apply = smallBtn('▶️ Apply', 'btn-primary', () => applyProfile(p));
+      const del = h('button', { class: 'rule-x', type: 'button', text: '🗑️', 'aria-label': 'Delete ' + p.name });
+      del.addEventListener('click', () => deleteProfile(p));
+      apply.disabled = S.busy || S.syncBusy;
+      body.push(h('div', { class: 'prow' }, h('div', { class: 'prow-text' }, h('div', { class: 'prow-name', text: p.name }), h('div', { class: 'prow-desc', text: p.listName + (p.addons.length ? ' + ' + p.addons.length + ' ' + plural(p.addons.length, 'add-on', 'add-ons') : '') })), apply, del));
+    });
+    const name = h('input', { type: 'text', maxlength: '24', autocomplete: 'off', placeholder: 'Name, like Work or Kids', 'aria-label': 'Profile name' });
+    const save = smallBtn('💾 Save current lists', 'btn-ghost', async () => {
+      if (!name.value.trim()) {
+        name.focus();
+        return;
+      }
+      const s = await api('profile-save', [name.value.trim()]);
+      toast(s.message, s.ok ? 'ok' : 'err');
+      if (s.ok) openProfiles();
+    });
+    save.disabled = profs.length >= (d.max || 8);
+    body.push(h('div', { class: 'prow-add' }, h('label', { class: 'field' }, name), save));
+
+    body.push(h('div', { class: 'set-name sect', text: '🗓️ Schedules' }));
+    body.push(h('div', { class: 'set-desc', text: 'StevenBlock switches to the profile when a schedule starts and back to your usual setup when it ends. Changes you make in between stay until the next switch.' }));
+    const scheds = d.schedules || [];
+    if (!scheds.length) body.push(h('div', { class: 'empty', text: '🌱 No schedules yet.' }));
+    scheds.forEach((x) => {
+      const p = byId[x.profile];
+      const del = h('button', { class: 'rule-x', type: 'button', text: '🗑️', 'aria-label': 'Delete this schedule' });
+      del.addEventListener('click', async () => {
+        const s = await api('schedule-del', [x.id]);
+        toast(s.message, s.ok ? 'ok' : 'err');
+        openProfiles();
+        loadStatus();
+      });
+      const row = h('div', { class: 'prow' + (d.active === x.id ? ' is-on' : '') }, h('div', { class: 'prow-text' }, h('div', { class: 'prow-name', text: (p ? p.name : 'Deleted profile') + (d.active === x.id ? ' · active now' : '') }), h('div', { class: 'prow-desc', text: daysText(x.days) + ' · ' + hhmm(x.start) + '–' + hhmm(x.end) })), del);
+      body.push(row);
+    });
+    if (profs.length) {
+      const picked = {};
+      const chips = h('div', { class: 'day-chips' }, DAY_NAMES.map((n, i) => {
+        const c = h('button', { class: 'day-chip', type: 'button', text: n, 'aria-pressed': 'false' });
+        c.addEventListener('click', () => {
+          picked[i + 1] = !picked[i + 1];
+          c.classList.toggle('is-on', !!picked[i + 1]);
+          c.setAttribute('aria-pressed', picked[i + 1] ? 'true' : 'false');
+        });
+        return c;
+      }));
+      const from = h('input', { type: 'time', value: '09:00', 'aria-label': 'Starts at' });
+      const to = h('input', { type: 'time', value: '18:00', 'aria-label': 'Ends at' });
+      const sel = h('select', { class: 'select', 'aria-label': 'Profile' }, profs.map((p) => h('option', { value: p.id, text: p.name })));
+      const msg = h('p', { class: 'fine', text: 'An end time earlier than the start runs overnight.' });
+      const add = smallBtn('➕ Add schedule', 'btn-primary', async () => {
+        const days = Object.keys(picked).filter((k) => picked[k]).sort().join('');
+        if (!days || !from.value || !to.value || from.value === to.value) {
+          msg.textContent = '✏️ Pick at least one day and two different times.';
+          msg.className = 'fine is-err';
+          return;
+        }
+        const s = await api('schedule-add', [days, from.value.replace(':', '') + '-' + to.value.replace(':', ''), sel.value]);
+        toast(s.message, s.ok ? 'ok' : 'err');
+        if (s.ok) openProfiles();
+        loadStatus();
+      });
+      add.disabled = scheds.length >= (d.schedMax || 8);
+      body.push(h('div', { class: 'sched-add' }, chips, h('div', { class: 'row-2' }, h('label', { class: 'field' }, from), h('label', { class: 'field' }, to)), h('label', { class: 'field' }, sel), msg, add));
+    }
+    Modal.show({ icon: '⏰', title: 'Profiles & Schedules', body: body, view: 'profiles', actions: gotIt() });
+  }
+
+  async function applyProfile(p) {
+    Modal.close();
+    await startJob('profile', 'profile-apply', [p.id], { list: p.list });
+  }
+
+  async function deleteProfile(p) {
+    const ok = await confirmBox({ icon: '🗑️', title: 'Delete ' + p.name + '?', body: [para('The profile and its schedules are removed. Your current lists stay as they are.', 'center')], ok: '🗑️ Delete', okClass: 'btn-danger' });
+    if (!ok) {
+      openProfiles();
+      return;
+    }
+    const r = await api('profile-del', [p.id]);
+    toast(r.message, r.ok ? 'ok' : 'err');
+    openProfiles();
+    loadStatus();
+  }
+
+  async function openHistory() {
+    const r = await api('history');
+    if (!r.ok) {
+      toast(r.message, 'err');
+      return;
+    }
+    const items = r.data.items || [];
+    const body = [para('StevenBlock saves your setup before every change. Go back to any of the last ' + (r.data.max || 30) + '.', 'center')];
+    if (!items.length) body.push(h('div', { class: 'empty', text: '🌱 Nothing here yet. Your history starts with your next change.' }));
+    items.forEach((it, i) => {
+      const rules = it.allow + it.block + it.temp;
+      const desc = listName(it.list) + (it.addons ? ' + ' + it.addons + ' ' + plural(it.addons, 'add-on', 'add-ons') : '') + ' · ' + fmtNum(rules) + ' ' + plural(rules, 'rule', 'rules') + (it.family ? ' · 👨‍👩‍👧' : '');
+      const btn = smallBtn(i === 0 ? '↩️ Undo' : '↩️ Restore', i === 0 ? 'btn-primary' : 'btn-ghost', () => restoreHistory(it, i === 0));
+      btn.disabled = S.busy || S.syncBusy;
+      body.push(h('div', { class: 'prow' }, h('div', { class: 'prow-text' }, h('div', { class: 'prow-name', text: it.note || 'Change' }), h('div', { class: 'prow-desc', text: stampFmt.format(new Date(it.time * 1000)) + ' · before: ' + desc })), btn));
+    });
+    Modal.show({ icon: '🕘', title: 'History', body: body, view: 'history', actions: gotIt() });
+  }
+
+  async function restoreHistory(it, latest) {
+    if (latest) {
+      Modal.close();
+      undoLast();
+      return;
+    }
+    const ok = await confirmBox({ icon: '🕘', title: 'Go back to this setup?', body: [para('Your lists, add-ons, fix packs, Family Mode and rules return to how they were before “' + (it.note || 'this change') + '”. Your current setup is saved to History first.', 'center')], ok: '↩️ Restore' });
+    if (!ok) {
+      openHistory();
+      return;
+    }
+    Modal.close();
+    setSyncBusy(true);
+    const r = await api('history-restore', [it.id]);
+    setSyncBusy(false);
+    if (r.data && r.data.rules) {
+      takeRules(r.data);
+      renderRules();
+    }
+    jobOrToast(r, 'history');
+  }
+
+  function openFamily() {
+    const st = S.status;
+    if (!st) return;
+    let yt = st.familyYt === 'moderate' ? 'moderate' : 'strict';
+    const sw = switchRow('👨‍👩‍👧 Family Mode', 'SafeSearch on Google, Bing and DuckDuckGo, YouTube Restricted Mode, and the Adult content, Gambling and Encrypted DNS bypass add-ons — for every app on this device.', !!st.family, async () => {
+      if (S.busy || S.syncBusy) return;
+      if (!st.enabled || st.setup !== 'ready') {
+        toast('🔴 Turn blocking on first.', 'warn');
+        return;
+      }
+      Modal.close();
+      await startJob('family', 'family', [st.family ? '0' : '1', yt], { list: st.list });
+    });
+    const level = segmented([['strict', '🔒 Strict'], ['moderate', '🙂 Moderate']], yt, async (v) => {
+      yt = v;
+      if (!st.family) return;
+      setSyncBusy(true);
+      const r = await api('family', ['1', v]);
+      setSyncBusy(false);
+      toast(r.message, r.ok ? 'ok' : 'err', r.ok && r.code !== 'unchanged' ? UNDO : null);
+      loadStatus();
+    });
+    const ytBlock = h('div', { class: 'set-block' }, h('div', { class: 'set-name', text: '▶️ YouTube Restricted Mode' }), h('div', { class: 'set-desc', text: 'Strict hides most mature videos and comments. Moderate hides fewer.' }), level);
+    Modal.show({
+      icon: '👨‍👩‍👧',
+      title: 'Family Mode',
+      body: [
+        sw,
+        ytBlock,
+        note('🔍 Search engines show only safe results, even inside apps, and public DNS-over-HTTPS services are blocked so browsers can’t get around it.'),
+        note('🧩 Turning Family Mode off removes only the add-ons that Family Mode turned on.'),
+        note('🔒 Anyone who can open your root manager can still turn it off.', 'warn')
+      ],
+      view: 'family',
+      actions: gotIt()
+    });
+  }
+
+function setupTheme() {
     const btn = $('theme-btn');
     const meta = document.querySelector('meta[name="theme-color"]');
     const apply = (t) => {
@@ -2583,13 +3435,29 @@
   }
 
   function setupGuards() {
+    const node = (t) => (t && t.nodeType === 3 ? t.parentElement : t);
     const allowed = (t) => {
-      const n = t && t.nodeType === 3 ? t.parentElement : t;
+      const n = node(t);
       return !!(n && n.closest && n.closest('input, textarea'));
     };
-    ['contextmenu', 'copy', 'cut', 'selectstart', 'dragstart'].forEach((ev) => {
+    ['copy', 'cut', 'selectstart', 'dragstart'].forEach((ev) => {
       document.addEventListener(ev, (e) => {
         if (!allowed(e.target)) e.preventDefault();
+      });
+    });
+    document.addEventListener('contextmenu', (e) => {
+      if (allowed(e.target)) return;
+      e.preventDefault();
+      const n = node(e.target);
+      const c = n && n.closest ? n.closest('.copyable') : null;
+      if (!c) return;
+      const text = (c.getAttribute('data-copy') || c.textContent || '').trim();
+      if (!text) return;
+      copyText(text).then((ok) => {
+        if (!ok) return;
+        c.classList.add('is-copied');
+        setTimeout(() => c.classList.remove('is-copied'), 700);
+        toast('📋 Copied: ' + (text.length > 48 ? text.slice(0, 47) + '…' : text), 'ok');
       });
     });
   }
@@ -2650,6 +3518,22 @@
     $('act-diag').addEventListener('click', showDiag);
     $('act-settings').addEventListener('click', showSettings);
     $('act-repair').addEventListener('click', repairFlow);
+    $('tool-recorder').addEventListener('click', openRecorder);
+    $('tool-ptest').addEventListener('click', openProtection);
+    $('tool-speed').addEventListener('click', openSpeed);
+    $('tool-profiles').addEventListener('click', openProfiles);
+    $('tool-history').addEventListener('click', openHistory);
+    $('tool-family').addEventListener('click', openFamily);
+    const durs = $('rule-dur').children;
+    for (let i = 0; i < durs.length; i++) {
+      durs[i].addEventListener('click', () => {
+        S.ruleMin = Number(durs[i].getAttribute('data-min')) || 0;
+        for (let j = 0; j < durs.length; j++) {
+          durs[j].classList.toggle('is-on', j === i);
+          durs[j].setAttribute('aria-selected', j === i ? 'true' : 'false');
+        }
+      });
+    }
     $('logs-refresh').addEventListener('click', () => { S.logSig = ''; loadLogs(); });
     $('logs-copy').addEventListener('click', copyLogs);
     $('logs-clear').addEventListener('click', clearLogs);
@@ -2696,7 +3580,7 @@
       return;
     }
     S.ready = true;
-    await Promise.all([loadLists(), loadRules(), loadLogs()]);
+    await Promise.all([loadLists(), loadRules(), loadLogs(), loadAdvice()]);
   }
 
   function init() {

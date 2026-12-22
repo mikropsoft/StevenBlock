@@ -19,13 +19,13 @@ umask 022
 PATH=/system/bin:/system/xbin:/vendor/bin:${PATH:-/bin}
 export PATH
 
-SB_VER=v3.0
-SB_VCODE=3000
+SB_VER=v4.0
+SB_VCODE=4000
 SELF=$0
 case $SELF in /*) ;; *) SELF=$(pwd)/$SELF ;; esac
 MODDIR=${SB_MODDIR:-${SELF%/*}}
 MODROOT=/data/adb/modules
-DATA=/data/adb/stevenblock
+DATA=${SB_DATA:-/data/adb/stevenblock}
 CFG=$DATA/config
 SEQF=$DATA/seq
 PENDF=$DATA/reboot.pending
@@ -36,21 +36,37 @@ STATF=$DATA/stats
 RULESD=$DATA/rules
 ALLOWF=$RULESD/allow.list
 BLOCKF=$RULESD/block.list
+TEMPF=$RULESD/temp.list
 CACHED=$DATA/cache
 LISTSD=$CACHED/lists
 METAD=$CACHED/meta
 OLDCACHE=$CACHED/list.domains
 BACKUPD=$DATA/backup
+PROFD=$DATA/profiles
+SCHEDF=$DATA/schedules
+HISTD=$DATA/history
+USAGEF=$DATA/usage
 RUND=$DATA/run
 TMPD=$DATA/tmp
 STAGED=$TMPD/stage
 LOCKD=$RUND/lock
 METALOCK=$RUND/meta.lock
 OPF=$RUND/op
-SCHEDPID=$RUND/sched.pid
-SCHEDRETRY=$RUND/sched.retry
-PAUSEPID=$RUND/pause.pid
+TIMERPID=$RUND/timer.pid
+TIMERSLEEP=$RUND/timer.sleep
+UPDRETRY=$RUND/update.retry
+RECD=$RUND/rec
+RECPID=$RUND/rec.pid
 FETCHF=$RUND/fetch
+CATF=$MODDIR/catalog.txt
+RCATF=$CACHED/catalog.txt
+RCATSIG=$CACHED/catalog.sig
+CATSH=$CACHED/catalog.sh
+FAMF=$CACHED/family
+CAPTF=$CACHED/captive
+PTESTF=$CACHED/ptest
+BENCHF=$CACHED/bench
+UNUSEDF=$CACHED/unused
 FETCH_DEX=$MODDIR/bin/fetch.dex
 APP_PROCESS=/system/bin/app_process
 DLPART=$TMPD/download.part
@@ -75,10 +91,29 @@ PAUSE_MAX=1440
 SANITY_DROP=50
 SANITY_GROW=300
 SANITY_MIN=10000
+CACHE_MAX=52428800
+HIST_MAX=30
+TEMP_MAX=200
+PROFILE_MAX=8
+SCHED_MAX=8
+REC_MAX=30
+TRIAL_MAX=1440
 CRIT_DOMAINS="connectivitycheck.gstatic.com connectivitycheck.android.com www.google.com clients3.google.com play.googleapis.com time.android.com android.clients.google.com play.google.com play-fe.googleapis.com accounts.google.com android.googleapis.com mtalk.google.com alt1-mtalk.google.com alt2-mtalk.google.com alt3-mtalk.google.com alt4-mtalk.google.com alt5-mtalk.google.com alt6-mtalk.google.com alt7-mtalk.google.com alt8-mtalk.google.com fcm.googleapis.com fcmregistrations.googleapis.com firebaseinstallations.googleapis.com"
-UA="StevenBlock/3.0 (+https://github.com/mikropsoft/StevenBlock)"
-BASE_IDS="stevenblack hblock hagezi-light hagezi-normal hagezi-pro hagezi-proplus hagezi-ultimate"
-ADDON_IDS="sb-fakenews sb-gambling sb-adult sb-social hz-doh hz-tif hz-xiaomi hz-samsung hz-huawei hz-oppo hz-vivo hz-amazon hz-tiktok hz-microsoft"
+OEM_CHECKS="www.gstatic.com connect.rom.miui.com connectivitycheck.platform.hicloud.com connectivitycheck.platform.hihonorcloud.com conn1.oppomobile.com conn2.oppomobile.com wifi.vivo.com.cn www.qualcomm.cn connectivitycheck.smartisan.com www.google.cn developers.google.cn"
+FAMILY_ADDONS="sb-adult sb-gambling hz-doh"
+FAMILY_GOOGLE="com ad ae com.af com.ag al am co.ao com.ar as at com.au az ba com.bd be bf bg com.bh bi bj com.bn com.bo com.br bs bt co.bw by com.bz ca cd cf cg ch ci co.ck cl cm cn com.co co.cr com.cu cv com.cy cz de dj dk dm com.do dz com.ec ee com.eg es com.et fi com.fj fm fr ga ge gg com.gh com.gi gl gm gr com.gt gy com.hk hn hr ht hu co.id ie co.il im co.in iq is it je com.jm jo co.jp co.ke com.kh ki kg co.kr com.kw kz la com.lb li lk co.ls lt lu lv com.ly co.ma md me mg mk ml com.mm mn com.mt mu mv mw com.mx com.my co.mz com.na com.ng com.ni ne nl no com.np nr nu co.nz com.om com.pa com.pe com.pg com.ph com.pk pl pn com.pr ps pt com.py com.qa ro rs ru rw com.sa com.sb sc se com.sg sh si sk com.sl sn so sm sr st com.sv td tg co.th com.tj tl tm tn to com.tr tt com.tw co.tz com.ua co.ug co.uk com.uy co.uz com.vc co.ve co.vi com.vn vu ws co.za co.zm co.zw cat"
+FAMILY_YOUTUBE="www.youtube.com m.youtube.com youtubei.googleapis.com youtube.googleapis.com www.youtube-nocookie.com"
+FAMILY_DDG="duckduckgo.com www.duckduckgo.com start.duckduckgo.com"
+BROWSERS="com.android.chrome Chrome|com.chrome.beta Chrome Beta|com.chrome.dev Chrome Dev|com.chrome.canary Chrome Canary|org.chromium.chrome Chromium|com.brave.browser Brave|com.brave.browser_beta Brave Beta|com.microsoft.emmx Edge|com.vivaldi.browser Vivaldi|com.kiwibrowser.browser Kiwi|com.opera.browser Opera|com.sec.android.app.sbrowser Samsung Internet|com.mi.globalbrowser Mi Browser|com.yandex.browser Yandex Browser|com.duckduckgo.mobile.android DuckDuckGo|org.cromite.cromite Cromite|app.vanadium.browser Vanadium|com.ecosia.android Ecosia|org.mozilla.firefox Firefox|org.mozilla.firefox_beta Firefox Beta|org.mozilla.fenix Firefox Nightly|org.mozilla.focus Firefox Focus|org.mozilla.fennec_fdroid Fennec|us.spotco.fennec_dos Mull|io.github.forkmaintainers.iceraven Iceraven"
+CAT_URL=https://raw.githubusercontent.com/mikropsoft/StevenBlock/main/catalog.txt
+CAT_SIG_URL=https://raw.githubusercontent.com/mikropsoft/StevenBlock/main/catalog.sig
+NOTE_ICON='iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAADQklEQVR42u2dbZGDMBCGTwISkIAEJFRCJSABB0hAQiREAhKQgIQ9mKHT3mdpsl+h787sn06vJe/DbbI02f0gog+4nUMEAAAAOAAAABwAXvJq9W71afdufw0AhP26eqC/LezvAQBGb1YfV1/ouC373zQAkOb16v3qM+XbvH9WDQDP4/oWPiLJWdy/owKAu18SQkyu3ULU5V0BbOFgYAoxHCFqsApRVktHr6a+pNUKMYHKs6ARoiSXjoNyXJecLwapJS13XO+cxHXJ+aLjnC+4lo6B3s8Cx5JWMzs9q2Vl3akAeuj+w3oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICvNu1j6IlvkwAAHLTul/F0AKBjwz9jCgAgayM93z4DAEbib94CgIyFg2PqAEBmtXNk28j2ngUA7MTnWIoCgKH4APBgWyg5ukkqIhO2E3/Eo4h7cnTb7Ho7uFGa+MUC+Ouirwmf1RqKXySAhZ6fCT5qR88GXwXDnyqAC8MFRybBPIhPlHiaJhVAy3DBE4NwnRPxXwmBbOcDOKzJEHBUvlausbCdkNFMmL5DeEV8rUMk6keUZiMIHsWfLQBwZpGvQDh6YFDz+FS0AMCdDXNB4Hy+I7oEzQVwERhILgQL8ZOXoLkAKuMnmV7Ep5ybJvfffXIEYTQSf8rRMBdALzywyrn4WfGfA0CjcHdVjsVPTsC4AHDmAykQrH+XmHP14wDQK8XZhvz9KNR7AFArT3iR/NSoqD0A8BCHLWzk0I4LQPuGAFpPALifDXm3yKUbJ4AWd799zbh3qJwVODWTqAd65ipaCzHXF5WomHjm82M9t15SZSunE4o/SWglWTd0OVnoaUoCoLUVRMvEmkJIly0+Q4Y8SmqkUTu65AQtSuujVTW9xEmZe6eGafn60iCoiK8JoCQIauJrAygBgqr4FgBuEDxOzJEMmvtYNrDxtEQdrXTw0BnPMmNeyLjznpdOeZNRvDfvtOepkZvmU9Tey7g9tjCMwhOtq5aGXntJbruNZ0bhZ3LQNa8kAI+T9JwpvOv2tiX1EZ7PJHxpAI525QteQ81ZAHxvGvfY0rwucSylAjiNQwQAAAA4AAAA3Mg/ASrg25p2R4xBAAAAAElFTkSuQmCC'
+UA="StevenBlock/4.0 (+https://github.com/mikropsoft/StevenBlock)"
+BASE_IDS=
+ADDON_IDS=
+PACK_IDS=
+CAT_HOSTS=
+CAT_REV=0
 LOCAL_LINE='127.0.0.1 localhost'
 LOCAL6_LINE='::1 localhost ip6-localhost'
 MODE=cli
@@ -89,103 +124,19 @@ NL='
 '
 CR=$(printf '\r')
 TAB=$(printf '\t')
-SB_RAW=https://raw.githubusercontent.com/StevenBlack/hosts/refs/heads/master
-HZ_RAW=https://raw.githubusercontent.com/hagezi/dns-blocklists-legacy/refs/heads/main/hosts
-HB_URL=https://hblock.molinero.dev/hosts
 
 list_info() {
-  L_KIND=base; L_GROUP=; L_LEVEL=; L_LEVELTXT=; L_ICON=; L_WARN=; L_MIN=1000; L_CUSTOM=0; L_TLS13=0
+  L_KIND=base; L_GROUP=; L_LEVEL=; L_LEVELTXT=; L_ICON=; L_WARN=; L_MIN=1000; L_CUSTOM=0; L_TLS13=0; L_REPO=; L_URL=; L_NAME=; L_DESC=
   case $1 in
-    stevenblack)
-      L_NAME='StevenBlack Main'; L_GROUP=unified; L_LEVEL=green; L_LEVELTXT=Balanced
-      L_URL="$SB_RAW/hosts"
-      L_DESC='Classic unified list for ads and malware, with very few false positives.' ;;
-    hblock)
-      L_NAME='hBlock'; L_GROUP=unified; L_LEVEL=blue; L_LEVELTXT=Mixed; L_TLS13=1
-      L_URL=$HB_URL
-      L_DESC='Merges dozens of public blocklists into one broad, all-purpose list.' ;;
-    hagezi-light)
-      L_NAME='HaGeZi Light'; L_GROUP=hagezi; L_LEVEL=green; L_LEVELTXT=Basic
-      L_URL="$HZ_RAW/light.txt"
-      L_DESC='Basic protection from ads, tracking and telemetry. Built to break nothing.' ;;
-    hagezi-normal)
-      L_NAME='HaGeZi Normal'; L_GROUP=hagezi; L_LEVEL=blue; L_LEVELTXT=All-round
-      L_URL="$HZ_RAW/multi.txt"
-      L_DESC='All-round protection from ads, tracking, phishing, malware and scams.' ;;
-    hagezi-pro)
-      L_NAME='HaGeZi Pro'; L_GROUP=hagezi; L_LEVEL=yellow; L_LEVELTXT=Extended
-      L_URL="$HZ_RAW/pro.txt"
-      L_DESC='Extended protection with many more trackers. May need an allow rule.' ;;
-    hagezi-proplus)
-      L_NAME='HaGeZi Pro++'; L_GROUP=hagezi; L_LEVEL=orange; L_LEVELTXT=Aggressive
-      L_URL="$HZ_RAW/pro.plus.txt"
-      L_DESC='Aggressive blocking. Some legitimate sites or app features may break.' ;;
-    hagezi-ultimate)
-      L_NAME='HaGeZi Ultimate'; L_GROUP=hagezi; L_LEVEL=red; L_LEVELTXT=Maximum
-      L_URL="$HZ_RAW/ultimate.txt"
-      L_DESC='The most aggressive list. Can restrict app and website features.' ;;
-    sb-fakenews)
-      L_KIND=addon; L_GROUP=content; L_ICON='🗞️'; L_MIN=100; L_NAME='Fake news'
-      L_URL="$SB_RAW/alternates/fakenews-only/hosts"
-      L_DESC='Sites known for publishing fabricated news stories.' ;;
-    sb-gambling)
-      L_KIND=addon; L_GROUP=content; L_ICON='🎰'; L_MIN=100; L_NAME='Gambling'
-      L_URL="$SB_RAW/alternates/gambling-only/hosts"
-      L_DESC='Online casinos, betting and lottery sites.' ;;
-    sb-adult)
-      L_KIND=addon; L_GROUP=content; L_ICON='🔞'; L_MIN=1000; L_NAME='Adult content'
-      L_URL="$SB_RAW/alternates/porn-only/hosts"
-      L_DESC='Pornography and other adult sites. A solid base for a family-safe device.' ;;
-    sb-social)
-      L_KIND=addon; L_GROUP=content; L_ICON='👥'; L_MIN=100; L_WARN=breaks; L_NAME='Social networks'
-      L_URL="$SB_RAW/alternates/social-only/hosts"
-      L_DESC='Blocks the social networks themselves, such as Facebook, Instagram and X.' ;;
-    hz-doh)
-      L_KIND=addon; L_GROUP=security; L_ICON='🔐'; L_MIN=100; L_WARN=dns; L_NAME='Encrypted DNS bypass'
-      L_URL="$HZ_RAW/doh.txt"
-      L_DESC='Blocks public DNS-over-HTTPS servers so apps can’t sidestep your hosts file.' ;;
-    hz-tif)
-      L_KIND=addon; L_GROUP=security; L_ICON='🦠'; L_MIN=1000; L_WARN=heavy; L_NAME='Threat Intelligence'
-      L_URL="$HZ_RAW/tif.txt"
-      L_DESC='Malware, phishing and scam domains. A very large list.' ;;
-    hz-xiaomi)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='📱'; L_MIN=20; L_NAME='Xiaomi'
-      L_URL="$HZ_RAW/native.xiaomi.txt"
-      L_DESC='Telemetry and ad domains built into Xiaomi, Redmi and POCO devices.' ;;
-    hz-samsung)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='📱'; L_MIN=20; L_NAME='Samsung'
-      L_URL="$HZ_RAW/native.samsung.txt"
-      L_DESC='Telemetry and ad domains built into Samsung devices.' ;;
-    hz-huawei)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='📱'; L_MIN=20; L_NAME='Huawei'
-      L_URL="$HZ_RAW/native.huawei.txt"
-      L_DESC='Telemetry and ad domains built into Huawei and Honor devices.' ;;
-    hz-oppo)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='📱'; L_MIN=20; L_NAME='OPPO & Realme'
-      L_URL="$HZ_RAW/native.oppo-realme.txt"
-      L_DESC='Telemetry and ad domains built into OPPO, Realme and OnePlus devices.' ;;
-    hz-vivo)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='📱'; L_MIN=20; L_NAME='Vivo'
-      L_URL="$HZ_RAW/native.vivo.txt"
-      L_DESC='Telemetry and ad domains built into Vivo and iQOO devices.' ;;
-    hz-amazon)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='📦'; L_MIN=20; L_NAME='Amazon'
-      L_URL="$HZ_RAW/native.amazon.txt"
-      L_DESC='Tracking built into Amazon devices and apps.' ;;
-    hz-tiktok)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='🎵'; L_MIN=20; L_NAME='TikTok'
-      L_URL="$HZ_RAW/native.tiktok.txt"
-      L_DESC='Tracking and fingerprinting domains used by TikTok.' ;;
-    hz-microsoft)
-      L_KIND=addon; L_GROUP=tracker; L_ICON='🪟'; L_MIN=20; L_NAME='Microsoft'
-      L_URL="$HZ_RAW/native.winoffice.txt"
-      L_DESC='Telemetry from Windows, Office and other Microsoft apps.' ;;
-    c-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f])
-      custom_info "$1" || return 1 ;;
-    *) return 1 ;;
+    c-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) custom_info "$1"; return ;;
+    '' | *[!a-z0-9-]*) return 1 ;;
   esac
-  return 0
+  cat_list "$1"
 }
+
+cat_list() { return 1; }
+cat_pack() { return 1; }
+cat_notices() { return 0; }
 
 custom_info() {
   [ -f "$SRCF" ] || return 1
@@ -253,6 +204,88 @@ function rdom(d,   n, i, L) {
 AWK_VALID="$AWK_RDOM"'
 { exit rdom($0) ? 0 : 1 }'
 
+AWK_CATALOG="$AWK_RDOM"'
+function sq(s,   o, i, c, n) {
+  o = ""; n = length(s)
+  for (i = 1; i <= n; i++) {
+    c = substr(s, i, 1)
+    if (c == Q) o = o Q "\\" Q Q
+    else if (c >= " ") o = o c
+  }
+  return Q o Q
+}
+function okid(s) { return s ~ /^[a-z0-9][a-z0-9-]*$/ && length(s) <= 32 && substr(s, 1, 2) != "c-" }
+function nope() { bad = 1; exit }
+BEGIN { FS = "|"; Q = sprintf("%c", 39) }
+{ sub(/\r$/, "") }
+/^[ \t]*$/ { next }
+!head {
+  if ($1 != "catalog" || NF != 3 || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ || $3 + 0 > vcode + 0) nope()
+  head = 1; rev = $2 + 0
+  next
+}
+$1 == "list" {
+  if (NF != 14 || !okid($2) || ($2 in SEEN)) nope()
+  if (($3 != "base" && $3 != "addon") || $4 !~ /^[a-z]+$/ || $5 !~ /^(green|blue|yellow|orange|red)?$/) nope()
+  if ($8 !~ /^[a-z]*$/ || $9 !~ /^[0-9]+$/ || ($10 != "0" && $10 != "1")) nope()
+  if ($11 != "" && $11 !~ /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/) nope()
+  if ($12 !~ /^https:\/\/[A-Za-z0-9._~:\/?&=%+,@-]+$/ || length($12) > 300) nope()
+  if ($13 == "" || length($13) > 60 || length($14) > 240 || length($6) > 40 || length($7) > 16) nope()
+  SEEN[$2] = 1
+  if ($3 == "base") BI = BI " " $2; else AI = AI " " $2
+  h = $12; sub(/^https:\/\//, "", h); sub(/[\/?].*$/, "", h); sub(/:.*$/, "", h); h = tolower(h)
+  if (!rdom(h)) nope()
+  if (!(h in HS)) { HS[h] = 1; HO = HO " " h }
+  C[++nc] = "    " $2 ") L_KIND=" $3 "; L_GROUP=" $4 "; L_LEVEL=" $5 "; L_LEVELTXT=" sq($6) "; L_ICON=" sq($7) "; L_WARN=" $8 "; L_MIN=" ($9 + 0) "; L_TLS13=" $10 "; L_REPO=" sq($11) "; L_URL=" sq($12) "; L_NAME=" sq($13) "; L_DESC=" sq($14) " ;;"
+  next
+}
+$1 == "pack" {
+  if (NF != 6 || !okid($2) || ($2 in PSEEN) || $4 == "" || length($4) > 60 || length($5) > 240 || length($3) > 16) nope()
+  n = split($6, R, " ")
+  if (n < 1 || n > 300) nope()
+  for (i = 1; i <= n; i++) {
+    r = R[i]
+    if (substr(r, 1, 2) == "*.") r = substr(r, 3)
+    if (!rdom(r)) nope()
+  }
+  PSEEN[$2] = 1
+  PI = PI " " $2
+  K[++nk] = "    " $2 ") P_ICON=" sq($3) "; P_NAME=" sq($4) "; P_DESC=" sq($5) "; P_RULES=" sq($6) "; P_COUNT=" n " ;;"
+  next
+}
+$1 == "notice" {
+  if (NF != 4 || !okid($2) || ($3 != "info" && $3 != "warn") || $4 == "" || length($4) > 240) nope()
+  N[++nn] = $2 "|" $3 "|" $4
+  next
+}
+{ nope() }
+END {
+  if (bad || !head || BI == "") exit 1
+  print "CAT_STAMP=" sq(stamp)
+  print "CAT_REV=" rev
+  print "BASE_IDS=" sq(substr(BI, 2))
+  print "ADDON_IDS=" sq(substr(AI, 2))
+  print "PACK_IDS=" sq(substr(PI, 2))
+  print "CAT_HOSTS=" sq(substr(HO, 2))
+  print "cat_list() {"
+  print "  case $1 in"
+  for (i = 1; i <= nc; i++) print C[i]
+  print "    *) return 1 ;;"
+  print "  esac"
+  print "}"
+  print "cat_pack() {"
+  print "  P_ICON=; P_NAME=; P_DESC=; P_RULES=; P_COUNT=0"
+  print "  case $1 in"
+  for (i = 1; i <= nk; i++) print K[i]
+  print "    *) return 1 ;;"
+  print "  esac"
+  print "}"
+  print "cat_notices() {"
+  for (i = 1; i <= nn; i++) print "  printf " Q "%s\\n" Q " " sq(N[i])
+  print "  return 0"
+  print "}"
+}'
+
 AWK_NORM='
 function toolong(d,   n, i, L) {
   if (length(d) > 253) return 1
@@ -293,7 +326,8 @@ END { print n + 0 > cntf }'
 AWK_COMPILE='
 BEGIN {
   while ((getline l < allowf) > 0) {
-    if (l == "") continue
+    if (l == "" || (l in SEEN)) continue
+    SEEN[l] = 1
     if (substr(l, 1, 2) == "*.") {
       l = substr(l, 3)
       AW[l] = 1
@@ -311,9 +345,20 @@ BEGIN {
   close(blockf)
   k = split(guards, GL, " ")
   for (i = 1; i <= k; i++) if (GL[i] != "" && !(GL[i] in B) && !(GL[i] in G)) { G[GL[i]] = 1; ng++ }
-  plain = (!ng && !nae && !naw && !nb)
   print local4
   print local6
+  if (famf != "") {
+    while ((getline l < famf) > 0) {
+      split(l, FP, " ")
+      if (FP[2] == "" || (FP[2] in B)) continue
+      print FP[1] " " FP[2]
+      F[FP[2]] = 1
+      nfh++
+      fl++
+    }
+    close(famf)
+  }
+  plain = (!ng && !nae && !naw && !nb && !nfh)
 }
 plain {
   print "0.0.0.0 " $0
@@ -322,8 +367,9 @@ plain {
 }
 {
   d = $0
+  if (nfh && (d in F)) next
   if (ng && (d in G)) { g++; next }
-  if (nae && (d in A)) { na++; next }
+  if (nae && (d in A)) { na++; AH[d] = 1; next }
   if (naw && ($NF in TL)) {
     s = d
     hit = 0
@@ -333,7 +379,7 @@ plain {
       if (!i) break
       s = substr(s, i + 1)
     }
-    if (hit) { na++; next }
+    if (hit) { na++; WH[s] = 1; next }
   }
   if (nb && (d in B)) BS[d] = 1
   print "0.0.0.0 " d
@@ -346,7 +392,13 @@ END {
     n++
     nbr++
   }
-  printf "TOTAL=%d\nALLOWED=%d\nBLOCKED=%d\nGUARDED=%d\n", n, na, nbr, g > statf
+  printf "TOTAL=%d\nALLOWED=%d\nBLOCKED=%d\nGUARDED=%d\nFAMILY=%d\n", n, na, nbr, g, fl > statf
+  if (unusedf != "") {
+    printf "" > unusedf
+    for (x in A) if (!(x in AH)) print "a " x > unusedf
+    for (x in AW) if (!(x in WH)) print "a *." x > unusedf
+    for (x in BS) print "b " x > unusedf
+  }
 }'
 
 AWK_MERGE='
@@ -379,8 +431,9 @@ END {
 AWK_VERIFY='
 NR == 1 { if ($0 != local4) { bad = 1; exit } next }
 NR == 2 { if ($0 != local6) { bad = 1; exit } next }
+NR <= fam + 2 { if (NF != 2 || $1 == "0.0.0.0" || $1 !~ /^[0-9a-f.:]+$/) { bad = 1; exit } next }
 { if (NF != 2 || $1 != "0.0.0.0") { bad = 1; exit } }
-END { exit (bad || NR != want + 2) ? 1 : 0 }'
+END { exit (bad || NR != want + fam + 2) ? 1 : 0 }'
 
 AWK_RULES="$AWK_RDOM"'
 function covered(d,   i, s) {
@@ -533,7 +586,7 @@ END {
   if (!tot && cl != "" && enc == "") tot = cl + 0
   can = "false"
   if (run && (ph == "prepare" || ph == "check" || ph == "download" || ph == "verify" || ph == "optimize")) can = "true"
-  printf "{\"running\":%s,\"state\":\"%s\",\"kind\":\"%s\",\"list\":\"%s\",\"phase\":\"%s\",\"code\":\"%s\",\"message\":\"%s\",\"seq\":%.0f,\"bytes\":%.0f,\"total\":%.0f,\"domains\":%.0f,\"reboot\":%s,\"live\":%s,\"started\":%.0f,\"ended\":%.0f,\"cancellable\":%s,\"cancelling\":%s,\"item\":%d,\"items\":%d,\"source\":\"%s\",\"sourceName\":\"%s\",\"warn\":%d,\"held\":\"%s\"}", (run ? "true" : "false"), esc(st), esc(O["KIND"]), esc(O["LIST"]), esc(ph), esc(O["CODE"]), esc(O["MSG"]), O["SEQ"] + 0, (run ? bytes + 0 : 0), tot, O["DOMAINS"] + 0, (O["REBOOT"] == "1" ? "true" : "false"), (O["LIVE"] == "1" ? "true" : "false"), O["START"] + 0, O["END"] + 0, can, (cancelling == 1 && run ? "true" : "false"), O["ITEM"] + 0, O["ITEMS"] + 0, esc(O["SRC"]), esc(O["SRCNAME"]), O["WARN"] + 0, esc(O["HELD"])
+  printf "{\"running\":%s,\"state\":\"%s\",\"kind\":\"%s\",\"list\":\"%s\",\"phase\":\"%s\",\"code\":\"%s\",\"message\":\"%s\",\"seq\":%.0f,\"bytes\":%.0f,\"total\":%.0f,\"domains\":%.0f,\"reboot\":%s,\"live\":%s,\"started\":%.0f,\"ended\":%.0f,\"cancellable\":%s,\"cancelling\":%s,\"item\":%d,\"items\":%d,\"source\":\"%s\",\"sourceName\":\"%s\",\"warn\":%d,\"held\":\"%s\",\"added\":%.0f,\"removed\":%.0f,\"diff\":\"%s\"}", (run ? "true" : "false"), esc(st), esc(O["KIND"]), esc(O["LIST"]), esc(ph), esc(O["CODE"]), esc(O["MSG"]), O["SEQ"] + 0, (run ? bytes + 0 : 0), tot, O["DOMAINS"] + 0, (O["REBOOT"] == "1" ? "true" : "false"), (O["LIVE"] == "1" ? "true" : "false"), O["START"] + 0, O["END"] + 0, can, (cancelling == 1 && run ? "true" : "false"), O["ITEM"] + 0, O["ITEMS"] + 0, esc(O["SRC"]), esc(O["SRCNAME"]), O["WARN"] + 0, esc(O["HELD"]), O["ADDED"] + 0, O["REMOVED"] + 0, esc(O["DIFF"])
 }'
 
 AWK_LOGS="$AWK_ESC"'
@@ -585,6 +638,114 @@ BEGIN { ORS = ""; printf "[" }
 NF { printf "%s\"%s\"", (n++ ? "," : ""), $1 }
 END { printf "]" }'
 
+AWK_SCHED='
+function has(days, d) { return index(days, d "") > 0 }
+BEGIN { FS = "|"; best = "" }
+$1 ~ /^s-[0-9a-f]+$/ && $2 ~ /^[1-7]+$/ && $3 ~ /^[0-9][0-9][0-9][0-9]$/ && $4 ~ /^[0-9][0-9][0-9][0-9]$/ {
+  s = int($3 / 100) * 60 + $3 % 100
+  e = int($4 / 100) * 60 + $4 % 100
+  if (s == e || s >= 1440 || e >= 1440) next
+  m = int(sod / 60)
+  yd = (wd == 1) ? 7 : wd - 1
+  if (s < e) act = has($2, wd) && m >= s && m < e
+  else act = (has($2, wd) && m >= s) || (has($2, yd) && m < e)
+  if (act && best == "") { best = $1; bp = $5 }
+  base = now - sod
+  for (k = -1; k <= 7; k++) {
+    d = ((wd - 1 + k) % 7 + 7) % 7 + 1
+    if (!has($2, d)) continue
+    t0 = base + k * 86400 + s * 60
+    t1 = base + k * 86400 + e * 60 + (e <= s ? 86400 : 0)
+    if (t0 > now && (!nx || t0 < nx)) nx = t0
+    if (t1 > now && (!nx || t1 < nx)) nx = t1
+  }
+}
+END { print (best == "" ? "-" : best); printf "%.0f\n", nx + 0; print (best == "" ? "-" : bp) }'
+
+AWK_DIFF='
+NR == FNR { if ($0 != "") O[$0] = 1; next }
+$0 != "" {
+  if ($0 in O) delete O[$0]
+  else { add++; if (add <= 5) S = S " +" $0 }
+}
+END {
+  for (x in O) { rem++; if (rem <= 5) S = S " -" x }
+  printf "ADDED=%d\nREMOVED=%d\nSAMPLE=%s\n", add, rem, substr(S, 2)
+}'
+
+AWK_FEED="$AWK_ESC"'
+BEGIN {
+  FS = "|"
+  while ((getline l < pk) > 0) {
+    split(l, P, " ")
+    if (P[2] !~ /^[0-9]+$/) continue
+    if (P[2] in N) NM[P[2]]++
+    else N[P[2]] = P[1]
+  }
+  close(pk)
+  while ((getline l < srcf) > 0) {
+    i = index(l, "|")
+    if (i > 1) S[substr(l, 1, i - 1)] = substr(l, i + 1)
+  }
+  close(srcf)
+}
+NF == 6 && $1 ~ /^-?[0-9]+$/ && $3 ~ /^[0-9]+$/ {
+  u = $1 + 0
+  if (!(u in T)) {
+    if (nu >= 60) next
+    UO[++nu] = u
+    T[u] = 0
+  }
+  if (DC[u] >= 120) next
+  T[u] += $3
+  DC[u]++
+  D[u] = D[u] (DC[u] > 1 ? "," : "") sprintf("{\"d\":\"%s\",\"n\":%d,\"first\":%.0f,\"last\":%.0f,\"port\":%d,\"src\":\"%s\"}", esc($2), $3, $4, $5, $6, esc(S[$2]))
+}
+function who(u,   a) {
+  if (u < 0) return ""
+  if (u == 0) return "root"
+  if (u == 1000) return "android"
+  a = u % 100000
+  if (a >= 90000) return "isolated"
+  if (a in N) return N[a] ((a in NM) ? " +" NM[a] : "")
+  return "uid " u
+}
+END {
+  ORS = ""
+  printf "["
+  for (i = 1; i <= nu; i++) {
+    u = UO[i]
+    printf "%s{\"uid\":%d,\"pkg\":\"%s\",\"total\":%d,\"domains\":[%s]}", (i > 1 ? "," : ""), u, esc(who(u)), T[u], D[u]
+  }
+  printf "]"
+}'
+
+AWK_TEMPJ='
+BEGIN { FS = "|"; ORS = ""; printf "[" }
+$1 ~ /^[0-9]+$/ && $1 > now && ($2 == "a" || $2 == "b") && $3 != "" {
+  printf "%s{\"type\":\"%s\",\"domain\":\"%s\",\"until\":%s}", (n++ ? "," : ""), ($2 == "a" ? "allow" : "block"), $3, $1
+}
+END { printf "]" }'
+
+AWK_HIST="$AWK_ESC"'
+function flush(   id, t) {
+  if (!ok) return
+  id = f; sub(/^.*\//, "", id); sub(/\.txt$/, "", id)
+  t = id; sub(/\..*$/, "", t)
+  printf "%s{\"id\":\"%s\",\"time\":%s,\"note\":\"%s\",\"list\":\"%s\",\"addons\":%d,\"packs\":%d,\"family\":%s,\"allow\":%d,\"block\":%d,\"temp\":%d}", (n++ ? "," : ""), id, t + 0, esc(note), esc(list), na, np, (fam == "1" ? "true" : "false"), nal, nbl, nt
+}
+BEGIN { ORS = ""; printf "[" }
+FNR == 1 { flush(); f = FILENAME; ok = ($0 == "stevenblock-snapshot 1"); note = ""; list = ""; na = 0; np = 0; fam = "0"; nal = 0; nbl = 0; nt = 0; next }
+$1 == "note" { note = substr($0, 6); next }
+$1 == "list" { list = $2; next }
+$1 == "addons" { na = NF - 1; next }
+$1 == "packs" { np = NF - 1; next }
+$1 == "family" { fam = $2; next }
+$1 == "allow" { nal++; next }
+$1 == "block" { nbl++; next }
+$1 == "temp" { if ($2 > now) nt++; next }
+END { flush(); printf "]" }'
+
 now() { date +%s; }
 nap() { sleep "$1" 2>/dev/null || sleep 1; }
 is_num() { case $1 in '' | *[!0-9]*) return 1 ;; esac; return 0; }
@@ -618,11 +779,113 @@ fmt_clock() {
   printf '%s' "$_fc"
 }
 
+local_now() {
+  _ln=
+  [ -x /system/bin/date ] && _ln=$(/system/bin/date +'%s %u %H %M %S' 2>/dev/null)
+  [ -n "$_ln" ] || _ln=$(date +'%s %u %H %M %S' 2>/dev/null)
+  set -- $_ln
+  if [ "$#" -lt 5 ]; then
+    R_NOW=$(now); R_WD=1; R_SOD=0
+    return 1
+  fi
+  R_NOW=$1
+  R_WD=$2
+  R_SOD=$(( ${3#0} * 3600 + ${4#0} * 60 + ${5#0} ))
+}
+
+cat_rev() {
+  _cv=
+  [ -s "$1" ] && IFS='|' read -r _cv_k _cv _cv_r < "$1"
+  is_num "$_cv" || _cv=0
+  printf '%s' "$_cv"
+}
+
+java_run() {
+  _jr_t=$1
+  shift
+  fetch_ready || return 1
+  CLASSPATH=$FETCH_DEX timeout "$_jr_t" "$APP_PROCESS" /system/bin --nice-name=sbfetch stevenblock.Fetch "$@" 2>/dev/null
+}
+
+catalog_build() {
+  awk -v stamp="$2" -v vcode="$SB_VCODE" "$AWK_CATALOG" "$1" > "$3.tmp.$$" 2>/dev/null && [ -s "$3.tmp.$$" ] && mv -f "$3.tmp.$$" "$3" && return 0
+  rm -f "$3.tmp.$$"
+  return 1
+}
+
+catalog_load() {
+  _ct_src=$CATF
+  if [ -s "$RCATF" ] && [ -s "$RCATSIG" ]; then
+    if [ "$(cat_rev "$RCATF")" -gt "$(cat_rev "$CATF")" ]; then
+      _ct_src=$RCATF
+    else
+      rm -f "$RCATF" "$RCATSIG"
+    fi
+  fi
+  while :; do
+    _ct_stamp="$SB_VCODE:$_ct_src:$(fsize "$_ct_src"):$(stat -c %Y "$_ct_src" 2>/dev/null)"
+    _ct_l=
+    [ -s "$CATSH" ] && IFS= read -r _ct_l < "$CATSH"
+    if [ "$_ct_l" = "CAT_STAMP='$_ct_stamp'" ] || { [ -d "$CACHED" ] && catalog_build "$_ct_src" "$_ct_stamp" "$CATSH"; }; then
+      . "$CATSH"
+      return 0
+    fi
+    if [ "$_ct_src" = "$CATF" ]; then
+      [ -d "$CACHED" ] || return 1
+      catalog_build "$CATF" "$_ct_stamp" "$TMPD/catalog.sh" && . "$TMPD/catalog.sh" && return 0
+      return 1
+    fi
+    rm -f "$RCATF" "$RCATSIG"
+    log WARN "The downloaded list catalog couldn’t be read, so the built-in catalog is used"
+    _ct_src=$CATF
+  done
+}
+
+catalog_refresh() {
+  _cr_s=0
+  [ -f "$CACHED/catalog.checked" ] && read -r _cr_s < "$CACHED/catalog.checked"
+  is_num "$_cr_s" || _cr_s=0
+  [ "${1:-}" = force ] || [ $(($(now) - _cr_s)) -ge 86400 ] || [ $(($(now) - _cr_s)) -lt 0 ] || return 0
+  fetch_ready || return 0
+  now > "$CACHED/catalog.checked"
+  _cr_t=$TMPD/catalog.new
+  rm -f "$_cr_t" "$_cr_t.sig"
+  if ! dl_get "$CAT_URL" "$_cr_t" "$_cr_t.hdr" full || [ "$(fsize "$_cr_t")" -gt 262144 ]; then
+    rm -f "$_cr_t" "$_cr_t.hdr" "$_cr_t.hdr.err"
+    return 0
+  fi
+  _cr_r=$(awk -F'|' 'NR == 1 && $1 == "catalog" { print $2 }' "$_cr_t" 2>/dev/null)
+  if ! is_num "$_cr_r" || [ "$_cr_r" -le "$CAT_REV" ] || ! dl_get "$CAT_SIG_URL" "$_cr_t.sig" "$_cr_t.hdr" full; then
+    rm -f "$_cr_t" "$_cr_t.sig" "$_cr_t.hdr" "$_cr_t.hdr.err"
+    return 0
+  fi
+  rm -f "$_cr_t.hdr" "$_cr_t.hdr.err"
+  case $(java_run 20 verify "$_cr_t" "$_cr_t.sig") in
+    ok) ;;
+    *)
+      rm -f "$_cr_t" "$_cr_t.sig"
+      log WARN "A downloaded list catalog had an invalid signature and was ignored"
+      return 0
+      ;;
+  esac
+  if ! catalog_build "$_cr_t" check "$TMPD/catalog.check"; then
+    rm -f "$_cr_t" "$_cr_t.sig" "$TMPD/catalog.check"
+    log WARN "A downloaded list catalog couldn’t be read and was ignored"
+    return 0
+  fi
+  rm -f "$TMPD/catalog.check"
+  mv -f "$_cr_t" "$RCATF" && mv -f "$_cr_t.sig" "$RCATSIG"
+  catalog_load
+  log INFO "The list catalog was updated to revision $_cr_r"
+  return 0
+}
+
 ensure_dirs() {
-  mkdir -p "$RULESD" "$METAD" "$LISTSD" "$BACKUPD" "$RUND" "$TMPD" 2>/dev/null
+  mkdir -p "$RULESD" "$METAD" "$LISTSD" "$BACKUPD" "$PROFD" "$HISTD" "$RUND" "$TMPD" 2>/dev/null
   chmod 0700 "$DATA" 2>/dev/null
   [ -f "$ALLOWF" ] || : > "$ALLOWF"
   [ -f "$BLOCKF" ] || : > "$BLOCKF"
+  [ -f "$TEMPF" ] || : > "$TEMPF"
 }
 
 log() {
@@ -670,6 +933,8 @@ addons_clean() {
 cfg_load() {
   C_LIST=; C_ADDONS=; C_ENABLED=1; C_SETUP=; C_UPDATED=0; C_CHECKED=0; C_COUNT=0; C_DOMAINS=0
   C_LIVE=1; C_AUTO=0; C_GUARD=; C_ETAG=; C_SRCDATE=; C_NOTIFY=0; C_PAUSE=0
+  C_FAMILY=0; C_FAMYT=strict; C_FAMADD=; C_FAMN=0; C_PACKS=; C_TRIAL=; C_TRIALPREV=; C_TRIALEND=0
+  C_WIFI=0; C_CHARGE=0; C_ACTION=webui; C_KSUNOTE=0; C_DISMISS=; C_SCHEDACT=
   if [ -f "$CFG" ]; then
     while IFS= read -r _cf_l || [ -n "$_cf_l" ]; do
       _cf_v=${_cf_l#*=}
@@ -689,23 +954,58 @@ cfg_load() {
         SRCDATE) C_SRCDATE=$_cf_v ;;
         NOTIFY) C_NOTIFY=$_cf_v ;;
         PAUSE) C_PAUSE=$_cf_v ;;
+        FAMILY) C_FAMILY=$_cf_v ;;
+        FAMYT) C_FAMYT=$_cf_v ;;
+        FAMADD) C_FAMADD=$_cf_v ;;
+        FAMN) C_FAMN=$_cf_v ;;
+        PACKS) C_PACKS=$_cf_v ;;
+        TRIAL) C_TRIAL=$_cf_v ;;
+        TRIALPREV) C_TRIALPREV=$_cf_v ;;
+        TRIALEND) C_TRIALEND=$_cf_v ;;
+        WIFI) C_WIFI=$_cf_v ;;
+        CHARGE) C_CHARGE=$_cf_v ;;
+        ACTION) C_ACTION=$_cf_v ;;
+        KSUNOTE) C_KSUNOTE=$_cf_v ;;
+        DISMISS) C_DISMISS=$_cf_v ;;
+        SCHEDACT) C_SCHEDACT=$_cf_v ;;
       esac
     done < "$CFG"
   fi
   [ "$C_ENABLED" = 0 ] || C_ENABLED=1
   [ "$C_LIVE" = 0 ] || C_LIVE=1
   [ "$C_NOTIFY" = 1 ] || C_NOTIFY=0
+  [ "$C_FAMILY" = 1 ] || C_FAMILY=0
+  [ "$C_FAMYT" = moderate ] || C_FAMYT=strict
+  [ "$C_WIFI" = 1 ] || C_WIFI=0
+  [ "$C_CHARGE" = 1 ] || C_CHARGE=0
+  [ "$C_KSUNOTE" = 1 ] || C_KSUNOTE=0
+  case $C_ACTION in pause | update) ;; *) C_ACTION=webui ;; esac
   is_num "$C_PAUSE" || C_PAUSE=0
   [ "$C_ENABLED" = 1 ] && C_PAUSE=0
   is_num "$C_UPDATED" || C_UPDATED=0
   is_num "$C_CHECKED" || C_CHECKED=0
   is_num "$C_COUNT" || C_COUNT=0
   is_num "$C_DOMAINS" || C_DOMAINS=0
+  is_num "$C_FAMN" || C_FAMN=0
+  is_num "$C_TRIALEND" || C_TRIALEND=0
   case $C_AUTO in 0 | 1 | 3 | 7) ;; *) C_AUTO=0 ;; esac
   case $C_SETUP in ready | pending | failed) ;; *) C_SETUP=ready ;; esac
   case $C_GUARD in *[!a-z0-9._-]*) C_GUARD= ;; esac
+  case $C_DISMISS in *[!a-z0-9._\ -]*) C_DISMISS= ;; esac
+  case $C_SCHEDACT in s-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) C_SCHEDACT= ;; esac
   addons_clean "$C_ADDONS"
   C_ADDONS=$R_ADDONS
+  addons_clean "$C_FAMADD"
+  C_FAMADD=$R_ADDONS
+  packs_clean "$C_PACKS"
+  C_PACKS=$R_PACKS
+  if [ "$C_TRIALEND" -gt 0 ]; then
+    if ! list_info "$C_TRIALPREV" || [ "$L_KIND" != base ]; then
+      C_TRIAL=; C_TRIALPREV=; C_TRIALEND=0
+    fi
+  else
+    C_TRIAL=; C_TRIALPREV=
+  fi
   if ! list_info "$C_LIST" || [ "$L_KIND" != base ]; then
     C_LIST=stevenblack
     list_info "$C_LIST"
@@ -719,7 +1019,20 @@ cfg_save() {
     printf 'UPDATED=%s\nCHECKED=%s\nCOUNT=%s\nDOMAINS=%s\n' "$C_UPDATED" "$C_CHECKED" "$C_COUNT" "$C_DOMAINS"
     printf 'LIVE=%s\nAUTO=%s\nGUARD=%s\n' "$C_LIVE" "$C_AUTO" "$C_GUARD"
     printf 'NOTIFY=%s\nPAUSE=%s\n' "$C_NOTIFY" "$C_PAUSE"
+    printf 'FAMILY=%s\nFAMYT=%s\nFAMADD=%s\nFAMN=%s\nPACKS=%s\n' "$C_FAMILY" "$C_FAMYT" "$C_FAMADD" "$C_FAMN" "$C_PACKS"
+    printf 'TRIAL=%s\nTRIALPREV=%s\nTRIALEND=%s\n' "$C_TRIAL" "$C_TRIALPREV" "$C_TRIALEND"
+    printf 'WIFI=%s\nCHARGE=%s\nACTION=%s\nKSUNOTE=%s\nDISMISS=%s\nSCHEDACT=%s\n' "$C_WIFI" "$C_CHARGE" "$C_ACTION" "$C_KSUNOTE" "$C_DISMISS" "$C_SCHEDACT"
   } > "$CFG.tmp.$$" 2>/dev/null && mv -f "$CFG.tmp.$$" "$CFG"
+}
+
+packs_clean() {
+  R_PACKS=
+  for _pk in $1; do
+    word_in "$_pk" "$R_PACKS" && continue
+    word_in "$_pk" "$PACK_IDS" || continue
+    R_PACKS="$R_PACKS $_pk"
+  done
+  R_PACKS=${R_PACKS# }
 }
 
 src_load() {
@@ -745,16 +1058,77 @@ src_write() {
   printf 'ETAG=%s\nSRCDATE=%s\nCOUNT=%s\nSIZE=%s\nFETCHED=%s\n' "$2" "$3" "$4" "$5" "$(now)" > "$1" 2>/dev/null
 }
 
-src_ready() { [ -s "$LISTSD/$1.domains" ]; }
+src_ready() { [ -s "$LISTSD/$1.domains" ] || [ -s "$LISTSD/$1.domains.gz" ]; }
+
+src_unpack() {
+  [ -s "$LISTSD/$1.domains" ] && return 0
+  [ -s "$LISTSD/$1.domains.gz" ] || return 1
+  if gzip -dc "$LISTSD/$1.domains.gz" > "$LISTSD/$1.domains.tmp" 2>/dev/null && [ -s "$LISTSD/$1.domains.tmp" ] && mv -f "$LISTSD/$1.domains.tmp" "$LISTSD/$1.domains"; then
+    rm -f "$LISTSD/$1.domains.gz"
+    return 0
+  fi
+  rm -f "$LISTSD/$1.domains.tmp"
+  return 1
+}
 
 src_file() {
   if [ -s "$STAGED/$1.domains" ]; then
     R_FILE=$STAGED/$1.domains
-  elif [ -s "$LISTSD/$1.domains" ]; then
+  elif src_unpack "$1"; then
     R_FILE=$LISTSD/$1.domains
   else
     R_FILE=
     return 1
+  fi
+  return 0
+}
+
+src_drop() { rm -f "$LISTSD/$1.domains" "$LISTSD/$1.domains.gz" "$LISTSD/$1.domains.tmp" "$LISTSD/$1.info" "$LISTSD/$1.diff" "$LISTSD/$1.held"; }
+
+cache_pack() {
+  for _cp_f in "$LISTSD"/*.domains; do
+    [ -f "$_cp_f" ] || continue
+    _cp_id=${_cp_f##*/}
+    _cp_id=${_cp_id%.domains}
+    word_in "$_cp_id" "$1" && continue
+    has gzip || continue
+    if gzip -c "$_cp_f" > "$_cp_f.gz.tmp" 2>/dev/null && [ -s "$_cp_f.gz.tmp" ] && mv -f "$_cp_f.gz.tmp" "$_cp_f.gz"; then
+      rm -f "$_cp_f"
+    else
+      rm -f "$_cp_f.gz.tmp"
+    fi
+  done
+  _cp_t=0
+  for _cp_f in $(ls -t "$LISTSD" 2>/dev/null); do
+    case $_cp_f in *.domains | *.domains.gz) ;; *) continue ;; esac
+    _cp_id=${_cp_f%.gz}
+    _cp_id=${_cp_id%.domains}
+    word_in "$_cp_id" "$1" && continue
+    _cp_t=$((_cp_t + $(fsize "$LISTSD/$_cp_f")))
+    if [ "$_cp_t" -gt "$CACHE_MAX" ]; then
+      src_drop "$_cp_id"
+      log INFO "Removed the cached copy of $_cp_id to keep the cache small"
+    fi
+  done
+  return 0
+}
+
+usage_add() {
+  is_num "$1" && [ "$1" -gt 0 ] || return 0
+  [ -d "$DATA" ] && printf '%s %s\n' "$(date +%Y-%m)" "$1" >> "$USAGEF" 2>/dev/null
+  return 0
+}
+
+usage_month() {
+  R_USAGE=0
+  [ -s "$USAGEF" ] || return 0
+  _um=$(date +%Y-%m)
+  R_USAGE=$(awk -v m="$_um" '$1 == m && $2 ~ /^[0-9]+$/ { s += $2 } END { printf "%.0f", s }' "$USAGEF" 2>/dev/null)
+  is_num "$R_USAGE" || R_USAGE=0
+  count_lines "$USAGEF"
+  if [ "$R_LINES" -gt 400 ]; then
+    awk '$2 ~ /^[0-9]+$/ { S[$1] += $2 } END { for (k in S) printf "%s %.0f\n", k, S[k] }' "$USAGEF" 2>/dev/null | sort | tail -n 3 > "$USAGEF.tmp.$$" && mv -f "$USAGEF.tmp.$$" "$USAGEF"
+    rm -f "$USAGEF.tmp.$$"
   fi
   return 0
 }
@@ -823,6 +1197,7 @@ busy_reply() { reply false busy '⏳ Another task is still running. Please wait 
 op_load() {
   OP_KIND=; OP_LIST=; OP_PHASE=; OP_STATE=; OP_CODE=; OP_MSG=; OP_SEQ=0; OP_START=0; OP_END=0; OP_TOTAL=0
   OP_DOMAINS=0; OP_REBOOT=0; OP_LIVE=0; OP_ITEM=0; OP_ITEMS=0; OP_SRC=; OP_SRCNAME=; OP_WARN=0; OP_HELD=
+  OP_ADDED=0; OP_REMOVED=0; OP_DIFF=
   [ -f "$OPF" ] || return 0
   while IFS= read -r _ol_l || [ -n "$_ol_l" ]; do
     _ol_v=${_ol_l#*=}
@@ -846,6 +1221,9 @@ op_load() {
       SRCNAME) OP_SRCNAME=$_ol_v ;;
       WARN) OP_WARN=$_ol_v ;;
       HELD) OP_HELD=$_ol_v ;;
+      ADDED) OP_ADDED=$_ol_v ;;
+      REMOVED) OP_REMOVED=$_ol_v ;;
+      DIFF) OP_DIFF=$_ol_v ;;
     esac
   done < "$OPF"
 }
@@ -857,6 +1235,7 @@ op_save() {
     printf 'MSG=%s\nSEQ=%s\nSTART=%s\nEND=%s\nTOTAL=%s\n' "$OP_MSG" "$OP_SEQ" "$OP_START" "$OP_END" "$OP_TOTAL"
     printf 'DOMAINS=%s\nREBOOT=%s\nLIVE=%s\nITEM=%s\nITEMS=%s\n' "$OP_DOMAINS" "$OP_REBOOT" "$OP_LIVE" "$OP_ITEM" "$OP_ITEMS"
     printf 'SRC=%s\nSRCNAME=%s\nWARN=%s\nHELD=%s\n' "$OP_SRC" "$OP_SRCNAME" "$OP_WARN" "$OP_HELD"
+    printf 'ADDED=%s\nREMOVED=%s\nDIFF=%s\n' "$OP_ADDED" "$OP_REMOVED" "$OP_DIFF"
   } > "$OPF.tmp.$$" 2>/dev/null && mv -f "$OPF.tmp.$$" "$OPF"
 }
 
@@ -869,7 +1248,7 @@ op_begin() {
   echo "$_ob" > "$SEQF"
   OP_KIND=$1; OP_LIST=$2; OP_PHASE=prepare; OP_STATE=running; OP_CODE=; OP_MSG=
   OP_SEQ=$_ob; OP_START=$(now); OP_END=0; OP_TOTAL=0; OP_DOMAINS=0; OP_REBOOT=0; OP_LIVE=0
-  OP_ITEM=0; OP_ITEMS=0; OP_SRC=; OP_SRCNAME=; OP_WARN=0; OP_HELD=
+  OP_ITEM=0; OP_ITEMS=0; OP_SRC=; OP_SRCNAME=; OP_WARN=0; OP_HELD=; OP_ADDED=0; OP_REMOVED=0; OP_DIFF=
   rm -f "$DLPART" "$DLHDR" "$RUND/cancel"
   op_save
 }
@@ -1061,6 +1440,7 @@ dl_get() {
     DL_FAIL=toolarge
   fi
   hdr_parse "$_dg_h"
+  if [ -n "$DL_ENC" ] && is_num "$DL_CL"; then usage_add "$DL_CL"; else usage_add "$(fsize "$_dg_o")"; fi
   case $DL_TOOL in
     java)
       DL_ERR=$(grep '^sbfetch:' "$_dg_h.err" 2>/dev/null | head -n 1)
@@ -1268,10 +1648,35 @@ url_host() {
   printf '%s' "$_uh" | tr '[:upper:]' '[:lower:]'
 }
 
+captive_detect() {
+  R_CAPT=
+  _cd_s=0
+  [ -f "$CAPTF" ] && { read -r _cd_s; read -r R_CAPT; } < "$CAPTF"
+  is_num "$_cd_s" || _cd_s=0
+  case $R_CAPT in *[!a-z0-9.\ _-]*) R_CAPT= ;; esac
+  [ "$MODE" = boot ] && return 0
+  _cd_a=$(($(now) - _cd_s))
+  [ "$_cd_a" -ge 0 ] && [ "$_cd_a" -lt 86400 ] && return 0
+  [ -x /system/bin/settings ] || return 0
+  _cd_v=
+  for _cd_k in captive_portal_http_url captive_portal_https_url captive_portal_fallback_url captive_portal_other_fallback_urls; do
+    _cd_v="$_cd_v$NL$(timeout 3 /system/bin/settings get global "$_cd_k" 2>/dev/null)"
+  done
+  R_CAPT=$(printf '%s\n' "$_cd_v" | tr ',' '\n' | awk "$AWK_RDOM"'
+{
+  u = $1
+  if (u !~ /^[Hh][Tt][Tt][Pp][Ss]?:\/\//) next
+  sub(/^[^:]*:\/\//, "", u); sub(/[\/?#].*$/, "", u); sub(/^.*@/, "", u); sub(/:.*$/, "", u); u = tolower(u)
+  if (rdom(u) && !(u in S)) { S[u] = 1; printf "%s%s", (n++ ? " " : ""), u }
+}' 2>/dev/null)
+  printf '%s\n%s\n' "$(now)" "$R_CAPT" > "$CAPTF" 2>/dev/null
+  return 0
+}
+
 guards_build() {
-  R_GUARDS=$CRIT_DOMAINS
-  for _gb_u in "$SB_RAW" "$HZ_RAW" "$HB_URL"; do
-    _gb_h=$(url_host "$_gb_u")
+  R_GUARDS="$CRIT_DOMAINS $OEM_CHECKS"
+  captive_detect
+  for _gb_h in $CAT_HOSTS $R_CAPT; do
     word_in "$_gb_h" "$R_GUARDS" || R_GUARDS="$R_GUARDS $_gb_h"
   done
   if [ -f "$SRCF" ]; then
@@ -1285,6 +1690,95 @@ guards_build() {
     R_GUARDS="$R_GUARDS $C_GUARD"
   fi
   return 0
+}
+
+rules_eff() {
+  _rx_n=$(now)
+  {
+    cat "$ALLOWF" 2>/dev/null
+    [ -s "$TEMPF" ] && awk -F'|' -v now="$_rx_n" '$1 ~ /^[0-9]+$/ && $1 > now && $2 == "a" && $3 != "" { print $3 }' "$TEMPF"
+    for _rx_p in $C_PACKS; do
+      cat_pack "$_rx_p" && printf '%s\n' "$P_RULES" | tr ' ' '\n'
+    done
+  } > "$TMPD/allow.eff" 2>/dev/null
+  {
+    cat "$BLOCKF" 2>/dev/null
+    [ -s "$TEMPF" ] && awk -F'|' -v now="$_rx_n" '$1 ~ /^[0-9]+$/ && $1 > now && $2 == "b" && $3 != "" { print $3 }' "$TEMPF"
+  } > "$TMPD/block.eff" 2>/dev/null
+  return 0
+}
+
+family_ips() {
+  _fi_t=0
+  [ -f "$FAMF" ] && read -r _fi_t < "$FAMF"
+  is_num "$_fi_t" || _fi_t=0
+  _fi_a=$(($(now) - _fi_t))
+  if [ "$MODE" != boot ] && { [ "$_fi_a" -lt 0 ] || [ "$_fi_a" -ge 604800 ]; } && fetch_ready; then
+    _fi_r=$(java_run 20 resolve forcesafesearch.google.com restrict.youtube.com restrictmoderate.youtube.com strict.bing.com safe.duckduckgo.com)
+    _fi_o=
+    [ -f "$FAMF" ] && _fi_o=$(sed -n '2,$p' "$FAMF")
+    _fi_m=$(printf '%s\n%s\n' "$_fi_r" "$_fi_o" | awk '
+function good(ip,   p) {
+  if (ip ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) {
+    split(ip, p, ".")
+    if (p[1] == 0 || p[1] == 10 || p[1] == 127 || (p[1] == 192 && p[2] == 168) || (p[1] == 172 && p[2] >= 16 && p[2] <= 31) || (p[1] == 169 && p[2] == 254)) return 0
+    return p[1] <= 255 && p[2] <= 255 && p[3] <= 255 && p[4] <= 255
+  }
+  return ip ~ /^[0-9a-f:]+$/ && index(ip, ":") && ip != "::" && ip != "::1" && ip !~ /^(0:)+[01]$/
+}
+NF == 2 && !($1 in D) {
+  n = split($2, L, ",")
+  o = ""
+  for (i = 1; i <= n; i++) if (good(L[i])) o = o (o == "" ? "" : ",") L[i]
+  if (o != "") { D[$1] = 1; print $1, o }
+}')
+    if [ -n "$_fi_m" ]; then
+      printf '%s\n%s\n' "$(now)" "$_fi_m" > "$FAMF.tmp.$$" 2>/dev/null && mv -f "$FAMF.tmp.$$" "$FAMF"
+    fi
+  fi
+  return 0
+}
+
+family_build() {
+  R_FAMF=
+  [ "$C_FAMILY" = 1 ] || return 0
+  family_ips
+  _fb_y=restrict.youtube.com
+  [ "$C_FAMYT" = moderate ] && _fb_y=restrictmoderate.youtube.com
+  {
+    [ -f "$FAMF" ] && sed -n '2,$p' "$FAMF"
+    printf 'static forcesafesearch.google.com 216.239.38.120\nstatic restrict.youtube.com 216.239.38.120\nstatic restrictmoderate.youtube.com 216.239.38.119\nstatic strict.bing.com 204.79.197.220\n'
+  } | awk -v g="$FAMILY_GOOGLE" -v yt="$FAMILY_YOUTUBE" -v y="$_fb_y" -v ddg="$FAMILY_DDG" '
+$1 == "static" { if (!($2 in IP)) IP[$2] = $3; next }
+NF == 2 { IP[$1] = $2 }
+function emit(target, host,   n, i, L, v4, v6) {
+  if (!(target in IP)) return
+  n = split(IP[target], L, ",")
+  for (i = 1; i <= n; i++) {
+    if (index(L[i], ":")) { if (v6++ < 2) print L[i], host }
+    else if (v4++ < 2) print L[i], host
+  }
+}
+END {
+  n = split(g, G, " ")
+  for (i = 1; i <= n; i++) { emit("forcesafesearch.google.com", "www.google." G[i]); emit("forcesafesearch.google.com", "google." G[i]) }
+  n = split(yt, Y, " ")
+  for (i = 1; i <= n; i++) emit(y, Y[i])
+  emit("strict.bing.com", "www.bing.com")
+  n = split(ddg, D, " ")
+  for (i = 1; i <= n; i++) emit("safe.duckduckgo.com", D[i])
+}' > "$TMPD/family.lines" 2>/dev/null
+  [ -s "$TMPD/family.lines" ] && R_FAMF=$TMPD/family.lines
+  return 0
+}
+
+family_host() {
+  [ "$C_FAMILY" = 1 ] || return 1
+  case $1 in
+    www.google.*) word_in "${1#www.google.}" "$FAMILY_GOOGLE" && return 0 ;;
+    google.*) word_in "${1#google.}" "$FAMILY_GOOGLE" && return 0 ;;
+  esac
+  word_in "$1" "$FAMILY_YOUTUBE www.bing.com $FAMILY_DDG"
 }
 
 merge_fresh() {
@@ -1325,7 +1819,8 @@ merge_sources() {
 compile_into() {
   _ci_o=$1
   CH_COUNT=0
-  rm -f "$TMPD/compile.stats"
+  CH_FAM=0
+  rm -f "$TMPD/compile.stats" "$TMPD/compile.unused"
   if [ "$2" != 1 ]; then
     printf '%s\n%s\n' "$LOCAL_LINE" "$LOCAL6_LINE" > "$_ci_o" 2>/dev/null || return 1
     return 0
@@ -1345,13 +1840,12 @@ compile_into() {
     *) guard_detect; C_GUARD=$R_GUARD ;;
   esac
   guards_build
-  if [ -n "$_ci_x" ]; then
-    awk -F. -v allowf="$ALLOWF" -v blockf="$BLOCKF" -v statf="$TMPD/compile.stats" -v guards="$R_GUARDS" -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_COMPILE" "$_ci_b" "$_ci_x" > "$_ci_o" 2>/dev/null || return 1
-  else
-    awk -F. -v allowf="$ALLOWF" -v blockf="$BLOCKF" -v statf="$TMPD/compile.stats" -v guards="$R_GUARDS" -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_COMPILE" "$_ci_b" > "$_ci_o" 2>/dev/null || return 1
-  fi
+  rules_eff
+  family_build
+  awk -F. -v allowf="$TMPD/allow.eff" -v blockf="$TMPD/block.eff" -v statf="$TMPD/compile.stats" -v unusedf="$TMPD/compile.unused" -v guards="$R_GUARDS" -v famf="$R_FAMF" -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_COMPILE" "$_ci_b" $_ci_x > "$_ci_o" 2>/dev/null || return 1
   CH_COUNT=$(sed -n 's/^TOTAL=//p' "$TMPD/compile.stats" 2>/dev/null)
-  is_num "$CH_COUNT" || return 1
+  CH_FAM=$(sed -n 's/^FAMILY=//p' "$TMPD/compile.stats" 2>/dev/null)
+  is_num "$CH_COUNT" && is_num "$CH_FAM" || return 1
   return 0
 }
 
@@ -1360,6 +1854,11 @@ stats_commit() {
     mv -f "$TMPD/compile.stats" "$STATF" 2>/dev/null
   else
     rm -f "$STATF"
+  fi
+  if [ -f "$TMPD/compile.unused" ]; then
+    mv -f "$TMPD/compile.unused" "$UNUSEDF" 2>/dev/null
+  else
+    rm -f "$UNUSEDF"
   fi
   return 0
 }
@@ -1428,12 +1927,12 @@ restore_backup() {
 verify_hosts() {
   hosts_sane "$HOSTS" || return 1
   _vh=$(wc -l < "$HOSTS" 2>/dev/null)
-  is_num "$_vh" && [ "$_vh" -eq $(($1 + 2)) ]
+  is_num "$_vh" && [ "$_vh" -eq $(($1 + ${2:-0} + 2)) ]
 }
 
 verify_hosts_deep() {
   [ -s "$HOSTS" ] || return 1
-  awk -v want="$1" -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_VERIFY" "$HOSTS" 2>/dev/null
+  awk -v want="$1" -v fam="${2:-0}" -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_VERIFY" "$HOSTS" 2>/dev/null
 }
 
 install_hosts() {
@@ -1452,7 +1951,7 @@ install_hosts() {
     restore_backup
     return 1
   fi
-  if ! verify_hosts "$2"; then
+  if ! verify_hosts "$2" "${CH_FAM:-0}"; then
     log ERROR "The new hosts file failed verification"
     restore_backup
     return 2
@@ -1501,6 +2000,7 @@ repair_hosts() {
   if [ "$_rh" = 1 ] && hosts_sane "$HOSTSD/.hosts.sbnew"; then
     if put_hosts "$HOSTSD/.hosts.sbnew" inplace; then
       C_DOMAINS=$CH_COUNT
+      C_FAMN=$CH_FAM
       cfg_save
       stats_commit
       sum_record "$CH_COUNT"
@@ -1699,11 +2199,56 @@ flush_dns() {
   return 0
 }
 
+mgr_component() {
+  R_MGRCOMP=
+  _mc_b=$(boot_id)
+  if [ -f "$RUND/mgrcomp" ]; then
+    { read -r _mc_c; read -r R_MGRCOMP; } < "$RUND/mgrcomp"
+    [ "$_mc_c" = "$_mc_b" ] && return 0
+    R_MGRCOMP=
+  fi
+  _mc_p=
+  [ -n "${MGR_NAME:-}" ] || detect_manager
+  case $MGR_NAME in
+    APatch) _mc_l=me.bmax.apatch ;;
+    'SukiSU Ultra') _mc_l=com.sukisu.ultra ;;
+    'KernelSU Next') _mc_l=com.rifsxd.ksunext ;;
+    KernelSU) _mc_l=me.weishu.kernelsu ;;
+    Magisk)
+      _mc_l=$(timeout 5 magisk --sqlite "SELECT value FROM strings WHERE key='requester'" 2>/dev/null | sed -n 's/^value=//p' | head -n 1)
+      _mc_l="$_mc_l com.topjohnwu.magisk"
+      ;;
+    *) _mc_l= ;;
+  esac
+  for _mc_x in $_mc_l; do
+    case $_mc_x in *[!A-Za-z0-9._]*) continue ;; esac
+    [ -d "/data/data/$_mc_x" ] || continue
+    _mc_p=$_mc_x
+    break
+  done
+  if [ -n "$_mc_p" ] && [ -x /system/bin/cmd ]; then
+    R_MGRCOMP=$(timeout 8 /system/bin/cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$_mc_p" 2>/dev/null | tail -n 1)
+    case $R_MGRCOMP in "$_mc_p"/*) ;; *) R_MGRCOMP= ;; esac
+    case $R_MGRCOMP in *[!A-Za-z0-9._/$]*) R_MGRCOMP= ;; esac
+  fi
+  [ -d "$RUND" ] && printf '%s\n%s\n' "$_mc_b" "$R_MGRCOMP" > "$RUND/mgrcomp" 2>/dev/null
+  return 0
+}
+
 notify_post() {
   [ -x /system/bin/cmd ] || return 1
-  _np=$(timeout 15 /system/bin/cmd notification post -S bigtext -t '🛡️ StevenBlock' stevenblock "$1" 2>&1)
-  [ "$?" = 0 ] || return 1
-  case $_np in *Exception* | *rror:* | *'nknown command'* | *'not found'*) return 1 ;; esac
+  _np_m=$1
+  mgr_component
+  set -- -S bigtext -t '🛡️ StevenBlock' -i "data:base64,$NOTE_ICON"
+  [ -n "$R_MGRCOMP" ] && set -- "$@" -c activity "$R_MGRCOMP"
+  _np=$(timeout 15 /system/bin/cmd notification post "$@" stevenblock "$_np_m" 2>&1)
+  _np_rc=$?
+  case $_np in *Exception* | *rror:* | *'nknown command'* | *'not found'* | *'nknown option'* | *'sage:'*) _np_rc=1 ;; esac
+  if [ "$_np_rc" != 0 ]; then
+    _np=$(timeout 15 /system/bin/cmd notification post -S bigtext -t '🛡️ StevenBlock' stevenblock "$_np_m" 2>&1)
+    [ "$?" = 0 ] || return 1
+    case $_np in *Exception* | *rror:* | *'nknown command'* | *'not found'*) return 1 ;; esac
+  fi
   return 0
 }
 
@@ -1950,7 +2495,11 @@ list_item_json() {
     _li_t=true
     [ "${LI_TLS13:-0}" = 1 ] || _li_u=false
   fi
-  R_ITEM="{\"id\":\"$1\",\"name\":$_li_1,\"group\":\"$L_GROUP\",\"level\":\"$L_LEVEL\",\"levelText\":$_li_2,\"desc\":$_li_3,\"host\":$_li_4,\"count\":$_li_7,\"date\":$_li_8,\"dateRaw\":$_li_5,\"size\":$_li_9,\"error\":$_li_6,\"fetched\":$JN,\"busy\":$2,\"tls13\":$_li_t,\"usable\":$_li_u}"
+  _li_c=false
+  src_ready "$1" && _li_c=true
+  _li_r=false
+  [ -n "$L_REPO" ] && _li_r=true
+  R_ITEM="{\"id\":\"$1\",\"name\":$_li_1,\"group\":\"$L_GROUP\",\"level\":\"$L_LEVEL\",\"levelText\":$_li_2,\"desc\":$_li_3,\"host\":$_li_4,\"count\":$_li_7,\"date\":$_li_8,\"dateRaw\":$_li_5,\"size\":$_li_9,\"error\":$_li_6,\"fetched\":$JN,\"busy\":$2,\"tls13\":$_li_t,\"usable\":$_li_u,\"cached\":$_li_c,\"report\":$_li_r,\"warn\":\"$L_WARN\"}"
 }
 
 addon_item_json() {
@@ -1982,7 +2531,11 @@ addon_item_json() {
   jnum "$M_COUNT"; _ai_7=$JN
   jnum "$M_EPOCH"; _ai_8=$JN
   jnum "$M_SIZE"; _ai_9=$JN
-  R_ITEM="{\"id\":\"$1\",\"name\":$_ai_1,\"icon\":\"$L_ICON\",\"group\":\"$L_GROUP\",\"desc\":$_ai_3,\"host\":$_ai_4,\"count\":$_ai_7,\"date\":$_ai_8,\"size\":$_ai_9,\"error\":$_ai_6,\"busy\":$2,\"enabled\":$_ai_on,\"installed\":$_ai_inst,\"added\":$_ai_add,\"warn\":\"$L_WARN\",\"suggested\":$_ai_sug,\"custom\":$_ai_cus,\"url\":$_ai_url}"
+  _ai_fam=false
+  [ "$C_FAMILY" = 1 ] && word_in "$1" "$FAMILY_ADDONS" && _ai_fam=true
+  _ai_r=false
+  [ -n "$L_REPO" ] && _ai_r=true
+  R_ITEM="{\"id\":\"$1\",\"name\":$_ai_1,\"icon\":\"$L_ICON\",\"group\":\"$L_GROUP\",\"desc\":$_ai_3,\"host\":$_ai_4,\"count\":$_ai_7,\"date\":$_ai_8,\"size\":$_ai_9,\"error\":$_ai_6,\"busy\":$2,\"enabled\":$_ai_on,\"installed\":$_ai_inst,\"added\":$_ai_add,\"warn\":\"$L_WARN\",\"suggested\":$_ai_sug,\"custom\":$_ai_cus,\"url\":$_ai_url,\"family\":$_ai_fam,\"report\":$_ai_r}"
 }
 
 pl_set() { PL_CODE=$1; PL_MSG=$2; }
@@ -2167,6 +2720,7 @@ fetch_source() {
     return 1
   fi
   if [ "$2" = check ] && [ "${PL_FORCE:-0}" != 1 ] && src_load "$_fs_id" && sanity_off "$S_COUNT" "$_fs_n"; then
+    diff_compute "$_fs_id" "$LISTSD/$_fs_id.held" || rm -f "$LISTSD/$_fs_id.held"
     rm -f "$STAGED/$_fs_id.domains"
     FS_FROM=$S_COUNT
     FS_TO=$_fs_n
@@ -2180,28 +2734,98 @@ fetch_source() {
   return 0
 }
 
+diff_compute() {
+  DF_ADDED=0; DF_REMOVED=0; DF_SAMPLE=
+  [ -s "$STAGED/$1.domains" ] || return 1
+  if [ -s "$LISTSD/$1.domains" ]; then
+    awk "$AWK_DIFF" "$LISTSD/$1.domains" "$STAGED/$1.domains" > "$2.tmp" 2>/dev/null || { rm -f "$2.tmp"; return 1; }
+  elif [ -s "$LISTSD/$1.domains.gz" ]; then
+    gzip -dc "$LISTSD/$1.domains.gz" 2>/dev/null | awk "$AWK_DIFF" - "$STAGED/$1.domains" > "$2.tmp" 2>/dev/null || { rm -f "$2.tmp"; return 1; }
+  else
+    return 1
+  fi
+  mv -f "$2.tmp" "$2" || return 1
+  diff_read "$2"
+}
+
+diff_read() {
+  DF_ADDED=0; DF_REMOVED=0; DF_SAMPLE=
+  [ -f "$1" ] || return 1
+  while IFS= read -r _dr_l; do
+    case ${_dr_l%%=*} in
+      ADDED) DF_ADDED=${_dr_l#*=} ;;
+      REMOVED) DF_REMOVED=${_dr_l#*=} ;;
+      SAMPLE) DF_SAMPLE=${_dr_l#*=} ;;
+    esac
+  done < "$1"
+  is_num "$DF_ADDED" || DF_ADDED=0
+  is_num "$DF_REMOVED" || DF_REMOVED=0
+  return 0
+}
+
+net_state() {
+  R_VALID=-1; R_METERED=-1
+  _ns_o=$(java_run 30 net "$@") || return 1
+  for _ns_w in $_ns_o; do
+    case $_ns_w in
+      validated=*) R_VALID=${_ns_w#validated=} ;;
+      metered=*) R_METERED=${_ns_w#metered=} ;;
+    esac
+  done
+  case $R_VALID in 1 | 0) ;; *) R_VALID=-1 ;; esac
+  case $R_METERED in 1 | 0) ;; *) R_METERED=-1 ;; esac
+  return 0
+}
+
+netguard_on() {
+  [ "$MODE" = install ] && return 1
+  [ "$C_LIVE" = 1 ] || return 1
+  _ng_s=$(getprop ro.build.version.sdk 2>/dev/null)
+  is_num "$_ng_s" && [ "$_ng_s" -le 28 ] || return 1
+  fetch_ready
+}
+
 pipeline() {
   PL_KIND=$1; PL_BASE=$2; PL_CODE=; PL_MSG=; PL_REBOOT=0; PL_LIVE=0; PL_DOMAINS=0; PL_WARN=0
-  PL_FORCE=0; PL_HELD=; PL_HELDTXT=
-  [ "${4:-}" = force ] && PL_FORCE=1
+  PL_FORCE=0; PL_HELD=; PL_HELDTXT=; PL_EXTRA=${4:-}; PL_ADDED=0; PL_REMOVED=0; PL_SAMPLE=
+  [ "$PL_EXTRA" = force ] && PL_FORCE=1
   if ! list_info "$PL_BASE" || [ "$L_KIND" != base ]; then
     pl_set invalid_list '❌ Unknown list.'
     return 1
   fi
   PL_NAME=$L_NAME
-  addons_clean "$3"
+  cfg_load
+  _pl_fam=$C_FAMILY; _pl_famyt=$C_FAMYT; _pl_famadd=$C_FAMADD
+  if [ "$PL_KIND" = family ] || { [ -n "$PL_EXTRA" ] && { [ "$PL_KIND" = restore ] || [ "$PL_KIND" = history ]; }; }; then
+    IFS=: read -r _pl_fam _pl_famyt _pl_famadd << EOF
+$PL_EXTRA
+EOF
+    [ "$_pl_fam" = 1 ] || _pl_fam=0
+    [ "$_pl_famyt" = moderate ] || _pl_famyt=strict
+    _pl_famadd=$(printf '%s' "$_pl_famadd" | tr ',' ' ')
+  fi
+  _pl_a=$3
+  [ "$_pl_fam" = 1 ] && _pl_a="$_pl_a $FAMILY_ADDONS"
+  addons_clean "$_pl_a"
   PL_ADDONS=$R_ADDONS
   ensure_dirs
   pl_cleanup
   mkdir -p "$STAGED"
   op_phase prepare
 
+  _pl_now=$(now)
   _pl_plan=
   _pl_items=0
   for _pl_id in $PL_BASE $PL_ADDONS; do
     _pl_mode=
     if src_ready "$_pl_id"; then
-      case $PL_KIND in update | auto | setup) _pl_mode=check ;; esac
+      case $PL_KIND in
+        update | auto | setup) _pl_mode=check ;;
+        *)
+          src_load "$_pl_id"
+          [ $((_pl_now - S_FETCHED)) -ge $((STALE_DAYS * 86400)) ] && _pl_mode=check
+          ;;
+      esac
     else
       _pl_mode=full
     fi
@@ -2216,6 +2840,7 @@ pipeline() {
     pl_cleanup
     return 1
   fi
+  case $PL_KIND in update | auto) catalog_refresh ;; esac
 
   _pl_i=0
   _pl_new=0
@@ -2225,7 +2850,15 @@ pipeline() {
     OP_ITEM=$_pl_i
     fetch_source "$_pl_id" "${_pl_e##*:}"
     case $? in
-      0) _pl_new=$((_pl_new + 1)) ;;
+      0)
+        _pl_new=$((_pl_new + 1))
+        rm -f "$LISTSD/$_pl_id.held"
+        if [ "${_pl_e##*:}" = check ] && diff_compute "$_pl_id" "$STAGED/$_pl_id.diff"; then
+          PL_ADDED=$((PL_ADDED + DF_ADDED))
+          PL_REMOVED=$((PL_REMOVED + DF_REMOVED))
+          [ -n "$PL_SAMPLE" ] || PL_SAMPLE=$DF_SAMPLE
+        fi
+        ;;
       2) ;;
       3)
         pl_cancelled
@@ -2235,11 +2868,12 @@ pipeline() {
       4)
         PL_HELD="$PL_HELD $_pl_id"
         PL_HELDTXT="$PL_HELDTXT${PL_HELDTXT:+, }$FS_NAME ($(fmt_num "$FS_FROM") → $(fmt_num "$FS_TO") entries)"
+        diff_read "$LISTSD/$_pl_id.held" && [ -z "$PL_SAMPLE" ] && PL_SAMPLE=$DF_SAMPLE
         ;;
       *)
         if [ "$_pl_id" != "$PL_BASE" ] && src_ready "$_pl_id"; then
           PL_WARN=$((PL_WARN + 1))
-          rm -f "$STAGED/$_pl_id.domains" "$STAGED/$_pl_id.info"
+          rm -f "$STAGED/$_pl_id.domains" "$STAGED/$_pl_id.info" "$STAGED/$_pl_id.diff"
           log WARN "$FS_NAME couldn’t be refreshed; its previous version stays in use"
         else
           pl_cleanup
@@ -2276,8 +2910,17 @@ pipeline() {
 
   op_phase install
   rm -f "$RUND/cancel"
+  _pl_old_list=$C_LIST; _pl_old_addons=$C_ADDONS; _pl_old_domains=$C_DOMAINS; _pl_old_famn=$C_FAMN; _pl_old_count=$C_COUNT
+  _pl_old_fam=$C_FAMILY; _pl_old_famyt=$C_FAMYT; _pl_old_famadd=$C_FAMADD
   C_LIST=$PL_BASE
   C_ADDONS=$PL_ADDONS
+  C_FAMILY=$_pl_fam
+  C_FAMYT=$_pl_famyt
+  addons_clean "$_pl_famadd"
+  C_FAMADD=$R_ADDONS
+  [ "$C_FAMILY" = 1 ] || C_FAMADD=
+  _pl_ng=0
+  if netguard_on && net_state && [ "$R_VALID" = 1 ]; then _pl_ng=1; fi
   if ! merge_sources "$STAGED" || ! compile_into "$HOSTSD/.hosts.sbnew" 1; then
     pl_set write_failed "❌ Couldn’t build the new hosts file. Nothing was changed."
     log ERROR "Could not build the hosts file for $PL_NAME"
@@ -2303,16 +2946,17 @@ pipeline() {
     [ -f "$_pl_f" ] || continue
     _pl_id=${_pl_f##*/}
     _pl_id=${_pl_id%.domains}
+    [ "$_pl_id" = extras ] && continue
+    rm -f "$LISTSD/$_pl_id.domains.gz"
     mv -f "$_pl_f" "$LISTSD/$_pl_id.domains"
     mv -f "$STAGED/$_pl_id.info" "$LISTSD/$_pl_id.info" 2>/dev/null
+    if [ -f "$STAGED/$_pl_id.diff" ]; then
+      mv -f "$STAGED/$_pl_id.diff" "$LISTSD/$_pl_id.diff"
+    else
+      rm -f "$LISTSD/$_pl_id.diff"
+    fi
   done
-  for _pl_f in "$LISTSD"/*.domains; do
-    [ -f "$_pl_f" ] || continue
-    _pl_id=${_pl_f##*/}
-    _pl_id=${_pl_id%.domains}
-    word_in "$_pl_id" "$PL_BASE $PL_ADDONS" && continue
-    rm -f "$_pl_f" "$LISTSD/$_pl_id.info"
-  done
+  cache_pack "$PL_BASE $PL_ADDONS"
   rm -f "$CACHED/extras.domains"
   [ -f "$STAGED/extras.domains" ] && mv -f "$STAGED/extras.domains" "$CACHED/extras.domains"
   mv -f "$STAGED/merge.info" "$CACHED/merge.info"
@@ -2320,9 +2964,20 @@ pipeline() {
   C_ENABLED=1
   C_COUNT=$S_COUNT
   C_DOMAINS=$CH_COUNT
+  C_FAMN=$CH_FAM
   C_SETUP=ready
   C_CHECKED=$(now)
   if [ "$_pl_new" -gt 0 ] || [ "$C_UPDATED" = 0 ]; then C_UPDATED=$C_CHECKED; fi
+  case $PL_KIND in
+    trial)
+      [ "$C_TRIALEND" -gt 0 ] || C_TRIALPREV=$_pl_old_list
+      C_TRIAL=$PL_BASE
+      _pl_m=$PL_EXTRA
+      is_num "$_pl_m" && [ "$_pl_m" -ge 1 ] && [ "$_pl_m" -le "$TRIAL_MAX" ] || _pl_m=60
+      C_TRIALEND=$(($(now) + _pl_m * 60))
+      ;;
+    revert | apply | profile | history | restore) C_TRIAL=; C_TRIALPREV=; C_TRIALEND=0 ;;
+  esac
   cfg_save
   stats_commit
 
@@ -2333,6 +2988,18 @@ pipeline() {
     update | auto) _pl_msg="✅ $PL_NAME updated — $_pl_n domains." ;;
     enable) _pl_msg="🟢 Blocking is back on with $PL_NAME — $_pl_n domains." ;;
     addons) _pl_msg="✅ Add-ons updated — $_pl_n domains." ;;
+    trial) _pl_msg="🧪 Trying $PL_NAME until $(fmt_clock "$C_TRIALEND") — $_pl_n domains." ;;
+    revert) _pl_msg="↩️ Back to $PL_NAME — $_pl_n domains." ;;
+    profile) _pl_msg="⏰ Profile applied: $PL_NAME — $_pl_n domains." ;;
+    history) _pl_msg="🕘 Your earlier setup is back: $PL_NAME — $_pl_n domains." ;;
+    restore) _pl_msg="📥 Your backup is restored: $PL_NAME — $_pl_n domains." ;;
+    family)
+      if [ "$C_FAMILY" = 1 ]; then
+        _pl_msg="👨‍👩‍👧 Family Mode is on — SafeSearch and YouTube Restricted Mode are enforced, $_pl_n domains blocked."
+      else
+        _pl_msg="👨‍👩‍👧 Family Mode is off — $_pl_n domains blocked."
+      fi
+      ;;
     *) _pl_msg="✅ $PL_NAME is ready — $_pl_n domains." ;;
   esac
   if [ "$IH_CHANGED" = 1 ]; then
@@ -2346,8 +3013,39 @@ pipeline() {
     _pl_code=applied
   else
     apply_now
-    _pl_msg="✅ $PL_NAME is up to date — the hosts file didn’t change."
+    case $PL_KIND in
+      update | auto | apply | setup | enable) _pl_msg="✅ $PL_NAME is up to date — the hosts file didn’t change." ;;
+    esac
     _pl_code=unchanged
+  fi
+  if [ "$_pl_ng" = 1 ] && [ "$PL_LIVE" = 1 ]; then
+    op_phase netcheck
+    net_state recheck 12
+    if [ "$R_VALID" = 0 ]; then
+      cp -f "$HOSTS" "$TMPD/hosts.rejected" 2>/dev/null
+      restore_backup
+      flush_dns
+      net_state recheck 12
+      if [ "$R_VALID" != 0 ]; then
+        C_LIST=$_pl_old_list; C_ADDONS=$_pl_old_addons; C_DOMAINS=$_pl_old_domains; C_FAMN=$_pl_old_famn; C_COUNT=$_pl_old_count
+        C_FAMILY=$_pl_old_fam; C_FAMYT=$_pl_old_famyt; C_FAMADD=$_pl_old_famadd
+        cfg_save
+        sum_record "$C_DOMAINS"
+        rm -f "$STATF" "$UNUSEDF" "$TMPD/hosts.rejected"
+        set_description
+        pl_set netguard "🧯 With the new hosts file, Android couldn’t confirm the internet connection on this network, so StevenBlock rolled it back. Your previous setup is active again."
+        log WARN "Connectivity Guard: Android’s connection check failed with the new hosts file; rolled back to the previous one"
+        pl_cleanup
+        return 1
+      fi
+      if [ -s "$TMPD/hosts.rejected" ] && cat "$TMPD/hosts.rejected" > "$HOSTS" 2>/dev/null; then
+        set_hosts_perm "$HOSTS"
+        sum_record "$CH_COUNT"
+        flush_dns
+        log INFO "Connectivity Guard: the connection check fails with either hosts file, so the network is the cause and the new hosts file stays"
+      fi
+      rm -f "$TMPD/hosts.rejected"
+    fi
   fi
   if [ "$PL_WARN" -gt 0 ]; then
     _pl_msg="$_pl_msg ⚠️ $PL_WARN $(plural "$PL_WARN" add-on add-ons) couldn’t be refreshed and kept the previous version."
@@ -2358,7 +3056,11 @@ pipeline() {
   set_description
   pl_set "$_pl_code" "$_pl_msg"
   set -- $PL_ADDONS
-  log INFO "$PL_NAME installed with $# $(plural "$#" add-on add-ons): $_pl_n domains$( [ "$PL_LIVE" = 1 ] && printf ', applied live')$( [ "$PL_REBOOT" = 1 ] && printf ', reboot required')"
+  _pl_d=
+  if [ "$PL_ADDED" -gt 0 ] || [ "$PL_REMOVED" -gt 0 ]; then
+    _pl_d=" (+$(fmt_num "$PL_ADDED") / −$(fmt_num "$PL_REMOVED"))"
+  fi
+  log INFO "$PL_NAME installed with $# $(plural "$#" add-on add-ons): $_pl_n domains$_pl_d$( [ "$PL_LIVE" = 1 ] && printf ', applied live')$( [ "$PL_REBOOT" = 1 ] && printf ', reboot required')"
   pl_cleanup
   return 0
 }
@@ -2380,6 +3082,7 @@ rebuild() {
   esac
   RB_CHANGED=$IH_CHANGED
   C_DOMAINS=$CH_COUNT
+  C_FAMN=$CH_FAM
   cfg_save
   stats_commit
   if [ "$RB_CHANGED" = 1 ]; then
@@ -2448,15 +3151,17 @@ domain_problem() {
 rules_json() {
   _rj_a='[]'
   _rj_b='[]'
+  _rj_t='[]'
   [ -s "$ALLOWF" ] && _rj_a=$(awk "$AWK_JARR" "$ALLOWF")
   [ -s "$BLOCKF" ] && _rj_b=$(awk "$AWK_JARR" "$BLOCKF")
-  R_RULES="{\"allow\":$_rj_a,\"block\":$_rj_b}"
+  [ -s "$TEMPF" ] && _rj_t=$(awk -v now="$(now)" "$AWK_TEMPJ" "$TEMPF")
+  R_RULES="{\"allow\":$_rj_a,\"block\":$_rj_b,\"temp\":$_rj_t}"
 }
 
 rules_engine() {
   RE_ADDED_A=0; RE_ADDED_B=0; RE_INVALID=0; RE_DUP=0; RE_CONFLICT=0; RE_LIMIT=0; RE_LASTREJ=; RE_LASTREF=
   rm -f "$TMPD/rules.a.new" "$TMPD/rules.b.new"
-  _re=$(awk -v mode="$1" -v allowf="$ALLOWF" -v blockf="$BLOCKF" -v outa="$TMPD/rules.a.new" -v outb="$TMPD/rules.b.new" -v max="$RULE_MAX" "$AWK_RULES" "$2" 2>/dev/null) || return 1
+  _re=$(awk -v mode="$1" -v allowf="${3:-$ALLOWF}" -v blockf="${4:-$BLOCKF}" -v outa="$TMPD/rules.a.new" -v outb="$TMPD/rules.b.new" -v max="$RULE_MAX" "$AWK_RULES" "$2" 2>/dev/null) || return 1
   [ -f "$TMPD/rules.a.new" ] && [ -f "$TMPD/rules.b.new" ] || return 1
   while IFS= read -r _re_l; do
     _re_v=${_re_l#*=}
@@ -2476,9 +3181,27 @@ EOF
   return 0
 }
 
-rules_commit() {
+rules_with_temp() {
+  _rw_n=$(now)
+  {
+    cat "$ALLOWF" 2>/dev/null
+    [ -s "$TEMPF" ] && awk -F'|' -v now="$_rw_n" '$1 ~ /^[0-9]+$/ && $1 > now && $2 == "a" && $3 != "" { print $3 }' "$TEMPF"
+  } > "$TMPD/rules.va" 2>/dev/null
+  {
+    cat "$BLOCKF" 2>/dev/null
+    [ -s "$TEMPF" ] && awk -F'|' -v now="$_rw_n" '$1 ~ /^[0-9]+$/ && $1 > now && $2 == "b" && $3 != "" { print $3 }' "$TEMPF"
+  } > "$TMPD/rules.vb" 2>/dev/null
+}
+
+rules_backup() {
   cp -f "$ALLOWF" "$ALLOWF.undo" 2>/dev/null
   cp -f "$BLOCKF" "$BLOCKF.undo" 2>/dev/null
+  cp -f "$TEMPF" "$TEMPF.undo" 2>/dev/null
+  return 0
+}
+
+rules_commit() {
+  rules_backup
   if ! mv -f "$TMPD/rules.a.new" "$ALLOWF" || ! mv -f "$TMPD/rules.b.new" "$BLOCKF"; then
     rules_rollback
     return 1
@@ -2489,35 +3212,180 @@ rules_commit() {
 rules_rollback() {
   [ -f "$ALLOWF.undo" ] && mv -f "$ALLOWF.undo" "$ALLOWF"
   [ -f "$BLOCKF.undo" ] && mv -f "$BLOCKF.undo" "$BLOCKF"
+  [ -f "$TEMPF.undo" ] && mv -f "$TEMPF.undo" "$TEMPF"
   rm -f "$TMPD/rules.a.new" "$TMPD/rules.b.new"
   return 0
 }
 
-rules_done() { rm -f "$ALLOWF.undo" "$BLOCKF.undo" "$TMPD/rules.a.new" "$TMPD/rules.b.new" "$TMPD/rules.in"; return 0; }
+rules_done() { rm -f "$ALLOWF.undo" "$BLOCKF.undo" "$TEMPF.undo" "$TMPD/rules.a.new" "$TMPD/rules.b.new" "$TMPD/rules.in" "$TMPD/rules.va" "$TMPD/rules.vb"; return 0; }
 
-sched_alive() {
-  _sa=
-  [ -f "$SCHEDPID" ] && read -r _sa < "$SCHEDPID"
-  is_num "$_sa" && [ -d "/proc/$_sa" ] && grep -q '_sched' "/proc/$_sa/cmdline" 2>/dev/null
-}
-
-sched_stop() {
-  _ss=
-  [ -f "$SCHEDPID" ] && read -r _ss < "$SCHEDPID"
-  if is_num "$_ss" && [ -d "/proc/$_ss" ] && grep -q '_sched' "/proc/$_ss/cmdline" 2>/dev/null; then
-    kill "$_ss" 2>/dev/null
-  fi
-  rm -f "$SCHEDPID" "$SCHEDRETRY"
+stat_fast() {
+  [ -f "$STATF" ] || return 0
+  awk -v k="$1" -v d="$2" -v t="$3" 'BEGIN { FS = OFS = "=" } $1 == k { $2 = $2 + d; if ($2 < 0) $2 = 0 } $1 == "TOTAL" { $2 = t } { print }' "$STATF" > "$STATF.tmp" 2>/dev/null && mv -f "$STATF.tmp" "$STATF"
   return 0
 }
 
-sched_sync() {
-  if [ "$C_AUTO" -gt 0 ]; then
-    sched_alive && return 0
-    spawn "$RUND/sched.out" _sched
+unused_mark() {
+  [ -f "$UNUSEDF" ] || return 0
+  if [ "$3" = add ]; then
+    grep -qxF -e "$1 $2" "$UNUSEDF" 2>/dev/null || printf '%s %s\n' "$1" "$2" >> "$UNUSEDF"
+  else
+    grep -vxF -e "$1 $2" "$UNUSEDF" > "$UNUSEDF.tmp" 2>/dev/null
+    mv -f "$UNUSEDF.tmp" "$UNUSEDF"
+  fi
+  return 0
+}
+
+rebuild_fast() {
+  RB_CHANGED=0; RB_STATE=ok; RB_LIVE=0
+  cfg_load
+  [ "$C_ENABLED" = 1 ] && [ "$C_SETUP" = ready ] && sources_ready || return 2
+  hosts_sane "$HOSTS" && verify_hosts "$C_DOMAINS" "$C_FAMN" || return 2
+  _rf_d=$3
+  _rf_w=0
+  case $_rf_d in '*.'*) _rf_w=1; _rf_d=${_rf_d#'*.'} ;; esac
+  family_host "$_rf_d" && return 2
+  guard_detect
+  C_GUARD=$R_GUARD
+  guards_build
+  word_in "$_rf_d" "$R_GUARDS" && return 2
+  merge_fresh "$CACHED" || return 2
+  src_file "$C_LIST" || return 2
+  _rf_l=$R_FILE
+  _rf_x=
+  [ -n "$C_ADDONS" ] && _rf_x=$CACHED/extras.domains
+  rules_eff
+  _rf_new=$HOSTSD/.hosts.sbnew
+  _rf_n=$C_DOMAINS
+  [ "$2" = del ] && unused_mark "$1" "$3" del
+  case "$1:$2:$_rf_w" in
+    b:add:0)
+      if grep -qxF -e "0.0.0.0 $_rf_d" "$HOSTS" 2>/dev/null; then
+        unused_mark b "$_rf_d" add
+        return 0
+      fi
+      cp -f "$HOSTS" "$_rf_new" && printf '0.0.0.0 %s\n' "$_rf_d" >> "$_rf_new" || return 1
+      _rf_n=$((_rf_n + 1))
+      _rf_k=BLOCKED; _rf_v=1
+      ;;
+    b:del:0)
+      grep -qxF -e "$_rf_d" "$TMPD/block.eff" 2>/dev/null && return 0
+      grep -qxF -e "$_rf_d" "$_rf_l" $_rf_x 2>/dev/null && return 0
+      grep -qxF -e "0.0.0.0 $_rf_d" "$HOSTS" 2>/dev/null || return 0
+      grep -vxF -e "0.0.0.0 $_rf_d" "$HOSTS" > "$_rf_new" 2>/dev/null
+      [ $? -le 1 ] || return 1
+      _rf_n=$((_rf_n - 1))
+      _rf_k=BLOCKED; _rf_v=-1
+      ;;
+    a:add:*)
+      rm -f "$TMPD/fast.count"
+      awk -v d="$_rf_d" -v w="$_rf_w" -v blockf="$TMPD/block.eff" -v cntf="$TMPD/fast.count" '
+BEGIN { while ((getline l < blockf) > 0) B[l] = 1; close(blockf); n = length(d) }
+NR <= 2 || $1 != "0.0.0.0" { print; next }
+{
+  x = $2
+  hit = (x == d) || (w == 1 && length(x) > n && substr(x, length(x) - n) == "." d)
+  if (hit && !(x in B)) { r++; next }
+  print
+}
+END { print r + 0 > cntf }' "$HOSTS" > "$_rf_new" 2>/dev/null || return 1
+      _rf_r=0
+      [ -f "$TMPD/fast.count" ] && read -r _rf_r < "$TMPD/fast.count"
+      rm -f "$TMPD/fast.count"
+      is_num "$_rf_r" || return 1
+      if [ "$_rf_r" = 0 ]; then
+        rm -f "$_rf_new"
+        unused_mark a "$3" add
+        return 0
+      fi
+      _rf_n=$((_rf_n - _rf_r))
+      _rf_k=ALLOWED; _rf_v=$_rf_r
+      ;;
+    a:del:0)
+      awk -v d="$_rf_d" '
+$0 == d { f = 1 }
+substr($0, 1, 2) == "*." { b = substr($0, 3); if (d == b || (length(d) > length(b) && substr(d, length(d) - length(b)) == "." b)) f = 1 }
+END { exit f ? 0 : 1 }' "$TMPD/allow.eff" 2>/dev/null && return 0
+      grep -qxF -e "$_rf_d" "$_rf_l" $_rf_x 2>/dev/null || return 0
+      grep -qxF -e "0.0.0.0 $_rf_d" "$HOSTS" 2>/dev/null && return 0
+      cp -f "$HOSTS" "$_rf_new" && printf '0.0.0.0 %s\n' "$_rf_d" >> "$_rf_new" || return 1
+      _rf_n=$((_rf_n + 1))
+      _rf_k=ALLOWED; _rf_v=-1
+      ;;
+    *) return 2 ;;
+  esac
+  CH_FAM=$C_FAMN
+  install_hosts "$_rf_new" "$_rf_n"
+  case $? in
+    1) RB_STATE=write_failed; return 1 ;;
+    2) RB_STATE=verify_failed; return 1 ;;
+  esac
+  RB_CHANGED=$IH_CHANGED
+  C_DOMAINS=$_rf_n
+  cfg_save
+  stat_fast "$_rf_k" "$_rf_v" "$_rf_n"
+  if [ "$RB_CHANGED" = 1 ]; then
+    settle_change && RB_LIVE=1
+  fi
+  set_description
+  return 0
+}
+
+rules_apply() {
+  rebuild_fast "$@" && return 0
+  rebuild
+}
+
+timer_alive() {
+  _ta=
+  [ -f "$TIMERPID" ] && read -r _ta < "$TIMERPID"
+  pid_match "$_ta" '_timer'
+}
+
+timer_needed() {
+  [ "$C_AUTO" -gt 0 ] && return 0
+  [ "$C_ENABLED" != 1 ] && [ "$C_PAUSE" -gt 0 ] && return 0
+  [ "$C_TRIALEND" -gt 0 ] && return 0
+  [ -s "$TEMPF" ] && return 0
+  [ -s "$SCHEDF" ] && return 0
+  [ -n "$C_SCHEDACT" ] && return 0
+  return 1
+}
+
+timer_kick() {
+  _tk=
+  [ -f "$TIMERSLEEP" ] && read -r _tk < "$TIMERSLEEP"
+  pid_match "$_tk" 'sleep|_timer' && kill "$_tk" 2>/dev/null
+  return 0
+}
+
+timer_sync() {
+  [ "$MODE" = selftest ] && return 0
+  if timer_needed; then
+    if timer_alive; then
+      timer_kick
+      return 0
+    fi
+    spawn "$RUND/timer.out" _timer
     return
   fi
-  sched_stop
+  timer_alive && timer_kick
+  return 0
+}
+
+timer_stop() {
+  _ts=
+  [ -f "$TIMERPID" ] && read -r _ts < "$TIMERPID"
+  pid_match "$_ts" '_timer' && kill "$_ts" 2>/dev/null
+  rm -f "$TIMERPID" "$TIMERSLEEP"
+  return 0
+}
+
+next_at() {
+  is_num "$1" && [ "$1" -gt 0 ] || return 0
+  if [ "$2" = 1 ] && { [ "$R_PNEXT" = 0 ] || [ "$1" -lt "$R_PNEXT" ]; }; then R_PNEXT=$1; fi
+  if [ "$R_NEXT" = 0 ] || [ "$1" -lt "$R_NEXT" ]; then R_NEXT=$1; fi
+  return 0
 }
 
 words_json() {
@@ -2544,7 +3412,8 @@ cmd_status() {
   _st_hd=false; [ "$MGR_HTTPD" = yes ] && _st_hd=true
   _st_aa=false; [ -d /data/data/org.adaway ] && _st_aa=true
   jbool "$C_LIVE"; _st_lv=$JB
-  _st_sc=false; sched_alive && _st_sc=true
+  _st_ta=false; timer_alive && _st_ta=true
+  _st_sc=false; [ "$C_AUTO" -gt 0 ] && [ "$_st_ta" = true ] && _st_sc=true
   count_lines "$ALLOWF"; _st_al=$R_LINES
   count_lines "$BLOCKF"; _st_bl=$R_LINES
   stats_read
@@ -2554,9 +3423,46 @@ cmd_status() {
     addon_added "$_st_i"
     jnum "$R_ADDED"
     js "$L_NAME"
-    _st_ad="$_st_ad{\"id\":\"$_st_i\",\"name\":$JS,\"icon\":\"$L_ICON\",\"added\":$JN},"
+    _st_fl=false
+    [ "$C_FAMILY" = 1 ] && word_in "$_st_i" "$FAMILY_ADDONS" && _st_fl=true
+    _st_ad="$_st_ad{\"id\":\"$_st_i\",\"name\":$JS,\"icon\":\"$L_ICON\",\"added\":$JN,\"family\":$_st_fl},"
   done
   _st_ad="[${_st_ad%,}]"
+  _st_tc=0; _st_tn=0
+  if [ -s "$TEMPF" ]; then
+    _st_tx=$(awk -F'|' -v now="$(now)" '$1 ~ /^[0-9]+$/ && $1 > now { n++; if (!m || $1 < m) m = $1 } END { printf "%d %.0f", n, m + 0 }' "$TEMPF")
+    read -r _st_tc _st_tn << EOF
+$_st_tx
+EOF
+    is_num "$_st_tc" || _st_tc=0
+    is_num "$_st_tn" || _st_tn=0
+  fi
+  _st_tr=null
+  if [ "$C_TRIALEND" -gt 0 ]; then
+    list_info "$C_TRIAL"; js "$L_NAME"; _st_t1=$JS
+    list_info "$C_TRIALPREV"; js "$L_NAME"; _st_t2=$JS
+    _st_tr="{\"list\":\"$C_TRIAL\",\"name\":$_st_t1,\"prev\":\"$C_TRIALPREV\",\"prevName\":$_st_t2,\"until\":$C_TRIALEND}"
+  fi
+  _st_rc=null
+  if rec_alive; then
+    rec_state
+    _st_rc="{\"started\":$R_RECSTART,\"until\":$R_RECEND}"
+  fi
+  _st_pn='""'
+  if [ -n "$C_SCHEDACT" ] && [ -s "$SCHEDF" ]; then
+    _st_pid=$(awk -F'|' -v s="$C_SCHEDACT" '$1 == s { print $5; exit }' "$SCHEDF")
+    prof_load "$_st_pid" && { js "$P_NAME"; _st_pn=$JS; }
+  fi
+  _st_ks=false; _st_am=false
+  case $MGR_NAME in
+    KernelSU* | SukiSU*) _st_ks=true; _st_am=true ;;
+    APatch) _st_am=true ;;
+  esac
+  jbool "$C_KSUNOTE"; _st_kn=$JB
+  jbool "$C_FAMILY"; _st_fm=$JB
+  jbool "$C_WIFI"; _st_wf=$JB
+  jbool "$C_CHARGE"; _st_ch=$JB
+  words_json "$C_PACKS"; _st_pk=$R_WORDS
   S_SRCDATE=
   src_load "$C_LIST"
   js "$_st_name"; _st_1=$JS
@@ -2566,7 +3472,7 @@ cmd_status() {
   js "$S_SRCDATE"; _st_5=$JS
   _st_hs=0
   [ -f "$HOSTS" ] && _st_hs=$(fsize "$HOSTS")
-  reply true status '' "{\"version\":\"$SB_VER\",\"versionCode\":$SB_VCODE,\"manager\":$_st_3,\"managerVersion\":$_st_4,\"enabled\":$_st_en,\"list\":\"$C_LIST\",\"listName\":$_st_1,\"level\":\"$_st_level\",\"levelText\":$_st_2,\"domains\":$C_DOMAINS,\"listCount\":$C_COUNT,\"allow\":$_st_al,\"block\":$_st_bl,\"updated\":$C_UPDATED,\"checked\":$C_CHECKED,\"sourceDate\":$_st_5,\"reboot\":$_st_rb,\"applied\":\"$R_APPLIED\",\"mount\":\"$R_MOUNT\",\"setup\":\"$C_SETUP\",\"conflicts\":$_st_cfj,\"adaway\":$_st_aa,\"httpd\":$_st_hd,\"addons\":$_st_ad,\"live\":$_st_lv,\"autoupdate\":$C_AUTO,\"sched\":$_st_sc,\"notify\":$_st_nt,\"paused\":$C_PAUSE,\"conflictModules\":$_st_cmj,\"guard\":\"$C_GUARD\",\"hostsSize\":$_st_hs,\"staleDays\":$STALE_DAYS,\"now\":$(now),\"stats\":{\"base\":${ST_BASE:-0},\"allowed\":${ST_ALLOWED:-0},\"blocked\":${ST_BLOCKED:-0},\"guarded\":${ST_GUARDED:-0}},\"op\":$R_OP}"
+  reply true status '' "{\"version\":\"$SB_VER\",\"versionCode\":$SB_VCODE,\"manager\":$_st_3,\"managerVersion\":$_st_4,\"enabled\":$_st_en,\"list\":\"$C_LIST\",\"listName\":$_st_1,\"level\":\"$_st_level\",\"levelText\":$_st_2,\"domains\":$C_DOMAINS,\"listCount\":$C_COUNT,\"allow\":$_st_al,\"block\":$_st_bl,\"updated\":$C_UPDATED,\"checked\":$C_CHECKED,\"sourceDate\":$_st_5,\"reboot\":$_st_rb,\"applied\":\"$R_APPLIED\",\"mount\":\"$R_MOUNT\",\"setup\":\"$C_SETUP\",\"conflicts\":$_st_cfj,\"adaway\":$_st_aa,\"httpd\":$_st_hd,\"addons\":$_st_ad,\"live\":$_st_lv,\"autoupdate\":$C_AUTO,\"sched\":$_st_sc,\"timer\":$_st_ta,\"notify\":$_st_nt,\"paused\":$C_PAUSE,\"conflictModules\":$_st_cmj,\"guard\":\"$C_GUARD\",\"hostsSize\":$_st_hs,\"staleDays\":$STALE_DAYS,\"now\":$(now),\"family\":$_st_fm,\"familyYt\":\"$C_FAMYT\",\"familyLines\":$C_FAMN,\"packs\":$_st_pk,\"temp\":$_st_tc,\"tempNext\":$_st_tn,\"trial\":$_st_tr,\"recording\":$_st_rc,\"profile\":$_st_pn,\"ksu\":$_st_ks,\"ksuNote\":$_st_kn,\"action\":\"$C_ACTION\",\"actionModes\":$_st_am,\"wifiOnly\":$_st_wf,\"chargingOnly\":$_st_ch,\"catalog\":$CAT_REV,\"stats\":{\"base\":${ST_BASE:-0},\"allowed\":${ST_ALLOWED:-0},\"blocked\":${ST_BLOCKED:-0},\"guarded\":${ST_GUARDED:-0}},\"op\":$R_OP}"
 }
 
 cmd_progress() { op_json; reply true progress '' "$R_OP"; }
@@ -2631,8 +3537,19 @@ cmd_lists() {
     addon_item_json "$_cl_id" "$_cl_busy"
     _cl_add="$_cl_add$R_ITEM,"
   done
+  _cl_pk=
+  for _cl_id in $PACK_IDS; do
+    cat_pack "$_cl_id" || continue
+    js "$P_NAME"; _cl_p1=$JS
+    js "$P_DESC"; _cl_p2=$JS
+    js "$P_ICON"; _cl_p3=$JS
+    _cl_po=false
+    word_in "$_cl_id" "$C_PACKS" && _cl_po=true
+    _cl_pk="$_cl_pk{\"id\":\"$_cl_id\",\"name\":$_cl_p1,\"desc\":$_cl_p2,\"icon\":$_cl_p3,\"count\":$P_COUNT,\"enabled\":$_cl_po},"
+  done
+  jbool "$C_FAMILY"; _cl_fm=$JB
   jbool "$C_ENABLED"
-  reply true lists '' "{\"lists\":[${_cl_items%,}],\"addons\":[${_cl_add%,}],\"refreshing\":$_cl_ref,\"active\":\"$C_LIST\",\"enabled\":$JB,\"setup\":\"$C_SETUP\",\"customMax\":$CUSTOM_MAX}"
+  reply true lists '' "{\"lists\":[${_cl_items%,}],\"addons\":[${_cl_add%,}],\"packs\":[${_cl_pk%,}],\"refreshing\":$_cl_ref,\"active\":\"$C_LIST\",\"enabled\":$JB,\"setup\":\"$C_SETUP\",\"customMax\":$CUSTOM_MAX,\"family\":$_cl_fm,\"catalog\":$CAT_REV}"
 }
 
 cmd_meta_refresh() {
@@ -2688,6 +3605,7 @@ cmd_apply() {
   fi
   lock_take "$LOCKD" || { busy_reply; return 0; }
   list_info "$_ap_id"
+  snap_take "Switched to $L_NAME"
   log INFO "Switching to $L_NAME"
   if start_job apply "$_ap_id" "$C_ADDONS"; then
     job_reply "⬇️ Downloading $L_NAME…"
@@ -2727,6 +3645,10 @@ cmd_addons() {
   done
   _ad_new=${_ad_new# }
   cfg_load
+  if [ "$C_FAMILY" = 1 ]; then
+    for _ad in $FAMILY_ADDONS; do word_in "$_ad" "$_ad_new" || _ad_new="$_ad_new $_ad"; done
+    _ad_new=${_ad_new# }
+  fi
   if [ "$C_ENABLED" != 1 ]; then reply false blocker_disabled '⏻ Enable the blocker first.'; return 0; fi
   if [ "$C_SETUP" != ready ] || ! src_ready "$C_LIST"; then
     reply false setup_pending '⏳ Download your main list first, then add add-ons.'
@@ -2740,6 +3662,7 @@ cmd_addons() {
     return 0
   fi
   lock_take "$LOCKD" || { busy_reply; return 0; }
+  snap_take 'Changed add-ons'
   set -- $_ad_new
   log INFO "Changing add-ons to: ${_ad_new:-none}"
   if start_job addons "$C_LIST" "$_ad_new"; then
@@ -2866,7 +3789,8 @@ cmd_source_del() {
   fi
   grep -v "^$1|" "$SRCF" > "$SRCF.tmp.$$" 2>/dev/null
   mv -f "$SRCF.tmp.$$" "$SRCF" 2>/dev/null
-  rm -f "$LISTSD/$1.domains" "$LISTSD/$1.info" "$METAD/$1" "$METAD/$1.busy"
+  src_drop "$1"
+  rm -f "$METAD/$1" "$METAD/$1.busy"
   lock_drop "$LOCKD"
   log INFO "Custom list removed: $_sd_n"
   reply true source_removed "🗑️ Removed $_sd_n.$_sd_note"
@@ -2905,14 +3829,83 @@ rule_names() {
   return 0
 }
 
+dur_text() {
+  if [ "$1" -ge 1440 ] && [ $(($1 % 1440)) = 0 ]; then
+    printf '%s %s' "$(($1 / 1440))" "$(plural "$(($1 / 1440))" day days)"
+  elif [ "$1" -ge 60 ] && [ $(($1 % 60)) = 0 ]; then
+    printf '%s %s' "$(($1 / 60))" "$(plural "$(($1 / 60))" hour hours)"
+  else
+    printf '%s %s' "$1" "$(plural "$1" minute minutes)"
+  fi
+}
+
+rule_reject() {
+  case $RE_LASTREJ in
+    exists) reply false rule_exists "⚠️ $1 is already in your $RF_NAME list." ;;
+    covered) reply false rule_exists "⚠️ $1 is already allowed by your rule $RE_LASTREF." ;;
+    conflict) reply false rule_conflict "⚠️ Already in $RF_OTHERNAME list. Remove $1 there first." ;;
+    covers) reply false rule_conflict "⚠️ $1 would also allow $RE_LASTREF, which is in your Block list. Remove it there first." ;;
+    blocked_by_wildcard) reply false rule_conflict "⚠️ $1 is covered by your allow rule $RE_LASTREF. Remove that rule first." ;;
+    limit) reply false rule_limit "📦 You’ve reached the limit of $(fmt_num "$RULE_MAX") rules for this list. Remove some first." ;;
+    *) reply false rule_invalid "🚫 That doesn’t look like a valid domain. Example: ads.example.com" ;;
+  esac
+}
+
+rule_message() {
+  if [ "$1" = allow ]; then _rm_e='✅'; _rm_v=allowed; else _rm_e='⛔'; _rm_v=blocked; fi
+  case $RB_STATE in
+    disabled) R_MSG="$_rm_e $2 saved to your $RF_NAME list. It applies when you enable the blocker." ;;
+    nocache) R_MSG="$_rm_e $2 saved to your $RF_NAME list. It applies once your list is downloaded." ;;
+    *)
+      change_note
+      if [ "$RB_CHANGED" = 1 ]; then
+        R_MSG="$_rm_e $2 $_rm_v${3:+ $3}.$R_NOTE"
+      elif [ "$1" = allow ]; then
+        R_MSG="$_rm_e $2 allowed${3:+ $3}. It isn’t on your current lists, so nothing changes right now."
+      else
+        R_MSG="$_rm_e $2 blocked${3:+ $3}. Your current lists already block it."
+      fi
+      ;;
+  esac
+}
+
 cmd_rule_add() {
   if ! rule_names "$1"; then reply false invalid_type '❌ Unknown rule type.'; return 0; fi
   _ra=$(extract_domain "$2")
   _ra_p=$(domain_problem "$_ra" "$1")
   if [ -n "$_ra_p" ]; then reply false rule_invalid "$_ra_p"; return 0; fi
+  _ra_m=${3:-}
+  if [ -n "$_ra_m" ] && { ! is_num "$_ra_m" || [ "$_ra_m" -lt 1 ] || [ "$_ra_m" -gt 10080 ]; }; then
+    reply false invalid_value '❌ Choose a duration between 1 minute and 7 days.'
+    return 0
+  fi
   lock_wait "$LOCKD" || { busy_reply; return 0; }
+  cfg_load
+  rules_with_temp
+  _ra_u=0
+  if [ -n "$_ra_m" ]; then
+    _ra_u=$(($(now) + _ra_m * 60))
+    if awk -F'|' -v k="$RF_KEY" -v d="$_ra" -v now="$(now)" '$1 > now && $2 == k && $3 == d { f = 1 } END { exit !f }' "$TEMPF" 2>/dev/null; then
+      snap_take "Changed the timer of $_ra"
+      rules_backup
+      awk -F'|' -v k="$RF_KEY" -v d="$_ra" -v u="$_ra_u" 'BEGIN { OFS = "|" } $2 == k && $3 == d { $1 = u } { print }' "$TEMPF" > "$TEMPF.tmp" 2>/dev/null && mv -f "$TEMPF.tmp" "$TEMPF"
+      rules_done
+      lock_drop "$LOCKD"
+      timer_sync
+      rules_json
+      reply true rule_added "⏳ $_ra now stays ${1}ed until $(fmt_clock "$_ra_u")." "{\"rules\":$R_RULES,\"changed\":false,\"live\":false,\"until\":$_ra_u}"
+      return 0
+    fi
+    count_lines "$TEMPF"
+    if [ "$R_LINES" -ge "$TEMP_MAX" ]; then
+      rules_done
+      lock_drop "$LOCKD"
+      reply false rule_limit "📦 You have $(fmt_num "$TEMP_MAX") timed rules. Remove some first."
+      return 0
+    fi
+  fi
   printf '%s\t%s\n' "$RF_KEY" "$_ra" > "$TMPD/rules.in"
-  if ! rules_engine merge "$TMPD/rules.in"; then
+  if ! rules_engine merge "$TMPD/rules.in" "$TMPD/rules.va" "$TMPD/rules.vb"; then
     rules_done
     lock_drop "$LOCKD"
     reply false write_failed "❌ Couldn’t save the rule. Please try again."
@@ -2921,25 +3914,37 @@ cmd_rule_add() {
   if [ "$((RE_ADDED_A + RE_ADDED_B))" != 1 ]; then
     rules_done
     lock_drop "$LOCKD"
-    case $RE_LASTREJ in
-      exists) reply false rule_exists "⚠️ $_ra is already in your $RF_NAME list." ;;
-      covered) reply false rule_exists "⚠️ $_ra is already allowed by your rule $RE_LASTREF." ;;
-      conflict) reply false rule_conflict "⚠️ Already in $RF_OTHERNAME list. Remove $_ra there first." ;;
-      covers) reply false rule_conflict "⚠️ $_ra would also allow $RE_LASTREF, which is in your Block list. Remove it there first." ;;
-      blocked_by_wildcard) reply false rule_conflict "⚠️ $_ra is covered by your allow rule $RE_LASTREF. Remove that rule first." ;;
-      limit) reply false rule_limit "📦 You’ve reached the limit of $(fmt_num "$RULE_MAX") rules for this list. Remove some first." ;;
-      *) reply false rule_invalid "🚫 That doesn’t look like a valid domain. Example: ads.example.com" ;;
-    esac
+    rule_reject "$_ra"
     return 0
   fi
-  if ! rules_commit; then
-    rules_done
-    lock_drop "$LOCKD"
-    reply false write_failed "❌ Couldn’t save the rule. Please try again."
-    return 0
+  if [ -n "$_ra_m" ]; then
+    snap_take "Added $_ra to your $RF_NAME list for $(dur_text "$_ra_m")"
+    rules_backup
+    if ! printf '%s|%s|%s\n' "$_ra_u" "$RF_KEY" "$_ra" >> "$TEMPF"; then
+      rules_rollback
+      rules_done
+      lock_drop "$LOCKD"
+      reply false write_failed "❌ Couldn’t save the rule. Please try again."
+      return 0
+    fi
+  else
+    if ! rules_engine merge "$TMPD/rules.in"; then
+      rules_done
+      lock_drop "$LOCKD"
+      reply false write_failed "❌ Couldn’t save the rule. Please try again."
+      return 0
+    fi
+    snap_take "Added $_ra to your $RF_NAME list"
+    if ! rules_commit; then
+      rules_done
+      lock_drop "$LOCKD"
+      reply false write_failed "❌ Couldn’t save the rule. Please try again."
+      return 0
+    fi
   fi
-  if ! rebuild; then
+  if ! rules_apply "$RF_KEY" add "$_ra"; then
     rules_rollback
+    rebuild
     lock_drop "$LOCKD"
     log ERROR "Rebuilding the hosts file failed after adding $_ra; the rule was rolled back"
     reply false "$RB_STATE" "❌ Couldn’t rebuild the hosts file, so the rule was not added. Your previous hosts file is in place."
@@ -2947,26 +3952,19 @@ cmd_rule_add() {
   fi
   rules_done
   lock_drop "$LOCKD"
-  if [ "$1" = allow ]; then _ra_e='✅'; _ra_v=allowed; else _ra_e='⛔'; _ra_v=blocked; fi
-  case $RB_STATE in
-    disabled) _ra_m="$_ra_e $_ra saved to your $RF_NAME list. It applies when you enable the blocker." ;;
-    nocache) _ra_m="$_ra_e $_ra saved to your $RF_NAME list. It applies once your list is downloaded." ;;
-    *)
-      change_note
-      if [ "$RB_CHANGED" = 1 ]; then
-        _ra_m="$_ra_e $_ra $_ra_v.$R_NOTE"
-      elif [ "$1" = allow ]; then
-        _ra_m="$_ra_e $_ra allowed. It isn’t on your current lists, so nothing changes right now."
-      else
-        _ra_m="$_ra_e $_ra blocked. Your current lists already block it."
-      fi
-      ;;
-  esac
-  log INFO "$RF_NAME rule added: $_ra"
+  _ra_w=
+  if [ -n "$_ra_m" ]; then
+    _ra_w="until $(fmt_clock "$_ra_u")"
+    timer_sync
+    log INFO "$RF_NAME rule added for $(dur_text "$_ra_m"): $_ra"
+  else
+    log INFO "$RF_NAME rule added: $_ra"
+  fi
+  rule_message "$1" "$_ra" "$_ra_w"
   rules_json
   jbool "$RB_CHANGED"; _ra_c=$JB
   jbool "$RB_LIVE"
-  reply true rule_added "$_ra_m" "{\"rules\":$R_RULES,\"changed\":$_ra_c,\"live\":$JB}"
+  reply true rule_added "$R_MSG" "{\"rules\":$R_RULES,\"changed\":$_ra_c,\"live\":$JB,\"until\":$_ra_u}"
 }
 
 cmd_rule_del() {
@@ -2975,23 +3973,34 @@ cmd_rule_del() {
   case $_rd in
     '' | *[!a-z0-9._*-]*) _rd= ;;
   esac
-  if [ -z "$_rd" ] || ! grep -qxF -e "$_rd" "$RF" 2>/dev/null; then
+  _rd_t=0
+  if [ -n "$_rd" ] && ! grep -qxF -e "$_rd" "$RF" 2>/dev/null; then
+    awk -F'|' -v k="$RF_KEY" -v d="$_rd" '$2 == k && $3 == d { f = 1 } END { exit !f }' "$TEMPF" 2>/dev/null && _rd_t=1
+    [ "$_rd_t" = 1 ] || _rd=
+  fi
+  if [ -z "$_rd" ]; then
     reply false rule_missing "⚠️ That domain isn’t in your $RF_NAME list."
     return 0
   fi
   lock_wait "$LOCKD" || { busy_reply; return 0; }
-  cp -f "$ALLOWF" "$ALLOWF.undo" 2>/dev/null
-  cp -f "$BLOCKF" "$BLOCKF.undo" 2>/dev/null
-  grep -vxF -e "$_rd" "$RF" > "$RF.tmp" 2>/dev/null
-  if [ $? -gt 1 ] || ! mv -f "$RF.tmp" "$RF"; then
-    rm -f "$RF.tmp"
-    rules_done
-    lock_drop "$LOCKD"
-    reply false write_failed "❌ Couldn’t remove the rule. Please try again."
-    return 0
+  cfg_load
+  snap_take "Removed $_rd from your $RF_NAME list"
+  rules_backup
+  if [ "$_rd_t" = 1 ]; then
+    awk -F'|' -v k="$RF_KEY" -v d="$_rd" '!($2 == k && $3 == d)' "$TEMPF" > "$TEMPF.tmp" 2>/dev/null && mv -f "$TEMPF.tmp" "$TEMPF"
+  else
+    grep -vxF -e "$_rd" "$RF" > "$RF.tmp" 2>/dev/null
+    if [ $? -gt 1 ] || ! mv -f "$RF.tmp" "$RF"; then
+      rm -f "$RF.tmp"
+      rules_done
+      lock_drop "$LOCKD"
+      reply false write_failed "❌ Couldn’t remove the rule. Please try again."
+      return 0
+    fi
   fi
-  if ! rebuild; then
+  if ! rules_apply "$RF_KEY" del "$_rd"; then
     rules_rollback
+    rebuild
     lock_drop "$LOCKD"
     log ERROR "Rebuilding the hosts file failed after removing $_rd; the rule was restored"
     reply false "$RB_STATE" "❌ Couldn’t rebuild the hosts file, so the rule was kept. Your previous hosts file is in place."
@@ -2999,6 +4008,7 @@ cmd_rule_del() {
   fi
   rules_done
   lock_drop "$LOCKD"
+  [ "$_rd_t" = 1 ] && timer_sync
   log INFO "$RF_NAME rule removed: $_rd"
   change_note
   rules_json
@@ -3035,6 +4045,8 @@ cmd_rules_import() {
     reply false import_nothing "ℹ️ Nothing new to import — $_ri_skip $(plural "$_ri_skip" entry entries) skipped." "{$_ri_d,\"rules\":$R_RULES}"
     return 0
   fi
+  cfg_load
+  if [ "$_ri_mode" = replace ]; then snap_take 'Replaced all rules'; else snap_take "Imported $_ri_add $(plural "$_ri_add" rule rules)"; fi
   if ! rules_commit; then
     rules_done
     lock_drop "$LOCKD"
@@ -3062,6 +4074,61 @@ cmd_rules_import() {
   jbool "$RB_CHANGED"; _ri_c=$JB
   jbool "$RB_LIVE"
   reply true rules_imported "$_ri_m$R_NOTE" "{$_ri_d,\"rules\":$R_RULES,\"changed\":$_ri_c,\"live\":$JB}"
+}
+
+cmd_rules_prune() {
+  case ${1:-} in
+    allow) _rp_k=a; _rp_f=$ALLOWF; _rp_n=allow ;;
+    block) _rp_k=b; _rp_f=$BLOCKF; _rp_n=block ;;
+    *) reply false invalid_type '❌ Unknown rule type.'; return 0 ;;
+  esac
+  [ -s "$UNUSEDF" ] || { reply false nothing_to_prune 'ℹ️ There are no unused rules right now.'; return 0; }
+  lock_wait "$LOCKD" || { busy_reply; return 0; }
+  awk -v k="$_rp_k" '$1 == k && NF == 2 { print $2 }' "$UNUSEDF" > "$TMPD/prune.list" 2>/dev/null
+  grep -vxFf "$TMPD/prune.list" "$_rp_f" > "$_rp_f.prune" 2>/dev/null
+  _rp_old=$(grep -c . "$_rp_f" 2>/dev/null)
+  _rp_new=$(grep -c . "$_rp_f.prune" 2>/dev/null)
+  is_num "$_rp_old" || _rp_old=0
+  is_num "$_rp_new" || _rp_new=0
+  _rp_x=$((_rp_old - _rp_new))
+  if [ ! -s "$TMPD/prune.list" ] || [ "$_rp_x" -le 0 ]; then
+    rm -f "$TMPD/prune.list" "$_rp_f.prune"
+    lock_drop "$LOCKD"
+    reply false nothing_to_prune 'ℹ️ There are no unused rules right now.'
+    return 0
+  fi
+  cfg_load
+  snap_take "Removed $_rp_x unused $_rp_n $(plural "$_rp_x" rule rules)"
+  rules_backup
+  mv -f "$_rp_f.prune" "$_rp_f"
+  rm -f "$TMPD/prune.list"
+  if ! rebuild; then
+    rules_rollback
+    lock_drop "$LOCKD"
+    reply false "$RB_STATE" "❌ Couldn’t rebuild the hosts file, so your rules were kept."
+    return 0
+  fi
+  rules_done
+  lock_drop "$LOCKD"
+  log INFO "Removed $_rp_x unused $_rp_n rules"
+  change_note
+  rules_json
+  reply true rules_pruned "🧹 Removed $_rp_x unused $_rp_n $(plural "$_rp_x" rule rules).$R_NOTE" "{\"rules\":$R_RULES,\"removed\":$_rp_x}"
+}
+
+pack_cover() {
+  R_PACKNAME=
+  for _pc_p in $C_PACKS; do
+    cat_pack "$_pc_p" || continue
+    if printf '%s\n' "$P_RULES" | tr ' ' '\n' | awk -v d="$1" '
+$0 == d { f = 1 }
+substr($0, 1, 2) == "*." { b = substr($0, 3); if (d == b || (length(d) > length(b) && substr(d, length(d) - length(b)) == "." b)) f = 1 }
+END { exit f ? 0 : 1 }'; then
+      R_PACKNAME=$P_NAME
+      return 0
+    fi
+  done
+  return 1
 }
 
 cmd_lookup() {
@@ -3094,6 +4161,7 @@ cmd_lookup() {
   fi
   _lk_rule=
   _lk_ref=
+  _lk_until=0
   if grep -qxF -e "$_lk" "$ALLOWF" 2>/dev/null; then
     _lk_rule=allow
     _lk_ref=$_lk
@@ -3112,15 +4180,35 @@ cmd_lookup() {
     _lk_rule=block
     _lk_ref=$_lk
   fi
+  if [ -z "$_lk_rule" ] && [ -s "$TEMPF" ]; then
+    _lk_tt=$(awk -F'|' -v now="$(now)" -v d="$_lk" '
+$1 ~ /^[0-9]+$/ && $1 > now {
+  if ($3 == d) { print $2, $1, $3; exit }
+  if ($2 == "a" && substr($3, 1, 2) == "*.") { b = substr($3, 3); if (d == b || (length(d) > length(b) && substr(d, length(d) - length(b)) == "." b)) { print $2, $1, $3; exit } }
+}' "$TEMPF")
+    if [ -n "$_lk_tt" ]; then
+      read -r _lk_tk _lk_until _lk_ref << EOF
+$_lk_tt
+EOF
+      case $_lk_tk in a) _lk_rule=allow ;; *) _lk_rule=block ;; esac
+      is_num "$_lk_until" || _lk_until=0
+    fi
+  fi
+  _lk_pack=
+  [ -z "$_lk_rule" ] && pack_cover "$_lk" && _lk_pack=$R_PACKNAME
+  _lk_fam=false
+  family_host "$_lk" && _lk_fam=true
   _lk_src=
   _lk_names=
+  _lk_rep=
   for _lk_i in $C_LIST $C_ADDONS; do
-    [ -s "$LISTSD/$_lk_i.domains" ] || continue
-    grep -qxF -e "$_lk" "$LISTSD/$_lk_i.domains" 2>/dev/null || continue
+    src_file "$_lk_i" || continue
+    grep -qxF -e "$_lk" "$R_FILE" 2>/dev/null || continue
     list_info "$_lk_i"
     js "$L_NAME"
     _lk_src="$_lk_src$JS,"
     _lk_names="$_lk_names${_lk_names:+, }$L_NAME"
+    [ -z "$_lk_rep" ] && [ -n "$L_REPO" ] && _lk_rep=$_lk_i
   done
   _lk_src="[${_lk_src%,}]"
   _lk_in=false
@@ -3133,12 +4221,19 @@ cmd_lookup() {
     is_num "$_lk_n" || _lk_n=0
     [ "$_lk_n" -gt 0 ] && _lk_m=$(printf '%s\n' "$_lk_o" | awk -v n="$_lk_n" 'NR <= 8 && NR <= n' | awk "$AWK_JARR")
   fi
+  _lk_t=
+  [ "$_lk_until" -gt 0 ] && _lk_t=" until $(fmt_clock "$_lk_until")"
   if [ "$C_ENABLED" != 1 ]; then
     _lk_st=disabled
     _lk_msg="🔴 The blocker is off, so $_lk isn’t blocked right now."
+  elif [ "$_lk_fam" = true ] && [ "$_lk_rule" != block ]; then
+    _lk_st=family
+    _lk_msg="👨‍👩‍👧 Family Mode sends $_lk to its SafeSearch or Restricted Mode server."
   elif [ "$_lk_in" = true ]; then
     _lk_st=blocked
-    if [ "$_lk_rule" = block ]; then
+    if [ "$_lk_rule" = block ] && [ -n "$_lk_t" ]; then
+      _lk_msg="⏳ $_lk is blocked$_lk_t by your timed Block rule."
+    elif [ "$_lk_rule" = block ]; then
       _lk_msg="⛔ $_lk is blocked by your Block rule."
     else
       _lk_msg="⛔ $_lk is blocked by ${_lk_names:-your lists}."
@@ -3146,24 +4241,30 @@ cmd_lookup() {
   elif [ "$_lk_rule" = allow ]; then
     _lk_st=allowed
     if [ -n "$_lk_names" ]; then
-      _lk_msg="✅ $_lk is allowed by your rule $_lk_ref. Without it, $_lk_names would block it."
+      _lk_msg="✅ $_lk is allowed$_lk_t by your rule $_lk_ref. Without it, $_lk_names would block it."
     else
-      _lk_msg="✅ $_lk is allowed by your rule $_lk_ref."
+      _lk_msg="✅ $_lk is allowed$_lk_t by your rule $_lk_ref."
     fi
+  elif [ -n "$_lk_pack" ] && [ -n "$_lk_names" ]; then
+    _lk_st=allowed
+    _lk_msg="🩹 $_lk is on $_lk_names, but your $_lk_pack fix pack lets it through."
   elif [ -n "$_lk_names" ]; then
     _lk_st=protected
     if [ -n "$C_GUARD" ] && [ "$_lk" = "$C_GUARD" ]; then
       _lk_msg="🛡️ $_lk is on $_lk_names, but it’s your Private DNS provider, so StevenBlock keeps it reachable."
-    elif word_in "$_lk" "$CRIT_DOMAINS"; then
+    elif word_in "$_lk" "$CRIT_DOMAINS $OEM_CHECKS"; then
       _lk_msg="🛡️ $_lk is on $_lk_names, but Android needs it, so StevenBlock keeps it reachable."
     else
-      _lk_msg="🛡️ $_lk is on $_lk_names, but StevenBlock downloads your lists from it, so it stays reachable."
+      _lk_msg="🛡️ $_lk is on $_lk_names, but it’s needed to download your lists or to check the connection, so it stays reachable."
     fi
   else
     _lk_st=clear
     _lk_msg="✅ $_lk isn’t blocked."
   fi
-  reply true lookup "$_lk_msg" "{\"type\":\"domain\",\"query\":\"$_lk\",\"domain\":\"$_lk\",\"status\":\"$_lk_st\",\"rule\":\"$_lk_rule\",\"ref\":\"$_lk_ref\",\"sources\":$_lk_src,\"subCount\":$_lk_n,\"subs\":$_lk_m,\"enabled\":$_lk_en,\"applied\":\"$R_APPLIED\"}"
+  [ "$_lk_st" = blocked ] && [ "$_lk_rule" != block ] || _lk_rep=
+  _lk_r=$_lk_ref
+  case $_lk_r in *[!a-z0-9.*_-]*) _lk_r= ;; esac
+  reply true lookup "$_lk_msg" "{\"type\":\"domain\",\"query\":\"$_lk\",\"domain\":\"$_lk\",\"status\":\"$_lk_st\",\"rule\":\"$_lk_rule\",\"ref\":\"$_lk_r\",\"until\":$_lk_until,\"sources\":$_lk_src,\"report\":\"$_lk_rep\",\"subCount\":$_lk_n,\"subs\":$_lk_m,\"enabled\":$_lk_en,\"applied\":\"$R_APPLIED\"}"
 }
 
 blocker_off() {
@@ -3194,6 +4295,7 @@ blocker_on() {
   C_ENABLED=1
   C_PAUSE=0
   C_DOMAINS=$CH_COUNT
+  C_FAMN=$CH_FAM
   cfg_save
   stats_commit
   if [ "$IH_CHANGED" = 1 ]; then
@@ -3205,29 +4307,6 @@ blocker_on() {
   return 0
 }
 
-pause_alive() {
-  _pa=
-  [ -f "$PAUSEPID" ] && read -r _pa < "$PAUSEPID"
-  pid_match "$_pa" '_resume'
-}
-
-pause_stop() {
-  _pt=
-  [ -f "$PAUSEPID" ] && read -r _pt < "$PAUSEPID"
-  pid_match "$_pt" '_resume' && kill "$_pt" 2>/dev/null
-  rm -f "$PAUSEPID"
-  return 0
-}
-
-pause_sync() {
-  if [ "$C_ENABLED" != 1 ] && [ "$C_PAUSE" -gt 0 ]; then
-    pause_alive && return 0
-    spawn "$RUND/pause.out" _resume
-    return
-  fi
-  pause_stop
-}
-
 cmd_disable() {
   cfg_load
   if [ "$C_ENABLED" != 1 ]; then
@@ -3236,9 +4315,9 @@ cmd_disable() {
       cfg_load
       C_PAUSE=0
       cfg_save
-      pause_stop
       set_description
       lock_drop "$LOCKD"
+      timer_sync
       log INFO "The pause was turned into a full stop; blocking stays off"
       reply true disabled '🔴 Blocking stays off until you turn it back on. Your lists and rules are kept.' '{"live":true}'
       return 0
@@ -3290,7 +4369,8 @@ cmd_enable() {
         ;;
     esac
     lock_drop "$LOCKD"
-    pause_stop
+    cfg_load
+    timer_sync
     log INFO "Blocker enabled with $_en_name ($(fmt_num "$CH_COUNT") domains)"
     if [ "$BO_LIVE" = 1 ]; then
       reply true enabled "🟢 Blocker enabled — $(fmt_num "$CH_COUNT") domains. Active now." '{"live":true}'
@@ -3299,7 +4379,6 @@ cmd_enable() {
     fi
     return 0
   fi
-  pause_stop
   log INFO "Blocker enable requested; a cached list is missing, downloading it again"
   if start_job enable "$C_LIST" "$C_ADDONS"; then
     job_reply "⬇️ Downloading $_en_name to turn blocking back on…"
@@ -3310,6 +4389,15 @@ cmd_enable() {
 
 cmd_pause() {
   _pz=${1:-}
+  case $_pz in
+    [0-9]:[0-5][0-9] | [01][0-9]:[0-5][0-9] | 2[0-3]:[0-5][0-9])
+      local_now
+      _pz_h=${_pz%%:*}
+      _pz_m=${_pz#*:}
+      _pz=$(( ${_pz_h#0} * 60 + ${_pz_m#0} - R_SOD / 60 ))
+      [ "$_pz" -le 0 ] && _pz=$((_pz + 1440))
+      ;;
+  esac
   if ! is_num "$_pz" || [ "$_pz" -lt 1 ] || [ "$_pz" -gt "$PAUSE_MAX" ]; then
     reply false invalid_value "❌ Choose a pause between 1 and $(fmt_num "$PAUSE_MAX") minutes."
     return 0
@@ -3340,17 +4428,16 @@ cmd_pause() {
       return 0
       ;;
   esac
-  if ! pause_sync; then
+  if ! timer_sync; then
     blocker_on
     lock_drop "$LOCKD"
-    pause_stop
     log ERROR "The pause timer couldn’t be started, so blocking was turned back on"
     reply false spawn_failed '❌ The pause timer couldn’t be started, so blocking stays on. Please try again.'
     return 0
   fi
   lock_drop "$LOCKD"
   _pz_c=$(fmt_clock "$C_PAUSE")
-  _pz_m="$_pz $(plural "$_pz" minute minutes)"
+  _pz_m=$(dur_text "$_pz")
   log INFO "Blocking paused for $_pz_m"
   jbool "$BO_LIVE"
   if [ "$BO_LIVE" = 1 ]; then
@@ -3433,20 +4520,83 @@ cmd_conflict_disable() {
   fi
 }
 
-cmd_backup() {
-  cfg_load
-  _bk=$(
+backup_text() {
+  R_BACKUP=$(
     printf 'stevenblock-backup 1\nlist %s\naddons %s\n' "$C_LIST" "$C_ADDONS"
     if [ -f "$SRCF" ]; then
       while IFS='|' read -r _bk_i _bk_u _bk_n; do
         case $_bk_i in c-????????) printf 'source %s %s %s\n' "$_bk_i" "$_bk_u" "$_bk_n" ;; esac
       done < "$SRCF"
     fi
-    printf 'set live %s\nset autoupdate %s\nset notify %s\n' "$C_LIVE" "$C_AUTO" "$C_NOTIFY"
+    printf 'set live %s\nset autoupdate %s\nset notify %s\nset wifionly %s\nset charging %s\nset action %s\n' "$C_LIVE" "$C_AUTO" "$C_NOTIFY" "$C_WIFI" "$C_CHARGE" "$C_ACTION"
+    printf 'family %s %s %s\n' "$C_FAMILY" "$C_FAMYT" "$(printf '%s' "$C_FAMADD" | tr ' ' ',')"
+    printf 'packs %s\n' "$C_PACKS"
+    for _bk_f in "$PROFD"/p-*.txt; do
+      [ -f "$_bk_f" ] || continue
+      _bk_id=${_bk_f##*/}
+      _bk_id=${_bk_id%.txt}
+      prof_load "$_bk_id" || continue
+      printf 'profile %s %s %s %s\n' "$_bk_id" "$P_LIST" "$(printf '%s' "$P_ADDONS" | tr ' ' ',')" "$P_NAME"
+    done
+    [ -s "$SCHEDF" ] && awk -F'|' 'NF == 5 { printf "schedule %s %s %s-%s %s\n", $1, $2, $3, $4, $5 }' "$SCHEDF"
     [ -s "$ALLOWF" ] && awk 'NF { print "allow " $1 }' "$ALLOWF"
     [ -s "$BLOCKF" ] && awk 'NF { print "block " $1 }' "$BLOCKF"
   )
-  js "$_bk"
+}
+
+download_dir() {
+  R_DLDIR=
+  for _dd_b in /sdcard/Download /storage/emulated/0/Download /data/media/0/Download; do
+    [ -d "$_dd_b" ] || continue
+    mkdir -p "$_dd_b/StevenBlock" 2>/dev/null || continue
+    [ -w "$_dd_b/StevenBlock" ] || continue
+    R_DLDIR=$_dd_b/StevenBlock
+    return 0
+  done
+  return 1
+}
+
+cmd_backup() {
+  cfg_load
+  backup_text
+  case ${1:-} in
+    share)
+      if [ ! -x /system/bin/am ]; then
+        reply false share_failed '❌ Sharing isn’t available on this device.'
+        return 0
+      fi
+      _bk_o=$(/system/bin/am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.SUBJECT 'StevenBlock backup' --es android.intent.extra.TEXT "$R_BACKUP" 2>&1)
+      case $_bk_o in
+        *Error* | *error:* | *Exception*) reply false share_failed '❌ Android couldn’t open the share menu. Use Copy instead.' ;;
+        *) reply true shared '📤 Choose where to send your backup.' ;;
+      esac
+      return 0
+      ;;
+    save)
+      if ! download_dir; then
+        reply false save_failed '❌ The Download folder isn’t reachable right now. Unlock your device and try again.'
+        return 0
+      fi
+      _bk_n=stevenblock-backup-$(date +%Y%m%d-%H%M%S).txt
+      if ! printf '%s\n' "$R_BACKUP" > "$R_DLDIR/$_bk_n" 2>/dev/null; then
+        reply false save_failed '❌ Couldn’t save the backup file.'
+        return 0
+      fi
+      case $R_DLDIR in
+        /data/media/*)
+          chown 1023:1023 "$R_DLDIR" "$R_DLDIR/$_bk_n" 2>/dev/null
+          chmod 0664 "$R_DLDIR/$_bk_n" 2>/dev/null
+          chcon u:object_r:media_rw_data_file:s0 "$R_DLDIR" "$R_DLDIR/$_bk_n" 2>/dev/null
+          ;;
+      esac
+      [ -x /system/bin/am ] && /system/bin/am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$R_DLDIR/$_bk_n" > /dev/null 2>&1
+      log INFO "Backup saved to Download/StevenBlock/$_bk_n"
+      js "Download/StevenBlock/$_bk_n"
+      reply true saved "💾 Saved to Download/StevenBlock/$_bk_n" "{\"path\":$JS}"
+      return 0
+      ;;
+  esac
+  js "$R_BACKUP"
   _bk_t=$JS
   count_lines "$ALLOWF"; _bk_a=$R_LINES
   count_lines "$BLOCKF"; _bk_b=$R_LINES
@@ -3471,9 +4621,20 @@ cmd_restore() {
   done
   _rs_a=${_rs_a# }
   cfg_load
+  _rs_f=$C_FAMILY; _rs_y=$C_FAMYT; _rs_x=$C_FAMADD
+  if [ -n "${3:-}" ]; then
+    IFS=: read -r _rs_f _rs_y _rs_x << EOF
+$3
+EOF
+    [ "$_rs_f" = 1 ] || _rs_f=0
+    [ "$_rs_y" = moderate ] || _rs_y=strict
+    case $_rs_x in *[!a-z0-9,-]*) _rs_x= ;; esac
+    _rs_x=$(printf '%s' "$_rs_x" | tr ',' ' ')
+  fi
   if [ "$C_ENABLED" != 1 ]; then reply false blocker_disabled '⏻ Enable the blocker first.'; return 0; fi
   _rs_same=1
   [ "$C_LIST" = "$_rs_l" ] || _rs_same=0
+  [ "$C_FAMILY" = "$_rs_f" ] && [ "$C_FAMYT" = "$_rs_y" ] || _rs_same=0
   for _rs in $_rs_a; do word_in "$_rs" "$C_ADDONS" || _rs_same=0; done
   for _rs in $C_ADDONS; do word_in "$_rs" "$_rs_a" || _rs_same=0; done
   if [ "$_rs_same" = 1 ] && [ "$C_SETUP" = ready ] && sources_ready; then
@@ -3486,8 +4647,9 @@ cmd_restore() {
     return 0
   fi
   lock_take "$LOCKD" || { busy_reply; return 0; }
+  snap_take 'Restored a backup'
   log INFO "Restoring lists from a backup: $L_NAME${_rs_a:+ with $_rs_a}"
-  if start_job apply "$_rs_l" "$_rs_a"; then
+  if start_job restore "$_rs_l" "$_rs_a" "$_rs_f:$_rs_y:$(printf '%s' "$_rs_x" | tr ' ' ',')"; then
     job_reply "⬇️ Restoring your lists…"
   else
     spawn_failed_reply
@@ -3497,8 +4659,11 @@ cmd_restore() {
 settings_json() {
   jbool "$C_LIVE"; _sj_l=$JB
   jbool "$C_NOTIFY"; _sj_n=$JB
-  _sj_s=false; sched_alive && _sj_s=true
-  R_SETTINGS="{\"live\":$_sj_l,\"autoupdate\":$C_AUTO,\"sched\":$_sj_s,\"notify\":$_sj_n}"
+  jbool "$C_WIFI"; _sj_w=$JB
+  jbool "$C_CHARGE"; _sj_c=$JB
+  _sj_s=false; [ "$C_AUTO" -gt 0 ] && timer_alive && _sj_s=true
+  usage_month
+  R_SETTINGS="{\"live\":$_sj_l,\"autoupdate\":$C_AUTO,\"sched\":$_sj_s,\"notify\":$_sj_n,\"wifiOnly\":$_sj_w,\"chargingOnly\":$_sj_c,\"action\":\"$C_ACTION\",\"usage\":$R_USAGE}"
 }
 
 cmd_settings() { cfg_load; settings_json; reply true settings '' "$R_SETTINGS"; }
@@ -3527,8 +4692,6 @@ cmd_set() {
       set_description
       lock_drop "$LOCKD"
       log INFO "Live apply turned $([ "$2" = 1 ] && printf on || printf off)"
-      settings_json
-      reply true setting_saved "$_se_m" "$R_SETTINGS"
       ;;
     autoupdate)
       case $2 in 0 | 1 | 3 | 7) ;; *) reply false invalid_value '❌ Unknown value.'; return 0 ;; esac
@@ -3537,15 +4700,13 @@ cmd_set() {
       C_AUTO=$2
       cfg_save
       lock_drop "$LOCKD"
-      sched_sync
+      timer_sync
       case $2 in
         0) _se_m='🔕 Auto-update is off.' ;;
         1) _se_m='🔄 Auto-update is on. Your lists are checked every day.' ;;
         *) _se_m="🔄 Auto-update is on. Your lists are checked every $2 days." ;;
       esac
       log INFO "Auto-update set to $2 $(plural "$2" day days)"
-      settings_json
-      reply true setting_saved "$_se_m" "$R_SETTINGS"
       ;;
     notify)
       case $2 in 0 | 1) ;; *) reply false invalid_value '❌ Unknown value.'; return 0 ;; esac
@@ -3566,11 +4727,50 @@ cmd_set() {
         _se_m='🔕 Notifications are off.'
       fi
       log INFO "Notifications turned $([ "$2" = 1 ] && printf on || printf off)"
-      settings_json
-      reply true setting_saved "$_se_m" "$R_SETTINGS"
       ;;
-    *) reply false invalid_setting '❌ Unknown setting.' ;;
+    wifionly | charging)
+      case $2 in 0 | 1) ;; *) reply false invalid_value '❌ Unknown value.'; return 0 ;; esac
+      lock_wait "$LOCKD" || { busy_reply; return 0; }
+      cfg_load
+      if [ "$1" = wifionly ]; then
+        C_WIFI=$2
+        if [ "$2" = 1 ]; then _se_m='📶 Automatic updates now wait for Wi-Fi or another unmetered network.'; else _se_m='📶 Automatic updates use any network.'; fi
+      else
+        C_CHARGE=$2
+        if [ "$2" = 1 ]; then _se_m='🔌 Automatic updates now wait until your device is charging.'; else _se_m='🔌 Automatic updates run on battery too.'; fi
+      fi
+      cfg_save
+      lock_drop "$LOCKD"
+      timer_sync
+      log INFO "Automatic update condition changed: $1 = $2"
+      ;;
+    action)
+      case $2 in webui | pause | update) ;; *) reply false invalid_value '❌ Unknown value.'; return 0 ;; esac
+      lock_wait "$LOCKD" || { busy_reply; return 0; }
+      cfg_load
+      C_ACTION=$2
+      cfg_save
+      lock_drop "$LOCKD"
+      case $2 in
+        pause) _se_m='▶️ The Action button now pauses blocking for 15 minutes, or resumes it.' ;;
+        update) _se_m='▶️ The Action button now updates your lists.' ;;
+        *) _se_m='▶️ The Action button opens the WebUI in your browser.' ;;
+      esac
+      log INFO "Action button set to $2"
+      ;;
+    ksunote)
+      case $2 in 0 | 1) ;; *) reply false invalid_value '❌ Unknown value.'; return 0 ;; esac
+      lock_wait "$LOCKD" || { busy_reply; return 0; }
+      cfg_load
+      C_KSUNOTE=$2
+      cfg_save
+      lock_drop "$LOCKD"
+      _se_m='👍 Got it.'
+      ;;
+    *) reply false invalid_setting '❌ Unknown setting.'; return 0 ;;
   esac
+  settings_json
+  reply true setting_saved "$_se_m" "$R_SETTINGS"
 }
 
 diag_add() {
@@ -3610,8 +4810,9 @@ cmd_diag() {
     diag_add err integrity '🧾 Hosts file' 'The hosts file is missing. Tap Repair to rebuild it.'
   else
     _dg_want=$C_DOMAINS
-    [ "$C_ENABLED" = 1 ] && [ "$C_SETUP" = ready ] || _dg_want=0
-    if ! verify_hosts_deep "$_dg_want"; then
+    _dg_fam=$C_FAMN
+    if [ "$C_ENABLED" != 1 ] || [ "$C_SETUP" != ready ]; then _dg_want=0; _dg_fam=0; fi
+    if ! verify_hosts_deep "$_dg_want" "$_dg_fam"; then
       diag_add err integrity '🧾 Hosts file' 'The hosts file doesn’t match what StevenBlock built. Tap Repair to rebuild it.'
     else
       sum_check
@@ -3669,14 +4870,61 @@ cmd_diag() {
   fi
 
   if [ "$C_AUTO" -gt 0 ]; then
-    if sched_alive; then
-      diag_add ok scheduler '🔄 Auto-update' "On, every $C_AUTO $(plural "$C_AUTO" day days). The scheduler is running."
+    _dg_cond=
+    [ "$C_WIFI" = 1 ] && _dg_cond=' on Wi-Fi'
+    [ "$C_CHARGE" = 1 ] && _dg_cond="$_dg_cond while charging"
+    if timer_alive; then
+      diag_add ok scheduler '🔄 Auto-update' "On, every $C_AUTO $(plural "$C_AUTO" day days)$_dg_cond. The timer is running."
     else
-      diag_add warn scheduler '🔄 Auto-update' 'On, but the scheduler isn’t running. It starts again at the next boot, or when you save the setting again.'
+      diag_add warn scheduler '🔄 Auto-update' 'On, but the timer isn’t running. It starts again at the next boot, or when you save the setting again.'
     fi
   else
     diag_add info scheduler '🔄 Auto-update' 'Off. Lists only update when you tap Update Lists.'
   fi
+  if [ "$C_TRIALEND" -gt 0 ] || [ -s "$TEMPF" ] || [ -s "$SCHEDF" ]; then
+    if timer_alive; then
+      diag_add ok timer '⏱️ Timer' 'Running. It handles timed rules, list trials and schedules.'
+    else
+      diag_add warn timer '⏱️ Timer' 'Not running, so timed rules, trials and schedules wait. Tap Repair to start it again.'
+    fi
+  fi
+  if [ "$C_FAMILY" = 1 ]; then
+    if [ "$C_FAMN" -gt 0 ]; then
+      diag_add ok family '👨‍👩‍👧 Family Mode' "On. $(fmt_num "$C_FAMN") redirects enforce SafeSearch and YouTube Restricted Mode."
+    else
+      diag_add warn family '👨‍👩‍👧 Family Mode' 'On, but no SafeSearch redirect is in the hosts file yet. Tap Repair.'
+    fi
+  fi
+  if [ -n "$C_PACKS" ]; then
+    _dg_pn=
+    for _dg_p in $C_PACKS; do cat_pack "$_dg_p" && _dg_pn="$_dg_pn${_dg_pn:+, }$P_NAME"; done
+    diag_add info packs '🩹 Fix packs' "On: $_dg_pn."
+  fi
+  if [ -s "$RCATF" ]; then
+    diag_add ok catalog '📚 List catalog' "Revision $CAT_REV, updated online and signature-checked."
+  else
+    diag_add info catalog '📚 List catalog' "Revision $CAT_REV, built into this version."
+  fi
+  if [ -f "$BENCHF" ]; then
+    bench_load
+    case $B_VERDICT in
+      slow) diag_add warn speed '⚡ Lookup speed' "Last test: about $B_DELTA ms extra per lookup with this hosts file. A smaller list would make apps load faster." ;;
+      *) diag_add ok speed '⚡ Lookup speed' "Last test: about $B_DELTA ms extra per lookup with this hosts file." ;;
+    esac
+  fi
+  if [ -f "$PTESTF" ]; then
+    ptest_load
+    if [ -n "$T_HIDDEN" ]; then
+      diag_add warn protection '🛡️ Protection Test' "Last test: $T_HIDDEN can’t see StevenBlock’s hosts file. Open 🛡️ Protection Test for the fix."
+    elif [ -n "$T_DOH" ]; then
+      diag_add warn protection '🛡️ Protection Test' "Last test: secure DNS in $T_DOH skips the hosts file. Open 🛡️ Protection Test for the fix."
+    else
+      diag_add ok protection '🛡️ Protection Test' 'Last test: every checked browser sees StevenBlock.'
+    fi
+  fi
+  case $MGR_NAME in
+    KernelSU* | SukiSU*) diag_add info umount '⚠️ Umount for Chrome' "Make sure to disable Umount for Chrome. Open $MGR_NAME → Superuser → Chrome and turn off Umount modules, otherwise Chrome may keep showing ads." ;;
+  esac
 
   if [ "$C_LIVE" = 1 ]; then
     diag_add info live '⚡ Live apply' 'On. Changes are written in place and take effect without a reboot when possible.'
@@ -3685,7 +4933,7 @@ cmd_diag() {
   fi
 
   if [ "$C_NOTIFY" = 1 ]; then
-    diag_add info notify '🔔 Notifications' 'On. StevenBlock tells you about automatic updates, held updates and problems after a reboot.'
+    diag_add info notify '🔔 Notifications' 'On. StevenBlock tells you about automatic updates, held updates, ended pauses and trials, schedules and problems after a reboot. Tap one to open your root manager.'
   else
     diag_add info notify '🔔 Notifications' 'Off.'
   fi
@@ -3758,7 +5006,7 @@ cmd_diag() {
     if [ -n "$_dg_e" ]; then
       diag_add err essentials '🛡️ Essential domains' "Blocked right now: $_dg_e. Tap Repair to fix it."
     else
-      diag_add ok essentials '🛡️ Essential domains' 'Connectivity checks, push notifications, Play services and your list servers stay reachable.'
+      diag_add ok essentials '🛡️ Essential domains' 'Connectivity checks of Android and your device maker, push notifications, Play services and your list servers stay reachable.'
     fi
   fi
 
@@ -3784,6 +5032,7 @@ cmd_repair() {
   elif [ "$C_SETUP" = ready ] && sources_ready; then
     if compile_into "$HOSTSD/.hosts.sbnew" 1 && install_hosts "$HOSTSD/.hosts.sbnew" "$CH_COUNT"; then
       C_DOMAINS=$CH_COUNT
+      C_FAMN=$CH_FAM
       cfg_save
       stats_commit
     else
@@ -3809,6 +5058,7 @@ cmd_repair() {
   fi
   set_description
   lock_drop "$LOCKD"
+  timer_sync
   log INFO "Repair finished: the hosts file was rebuilt and checked"
   if [ "$C_SETUP" != ready ]; then
     reply true repaired '🛠️ Repaired. Tap Download now to fetch your list.' "{\"live\":$_rp_live}"
@@ -3855,6 +5105,19 @@ cmd_open() {
     hblock) _op=https://github.com/hectorm/hblock ;;
     hagezi) _op=https://github.com/hagezi/dns-blocklists ;;
     inter) _op=https://github.com/rsms/inter ;;
+    report)
+      if ! list_info "${2:-}" || [ -z "$L_REPO" ]; then reply false invalid_link '❓ That list has no place to report problems.'; return 0; fi
+      _op_d=$(extract_domain "${3:-}")
+      if [ -z "$_op_d" ] || ! printf '%s\n' "$_op_d" | awk "$AWK_VALID"; then reply false invalid_link '🚫 That doesn’t look like a valid domain.'; return 0; fi
+      _op_t=$(url_enc "False positive: $_op_d")
+      _op_b=$(url_enc "Domain: $_op_d
+List: $L_NAME
+
+What stops working when it is blocked:
+
+Reported with StevenBlock $SB_VER")
+      _op="https://github.com/$L_REPO/issues/new?title=$_op_t&body=$_op_b"
+      ;;
     *) reply false invalid_link '❓ Unknown link.'; return 0 ;;
   esac
   if open_url "$_op"; then
@@ -3864,6 +5127,1132 @@ cmd_open() {
   fi
 }
 
+bench_load() {
+  B_TIME=0; B_FRONT=; B_BACK=; B_DELTA=; B_SIZE=0; B_DOMAINS=0; B_VERDICT=
+  [ -f "$BENCHF" ] || return 1
+  while IFS= read -r _bl_l; do
+    _bl_v=${_bl_l#*=}
+    case ${_bl_l%%=*} in
+      TIME) B_TIME=$_bl_v ;;
+      FRONT) B_FRONT=$_bl_v ;;
+      BACK) B_BACK=$_bl_v ;;
+      DELTA) B_DELTA=$_bl_v ;;
+      SIZE) B_SIZE=$_bl_v ;;
+      DOMAINS) B_DOMAINS=$_bl_v ;;
+      VERDICT) B_VERDICT=$_bl_v ;;
+    esac
+  done < "$BENCHF"
+  return 0
+}
+
+ptest_load() {
+  T_TIME=0; T_HIDDEN=; T_DOH=; T_RESOLVER=
+  [ -f "$PTESTF" ] || return 1
+  while IFS= read -r _tl_l; do
+    _tl_v=${_tl_l#*=}
+    case ${_tl_l%%=*} in
+      TIME) T_TIME=$_tl_v ;;
+      HIDDEN) T_HIDDEN=$_tl_v ;;
+      DOH) T_DOH=$_tl_v ;;
+      RESOLVER) T_RESOLVER=$_tl_v ;;
+    esac
+  done < "$PTESTF"
+  return 0
+}
+
+rec_alive() {
+  _ra_p=
+  [ -f "$RECPID" ] && read -r _ra_p < "$RECPID"
+  pid_match "$_ra_p" 'sbsink'
+}
+
+rec_state() {
+  R_RECSTART=0; R_RECEND=0
+  [ -f "$RECD/state" ] && { read -r R_RECSTART; read -r R_RECEND; } < "$RECD/state"
+  is_num "$R_RECSTART" || R_RECSTART=0
+  is_num "$R_RECEND" || R_RECEND=0
+}
+
+rec_files() { rm -f "$RECD/feed" "$RECD/feed.tmp" "$RECD/ready" "$RECD/stop" "$RECD/done" "$RECD/src" "$RECD/new" "$RECD/new.src" "$RECD/sink.out"; }
+
+rec_stop() {
+  if rec_alive; then
+    : > "$RECD/stop"
+    _rs_i=0
+    while [ "$_rs_i" -lt 15 ] && rec_alive; do
+      nap 0.2
+      _rs_i=$((_rs_i + 1))
+    done
+    if rec_alive; then
+      _rs_p=
+      read -r _rs_p < "$RECPID"
+      kill "$_rs_p" 2>/dev/null
+    fi
+  fi
+  rm -f "$RECPID"
+  return 0
+}
+
+rec_sources() {
+  awk -F'|' -v srcf="$RECD/src" '
+BEGIN { while ((getline l < srcf) > 0) { i = index(l, "|"); if (i > 1) S[substr(l, 1, i - 1)] = 1 }; close(srcf) }
+NF == 6 && !($2 in S) && !($2 in Q) { Q[$2] = 1; print $2 }' "$RECD/feed" > "$RECD/new" 2>/dev/null
+  [ -s "$RECD/new" ] || { rm -f "$RECD/new"; return 0; }
+  {
+    grep -xFf "$RECD/new" "$BLOCKF" 2>/dev/null | sed 's/$/|rule/'
+    [ -s "$TEMPF" ] && awk -F'|' -v now="$(now)" '$1 > now && $2 == "b" { print $3 }' "$TEMPF" | grep -xFf "$RECD/new" 2>/dev/null | sed 's/$/|temp/'
+    for _rs_i in $C_LIST $C_ADDONS; do
+      src_file "$_rs_i" || continue
+      grep -xFf "$RECD/new" "$R_FILE" 2>/dev/null | sed "s/\$/|$_rs_i/"
+    done
+  } > "$RECD/new.src"
+  awk -F'|' -v a="$RECD/new.src" '
+FILENAME == a { if (!($1 in F)) F[$1] = $2; next }
+{ print $1 "|" (($1 in F) ? F[$1] : "") }' "$RECD/new.src" "$RECD/new" >> "$RECD/src" 2>/dev/null
+  rm -f "$RECD/new" "$RECD/new.src"
+  return 0
+}
+
+cmd_record() {
+  case ${1:-} in
+    start)
+      _rr_m=${2:-5}
+      if ! is_num "$_rr_m" || [ "$_rr_m" -lt 1 ] || [ "$_rr_m" -gt "$REC_MAX" ]; then
+        reply false invalid_value "❌ Choose a recording time between 1 and $REC_MAX minutes."
+        return 0
+      fi
+      cfg_load
+      if [ "$C_ENABLED" != 1 ] || [ "$C_SETUP" != ready ]; then
+        reply false blocker_disabled '⏻ Turn blocking on first — the Recorder shows what your active lists block.'
+        return 0
+      fi
+      if ! hosts_live; then
+        reply false not_applied '🔁 StevenBlock’s hosts file isn’t active yet. Reboot first, then start the Recorder.'
+        return 0
+      fi
+      if ! fetch_ready; then
+        reply false no_helper '❌ The Recorder needs StevenBlock’s Android helper, which can’t start on this device.'
+        return 0
+      fi
+      if rec_alive; then
+        rec_state
+        reply true recording '🎬 The Recorder is already running.' "{\"started\":$R_RECSTART,\"until\":$R_RECEND}"
+        return 0
+      fi
+      mkdir -p "$RECD" 2>/dev/null
+      rec_files
+      _rr_s=$(now)
+      _rr_e=$((_rr_s + _rr_m * 60))
+      printf '%s\n%s\n' "$_rr_s" "$_rr_e" > "$RECD/state"
+      if has setsid; then
+        CLASSPATH=$FETCH_DEX setsid "$APP_PROCESS" /system/bin --nice-name=sbsink stevenblock.Fetch sink "$RECD" "$((_rr_m * 60))" < /dev/null > "$RECD/sink.out" 2>&1 &
+      else
+        CLASSPATH=$FETCH_DEX nohup "$APP_PROCESS" /system/bin --nice-name=sbsink stevenblock.Fetch sink "$RECD" "$((_rr_m * 60))" < /dev/null > "$RECD/sink.out" 2>&1 &
+      fi
+      echo "$!" > "$RECPID"
+      _rr_i=0
+      while [ "$_rr_i" -lt 40 ] && [ ! -s "$RECD/ready" ]; do
+        nap 0.2
+        _rr_i=$((_rr_i + 1))
+      done
+      _rr_r=
+      [ -s "$RECD/ready" ] && read -r _rr_r < "$RECD/ready"
+      case $_rr_r in
+        ok*) ;;
+        *)
+          rec_stop
+          rm -f "$RECD/state"
+          log ERROR "The Block Recorder couldn’t start${_rr_r:+ ($_rr_r)}"
+          reply false record_failed '❌ The Recorder couldn’t start. Another app may already use ports 443 and 80 on this device.'
+          return 0
+          ;;
+      esac
+      _rr_p=${_rr_r#ok }
+      _rr_p=${_rr_p%% missed*}
+      log INFO "Block Recorder started for $(dur_text "$_rr_m")"
+      reply true recording "🎬 Recording for $(dur_text "$_rr_m"). Open the app or website that misbehaves, then come back here." "{\"started\":$_rr_s,\"until\":$_rr_e,\"ports\":\"$_rr_p\"}"
+      ;;
+    stop)
+      if ! rec_alive; then reply false not_recording 'ℹ️ The Recorder isn’t running.'; return 0; fi
+      rec_stop
+      rec_state
+      printf '%s\n%s\n' "$R_RECSTART" "$(now)" > "$RECD/state"
+      log INFO "Block Recorder stopped"
+      reply true stopped '⏹️ Recording stopped.'
+      ;;
+    clear)
+      rec_stop
+      rec_files
+      rm -f "$RECD/state"
+      reply true cleared '🧹 The recording was cleared.'
+      ;;
+    *) reply false invalid_value '❌ Use record start <minutes>, record stop or record clear.' ;;
+  esac
+}
+
+cmd_feed() {
+  rec_state
+  _fd_r=false
+  rec_alive && _fd_r=true
+  _fd_a='[]'
+  if [ -s "$RECD/feed" ]; then
+    cfg_load
+    rec_sources
+    _fd_a=$(awk -v pk=/data/system/packages.list -v srcf="$RECD/src" "$AWK_FEED" "$RECD/feed" 2>/dev/null)
+    case $_fd_a in '['*']') ;; *) _fd_a='[]' ;; esac
+  fi
+  reply true feed '' "{\"recording\":$_fd_r,\"started\":$R_RECSTART,\"until\":$R_RECEND,\"now\":$(now),\"apps\":$_fd_a}"
+}
+
+browser_doh() {
+  R_DOH=
+  for _bd_f in /data/data/"$1"/app_*/"Local State"; do
+    [ -f "$_bd_f" ] || continue
+    R_DOH=$(awk '{ i = index($0, "\"dns_over_https\""); if (i) { s = substr($0, i, 600); if (match(s, /"mode":"[a-z]+"/)) { print substr(s, RSTART + 8, RLENGTH - 9); exit } } }' "$_bd_f" 2>/dev/null)
+    [ -n "$R_DOH" ] || R_DOH=automatic
+    return 0
+  done
+  for _bd_f in /data/data/"$1"/files/mozilla/*/prefs.js; do
+    [ -f "$_bd_f" ] || continue
+    _bd_m=$(sed -n 's/^user_pref("network\.trr\.mode", *\([0-9]\));.*/\1/p' "$_bd_f" 2>/dev/null | tail -n 1)
+    case $_bd_m in
+      2) R_DOH=increased ;;
+      3) R_DOH=max ;;
+      *) R_DOH=off ;;
+    esac
+    return 0
+  done
+  return 1
+}
+
+umount_fix() {
+  case $MGR_NAME in
+    KernelSU* | SukiSU*) R_FIX="Make sure to disable Umount for Chrome: open $MGR_NAME → Superuser → $1 and turn off Umount modules. Do the same for every browser you use." ;;
+    APatch) R_FIX="Open APatch → Superuser → $1 and turn off Exclude modifications. Do the same for every browser you use." ;;
+    Magisk) R_FIX="It’s on Magisk’s DenyList, or a module such as Shamiko hides modules from it. Open Magisk → Settings → Configure DenyList and uncheck it." ;;
+    *) R_FIX="Your root manager hides modules from it. Turn that off for your browsers." ;;
+  esac
+}
+
+cmd_ptest() {
+  DG=; DG_OK=0; DG_WARN=0; DG_ERR=0
+  cfg_load
+  detect_manager
+  applied_state
+  _pt_on=0
+  [ "$C_ENABLED" = 1 ] && [ "$C_SETUP" = ready ] && [ "$R_APPLIED" = applied ] && _pt_on=1
+  _pt_res=skipped
+  if [ "$_pt_on" = 1 ]; then
+    _pt_d=$(awk -v f="$C_FAMN" 'NR > f + 2 && $1 == "0.0.0.0" { print $2; exit }' "$HOSTS" 2>/dev/null)
+    _pt_ip=
+    if [ -n "$_pt_d" ]; then
+      fetch_ready && _pt_ip=$(java_run 20 resolve "$_pt_d" | awk -v d="$_pt_d" '$1 == d { print $2; exit }')
+      if [ -z "$_pt_ip" ] || [ "$_pt_ip" = - ]; then
+        _pt_ip=$(ping -c 1 -W 2 "$_pt_d" 2>&1 | sed -n '1s/^PING [^(]*(\([0-9a-fA-F.:]*\)).*/\1/p')
+      fi
+    fi
+    case $_pt_ip in
+      0.0.0.0* | 127.* | ::* | 0:0:0:0:0:0:0:0*)
+        _pt_res=ok
+        diag_add ok resolver '🧭 System resolver' "Apps that ask Android for $_pt_d get 0.0.0.0, so the block works."
+        ;;
+      '' | -)
+        _pt_res=unknown
+        diag_add warn resolver '🧭 System resolver' "The test lookup of ${_pt_d:-a blocked domain} gave no answer, so it couldn’t be checked."
+        ;;
+      *)
+        _pt_res=bypass
+        diag_add err resolver '🧭 System resolver' "Android answered $_pt_d with $_pt_ip instead of 0.0.0.0, so blocked domains still load. Reboot, or tap Repair."
+        ;;
+    esac
+  else
+    diag_add warn resolver '🧭 System resolver' 'Blocking isn’t active right now, so it couldn’t be tested. Turn it on (and reboot if asked), then run the test again.'
+  fi
+  live_hosts
+  _pt_sz=$(fsize "$HOSTS")
+  _pt_dl=
+  if [ "$MGR_NAME" = Magisk ] && has magisk && magisk --denylist status > /dev/null 2>&1; then
+    _pt_dl=$(magisk --denylist ls 2>/dev/null | cut -d'|' -f1 | sort -u | tr '\n' ' ')
+  fi
+  _pt_seen=; _pt_chk=; _pt_hid=; _pt_hid1=; _pt_norun=; _pt_doh=; _pt_dohw=
+  printf '%s\n' "$BROWSERS" | tr '|' '\n' > "$TMPD/browsers"
+  while read -r _pt_p _pt_n; do
+    [ -n "$_pt_p" ] && [ -d "/data/data/$_pt_p" ] || continue
+    _pt_seen="$_pt_seen${_pt_seen:+, }$_pt_n"
+    if browser_doh "$_pt_p"; then
+      case $R_DOH in
+        secure) _pt_doh="$_pt_doh${_pt_doh:+, }$_pt_n" ;;
+        max | increased) _pt_dohw="$_pt_dohw${_pt_dohw:+, }$_pt_n" ;;
+      esac
+    fi
+    [ "$_pt_on" = 1 ] || continue
+    _pt_pid=$(pidof "$_pt_p" 2>/dev/null)
+    _pt_pid=${_pt_pid%% *}
+    if is_num "$_pt_pid"; then
+      _pt_f=/proc/$_pt_pid/root/system/etc/hosts
+      if [ "$_pt_f" -ef "$R_LIVE" ] || [ "$(stat -L -c %s "$_pt_f" 2>/dev/null)" = "$_pt_sz" ]; then
+        _pt_chk="$_pt_chk${_pt_chk:+, }$_pt_n"
+      else
+        _pt_hid="$_pt_hid${_pt_hid:+, }$_pt_n"
+        [ -n "$_pt_hid1" ] || _pt_hid1=$_pt_n
+      fi
+    elif word_in "$_pt_p" "$_pt_dl"; then
+      _pt_hid="$_pt_hid${_pt_hid:+, }$_pt_n"
+      [ -n "$_pt_hid1" ] || _pt_hid1=$_pt_n
+    else
+      _pt_norun="$_pt_norun${_pt_norun:+, }$_pt_n"
+    fi
+  done < "$TMPD/browsers"
+  rm -f "$TMPD/browsers"
+  if [ -z "$_pt_seen" ]; then
+    diag_add info browsers '🌐 Browsers' 'No common browser was found on this device.'
+  elif [ "$_pt_on" = 1 ]; then
+    if [ -n "$_pt_hid" ]; then
+      umount_fix "$_pt_hid1"
+      diag_add err visibility '🙈 Browsers that can’t see StevenBlock' "$_pt_hid can’t see StevenBlock’s hosts file, so ads may still show there. $R_FIX"
+    fi
+    [ -n "$_pt_chk" ] && diag_add ok visibility '👀 Browsers that see StevenBlock' "$_pt_chk."
+    if [ -n "$_pt_norun" ]; then
+      _pt_nn=$(printf '%s\n' "$_pt_norun" | awk -F', ' '{ print NF }')
+      diag_add info notrunning '💤 Not running' "$_pt_norun $(plural "$_pt_nn" "isn’t" "aren’t") running, so $(plural "$_pt_nn" it they) couldn’t be checked. Open $(plural "$_pt_nn" it them), then run the test again."
+    fi
+  else
+    diag_add info browsers '🌐 Browsers' "Found: $_pt_seen."
+  fi
+  if [ -n "$_pt_doh" ]; then
+    diag_add err securedns '🔐 Secure DNS' "Secure DNS with a custom provider is on in $_pt_doh, so it skips the hosts file. Open its Settings → Privacy and security → Use secure DNS and turn it off."
+  fi
+  if [ -n "$_pt_dohw" ]; then
+    diag_add warn securedns '🔐 DNS over HTTPS' "DNS over HTTPS is on in $_pt_dohw, so it may skip the hosts file. Open its Settings → Privacy and security → DNS over HTTPS and choose Off."
+  fi
+  if [ -n "$_pt_seen" ] && [ -z "$_pt_doh$_pt_dohw" ]; then
+    diag_add ok securedns '🔐 Secure DNS' 'No browser uses its own secure DNS provider.'
+  fi
+  guard_detect
+  [ -n "$R_GUARD" ] && diag_add ok privatedns '🔏 Private DNS' "Android’s Private DNS is on. That’s fine: Android reads the hosts file before it asks $R_GUARD."
+  _pt_ks=false
+  case $MGR_NAME in
+    KernelSU* | SukiSU*)
+      _pt_ks=true
+      [ -n "$_pt_hid" ] || diag_add info umount '⚠️ Umount for Chrome' "Make sure to disable Umount for Chrome. Open $MGR_NAME → Superuser → Chrome and turn off Umount modules, otherwise ads may keep showing in Chrome."
+      ;;
+  esac
+  printf 'TIME=%s\nHIDDEN=%s\nDOH=%s\nRESOLVER=%s\n' "$(now)" "$_pt_hid" "$_pt_doh${_pt_doh:+${_pt_dohw:+, }}$_pt_dohw" "$_pt_res" > "$PTESTF" 2>/dev/null
+  js "$_pt_hid"; _pt_hj=$JS
+  log INFO "Protection Test: resolver $_pt_res${_pt_hid:+, hidden from $_pt_hid}${_pt_doh:+, secure DNS in $_pt_doh}"
+  reply true ptest '' "{\"checks\":[${DG%,}],\"summary\":{\"ok\":$DG_OK,\"warn\":$DG_WARN,\"err\":$DG_ERR},\"hidden\":$_pt_hj,\"ksu\":$_pt_ks,\"resolver\":\"$_pt_res\"}"
+}
+
+cmd_bench() {
+  cfg_load
+  applied_state
+  if [ "$C_ENABLED" != 1 ] || [ "$C_SETUP" != ready ] || [ "$R_APPLIED" != applied ]; then
+    reply false not_applied '⚡ The speed test needs active blocking. Turn blocking on (and reboot if asked) first.'
+    return 0
+  fi
+  if ! fetch_ready; then
+    reply false no_helper '❌ The speed test needs StevenBlock’s Android helper, which can’t start on this device.'
+    return 0
+  fi
+  if [ "$C_DOMAINS" -lt 100 ]; then
+    reply false too_small '⚡ Your hosts file is too small to measure.'
+    return 0
+  fi
+  {
+    awk -v f="$C_FAMN" 'NR > f + 2 && $1 == "0.0.0.0" { n++; if (n <= 2) print "w " $2; else if (n <= 14) print "f " $2; else exit }' "$HOSTS"
+    tail -n 12 "$HOSTS" | awk '$1 == "0.0.0.0" { print "b " $2 }'
+  } > "$TMPD/bench.in" 2>/dev/null
+  _bh_o=$(java_run 120 bench "$TMPD/bench.in")
+  rm -f "$TMPD/bench.in"
+  _bh_f=; _bh_b=; _bh_x=0
+  set -- $_bh_o
+  while [ "$#" -ge 2 ]; do
+    case $1 in
+      front) _bh_f=$2 ;;
+      back) _bh_b=$2 ;;
+      missed) _bh_x=$2 ;;
+    esac
+    shift 2
+  done
+  case $_bh_f$_bh_b in
+    '' | *[!0-9.]*)
+      reply false bench_failed '❌ The speed test couldn’t measure your hosts file. Please try again.'
+      return 0
+      ;;
+  esac
+  _bh_d=$(awk -v f="$_bh_f" -v b="$_bh_b" 'BEGIN { d = b - f; if (d < 0) d = 0; printf "%.1f", d }')
+  _bh_v=$(awk -v d="$_bh_d" 'BEGIN { if (d < 8) print "fast"; else if (d < 30) print "fine"; else print "slow" }')
+  _bh_s=$(fsize "$HOSTS")
+  printf 'TIME=%s\nFRONT=%s\nBACK=%s\nDELTA=%s\nSIZE=%s\nDOMAINS=%s\nVERDICT=%s\n' "$(now)" "$_bh_f" "$_bh_b" "$_bh_d" "$_bh_s" "$C_DOMAINS" "$_bh_v" > "$BENCHF" 2>/dev/null
+  case $_bh_v in
+    fast) _bh_m="⚡ Fast. A lookup near the end of your $(fmt_mb "$_bh_s") hosts file takes about $_bh_d ms longer than one near the start. Nothing to worry about." ;;
+    fine) _bh_m="👍 Fine. A lookup near the end of your $(fmt_mb "$_bh_s") hosts file takes about $_bh_d ms longer than one near the start." ;;
+    *) _bh_m="🐢 Slow. A lookup near the end of your $(fmt_mb "$_bh_s") hosts file takes about $_bh_d ms longer than one near the start. A smaller list would make apps load faster on this ROM." ;;
+  esac
+  log INFO "Lookup speed: ${_bh_f} ms at the start, ${_bh_b} ms at the end of the hosts file"
+  reply true bench "$_bh_m" "{\"front\":$_bh_f,\"back\":$_bh_b,\"delta\":$_bh_d,\"size\":$_bh_s,\"domains\":$C_DOMAINS,\"verdict\":\"$_bh_v\",\"missed\":${_bh_x:-0}}"
+}
+
+adv_add() {
+  word_in "$1" "$C_DISMISS" && return 0
+  js "$4"; _av_t=$JS
+  js "$7"; _av_l=$JS
+  AD="$AD{\"id\":\"$1\",\"level\":\"$2\",\"icon\":\"$3\",\"text\":$_av_t,\"cmd\":\"$5\",\"arg\":\"$6\",\"label\":$_av_l},"
+}
+
+cmd_advice() {
+  AD=
+  cfg_load
+  _av_list=$L_NAME
+  _av_retired=$L_WARN
+  if [ "$C_SETUP" = ready ] && [ "$C_ENABLED" = 1 ]; then
+    device_addon
+    if [ -n "$R_DEVADDON" ] && ! word_in "$R_DEVADDON" "$C_ADDONS" && list_info "$R_DEVADDON"; then
+      adv_add "device-$R_DEVADDON" tip '📱' "Your phone has telemetry built in. The $L_NAME add-on blocks it." addons "$(printf '%s' "$C_ADDONS $R_DEVADDON" | sed 's/^ //' | tr ' ' ',')" '➕ Turn it on'
+    fi
+    stats_read
+    for _av_i in $C_ADDONS; do
+      word_in "$_av_i" "$C_FAMADD" && continue
+      [ "$C_FAMILY" = 1 ] && word_in "$_av_i" "$FAMILY_ADDONS" && continue
+      list_info "$_av_i" || continue
+      [ "$L_CUSTOM" = 1 ] && continue
+      addon_added "$_av_i"
+      is_num "$R_ADDED" || continue
+      [ "$R_ADDED" -lt 10 ] || continue
+      _av_k=
+      for _av_j in $C_ADDONS; do [ "$_av_j" = "$_av_i" ] || _av_k="$_av_k,$_av_j"; done
+      adv_add "overlap-$_av_i" tip '🧩' "$L_NAME adds only $R_ADDED $(plural "$R_ADDED" domain domains) on top of $_av_list. You can turn it off." addons "${_av_k#,}" '➖ Turn it off'
+    done
+    if [ -s "$UNUSEDF" ]; then
+      awk '$1 == "a" { print $2 }' "$UNUSEDF" > "$TMPD/adv.a" 2>/dev/null
+      awk '$1 == "b" { print $2 }' "$UNUSEDF" > "$TMPD/adv.b" 2>/dev/null
+      _av_ua=0; _av_ub=0
+      [ -s "$TMPD/adv.a" ] && _av_ua=$(grep -cxFf "$TMPD/adv.a" "$ALLOWF" 2>/dev/null)
+      [ -s "$TMPD/adv.b" ] && _av_ub=$(grep -cxFf "$TMPD/adv.b" "$BLOCKF" 2>/dev/null)
+      rm -f "$TMPD/adv.a" "$TMPD/adv.b"
+      is_num "$_av_ua" || _av_ua=0
+      is_num "$_av_ub" || _av_ub=0
+      [ "$_av_ua" -gt 0 ] && adv_add unused-allow tip '🧹' "$_av_ua allow $(plural "$_av_ua" rule rules) don’t match anything on your current lists." rules-prune allow '🧹 Remove them'
+      [ "$_av_ub" -gt 0 ] && adv_add redundant-block tip '🧹' "$_av_ub block $(plural "$_av_ub" rule rules) are already covered by your lists." rules-prune block '🧹 Remove them'
+    fi
+    _av_age=$((($(now) - C_UPDATED) / 86400))
+    if [ "$C_AUTO" = 0 ] && [ "$C_UPDATED" -gt 0 ] && [ "$_av_age" -ge "$STALE_DAYS" ]; then
+      adv_add stale warn '🕒' "Your lists are $_av_age days old. Turn on daily updates to stay protected." set autoupdate:1 '🔄 Update daily'
+    fi
+    [ "$C_LIVE" = 0 ] && adv_add live-off tip '⚡' 'Live apply is off, so every change needs a reboot.' set live:1 '⚡ Turn it on'
+    [ "$_av_retired" = retired ] && adv_add "retired-$C_LIST" warn '📋' "$_av_list isn’t maintained anymore. Pick another main list." ui lists '📋 Show lists'
+  fi
+  if ptest_load; then
+    [ -n "$T_HIDDEN" ] && adv_add hidden warn '🙈' "$T_HIDDEN can’t see StevenBlock’s hosts file, so ads may still show there." ui ptest '🛡️ Show the fix'
+    [ -n "$T_DOH" ] && adv_add securedns warn '🔐' "Secure DNS in $T_DOH skips StevenBlock’s hosts file." ui ptest '🛡️ Show the fix'
+  fi
+  if bench_load && [ "$B_VERDICT" = slow ]; then
+    adv_add slow tip '🐢' "Lookups take about $B_DELTA ms longer with your current hosts file. A smaller list would be faster." ui lists '📋 Show lists'
+  fi
+  cat_notices > "$TMPD/notices" 2>/dev/null
+  while IFS='|' read -r _av_n _av_v _av_x; do
+    [ -n "$_av_n" ] || continue
+    adv_add "notice-$_av_n" "$_av_v" '📣' "$_av_x" '' '' ''
+  done < "$TMPD/notices"
+  rm -f "$TMPD/notices"
+  reply true advice '' "{\"items\":[${AD%,}]}"
+}
+
+cmd_advice_dismiss() {
+  case ${1:-} in '' | *[!a-z0-9._-]*) reply false invalid_value '❌ Unknown suggestion.'; return 0 ;; esac
+  lock_wait "$LOCKD" || { busy_reply; return 0; }
+  cfg_load
+  word_in "$1" "$C_DISMISS" || C_DISMISS="$C_DISMISS $1"
+  C_DISMISS=$(printf '%s' "$C_DISMISS" | tr ' ' '\n' | awk 'NF' | tail -n 40 | tr '\n' ' ')
+  C_DISMISS=${C_DISMISS% }
+  cfg_save
+  lock_drop "$LOCKD"
+  reply true dismissed '👌 Hidden.'
+}
+
+snap_take() {
+  [ -d "$HISTD" ] || mkdir -p "$HISTD" 2>/dev/null || return 0
+  _sn_t=$(now)
+  _sn_f=$HISTD/$_sn_t.$$.txt
+  {
+    printf 'stevenblock-snapshot 1\nnote %s\nlist %s\naddons %s\npacks %s\n' "$(printf '%s' "$1" | tr -d '\000-\037')" "$C_LIST" "$C_ADDONS" "$C_PACKS"
+    printf 'family %s %s %s\n' "$C_FAMILY" "$C_FAMYT" "$(printf '%s' "$C_FAMADD" | tr ' ' ',')"
+    awk 'NF { print "allow " $1 }' "$ALLOWF" 2>/dev/null
+    awk 'NF { print "block " $1 }' "$BLOCKF" 2>/dev/null
+    [ -s "$TEMPF" ] && awk -F'|' -v now="$_sn_t" '$1 ~ /^[0-9]+$/ && $1 > now && ($2 == "a" || $2 == "b") && $3 != "" { print "temp " $1 " " $2 " " $3 }' "$TEMPF"
+  } > "$_sn_f.tmp" 2>/dev/null || { rm -f "$_sn_f.tmp"; return 0; }
+  _sn_l=$(ls "$HISTD" 2>/dev/null | grep '\.txt$' | sort | tail -n 1)
+  if [ -n "$_sn_l" ] && cmp -s "$HISTD/$_sn_l" "$_sn_f.tmp"; then
+    rm -f "$_sn_f.tmp"
+    return 0
+  fi
+  mv -f "$_sn_f.tmp" "$_sn_f" 2>/dev/null || return 0
+  _sn_n=$(ls "$HISTD" 2>/dev/null | grep -c '\.txt$')
+  if is_num "$_sn_n" && [ "$_sn_n" -gt "$HIST_MAX" ]; then
+    ls "$HISTD" | grep '\.txt$' | sort | head -n $((_sn_n - HIST_MAX)) | while IFS= read -r _sn_o; do
+      rm -f "$HISTD/$_sn_o"
+    done
+  fi
+  return 0
+}
+
+snap_read() {
+  SN_LIST=; SN_ADDONS=; SN_PACKS=; SN_FAM=0; SN_FAMYT=strict; SN_FAMADD=; SN_NOTE=; SN_OK=0
+  [ -f "$1" ] || return 1
+  awk -v now="$(now)" -v fa="$TMPD/snap.allow" -v fb="$TMPD/snap.block" -v ft="$TMPD/snap.temp" '
+BEGIN { printf "" > fa; printf "" > fb; printf "" > ft }
+NR == 1 { ok = ($0 == "stevenblock-snapshot 1"); next }
+!ok { exit }
+$1 == "note" { sub(/^note ?/, ""); print "NOTE=" $0; next }
+$1 == "list" { print "LIST=" $2; next }
+$1 == "addons" { sub(/^addons ?/, ""); print "ADDONS=" $0; next }
+$1 == "packs" { sub(/^packs ?/, ""); print "PACKS=" $0; next }
+$1 == "family" { print "FAM=" $2; print "FAMYT=" $3; print "FAMADD=" $4; next }
+$1 == "allow" && NF == 2 { print $2 > fa; next }
+$1 == "block" && NF == 2 { print $2 > fb; next }
+$1 == "temp" && NF == 4 && $2 ~ /^[0-9]+$/ && $2 > now && ($3 == "a" || $3 == "b") { print $2 "|" $3 "|" $4 > ft; next }
+END { print "OK=" (ok ? 1 : 0) }' "$1" > "$TMPD/snap.vars" 2>/dev/null || return 1
+  while IFS= read -r _sr_l; do
+    _sr_v=${_sr_l#*=}
+    case ${_sr_l%%=*} in
+      OK) SN_OK=$_sr_v ;;
+      NOTE) SN_NOTE=$_sr_v ;;
+      LIST) SN_LIST=$_sr_v ;;
+      ADDONS) SN_ADDONS=$_sr_v ;;
+      PACKS) SN_PACKS=$_sr_v ;;
+      FAM) SN_FAM=$_sr_v ;;
+      FAMYT) SN_FAMYT=$_sr_v ;;
+      FAMADD) SN_FAMADD=$_sr_v ;;
+    esac
+  done < "$TMPD/snap.vars"
+  rm -f "$TMPD/snap.vars"
+  [ "$SN_OK" = 1 ] || return 1
+  list_info "$SN_LIST" && [ "$L_KIND" = base ] || return 1
+  addons_clean "$SN_ADDONS"
+  SN_ADDONS=$R_ADDONS
+  packs_clean "$SN_PACKS"
+  SN_PACKS=$R_PACKS
+  [ "$SN_FAM" = 1 ] || SN_FAM=0
+  [ "$SN_FAMYT" = moderate ] || SN_FAMYT=strict
+  case $SN_FAMADD in *[!a-z0-9,-]*) SN_FAMADD= ;; esac
+  return 0
+}
+
+history_apply() {
+  if ! snap_read "$1"; then
+    lock_drop "$LOCKD"
+    reply false invalid_snapshot '❌ That saved setup couldn’t be read.'
+    return 1
+  fi
+  {
+    awk 'NF { print "a\t" $1 }' "$TMPD/snap.allow"
+    awk 'NF { print "b\t" $1 }' "$TMPD/snap.block"
+  } > "$TMPD/rules.in" 2>/dev/null
+  if ! rules_engine replace "$TMPD/rules.in"; then
+    rules_done
+    lock_drop "$LOCKD"
+    reply false write_failed '❌ Couldn’t restore your rules. Nothing was changed.'
+    return 1
+  fi
+  [ -n "$2" ] && snap_take "$2"
+  rules_commit || { rules_done; lock_drop "$LOCKD"; reply false write_failed '❌ Couldn’t restore your rules. Nothing was changed.'; return 1; }
+  awk -F'|' 'NF == 3' "$TMPD/snap.temp" > "$TEMPF" 2>/dev/null
+  rm -f "$TMPD/snap.allow" "$TMPD/snap.block" "$TMPD/snap.temp"
+  rules_done
+  _ha_same=1
+  [ "$C_LIST" = "$SN_LIST" ] || _ha_same=0
+  [ "$C_FAMILY" = "$SN_FAM" ] && [ "$C_FAMYT" = "$SN_FAMYT" ] || _ha_same=0
+  for _ha_a in $SN_ADDONS; do word_in "$_ha_a" "$C_ADDONS" || _ha_same=0; done
+  for _ha_a in $C_ADDONS; do word_in "$_ha_a" "$SN_ADDONS" || _ha_same=0; done
+  C_PACKS=$SN_PACKS
+  cfg_save
+  if [ "$_ha_same" = 0 ] && [ "$C_ENABLED" = 1 ]; then
+    if start_job history "$SN_LIST" "$SN_ADDONS" "$SN_FAM:$SN_FAMYT:$SN_FAMADD"; then
+      timer_sync
+      job_reply '🕘 Bringing back your earlier setup…'
+      return 0
+    fi
+    spawn_failed_reply
+    return 1
+  fi
+  if [ "$_ha_same" = 0 ]; then
+    C_LIST=$SN_LIST; C_ADDONS=$SN_ADDONS; C_FAMILY=$SN_FAM; C_FAMYT=$SN_FAMYT
+    C_FAMADD=$(printf '%s' "$SN_FAMADD" | tr ',' ' ')
+    cfg_save
+  fi
+  rebuild
+  lock_drop "$LOCKD"
+  timer_sync
+  change_note
+  rules_json
+  reply true restored "🕘 Your earlier setup is back.$R_NOTE" "{\"rules\":$R_RULES}"
+  return 0
+}
+
+cmd_history() {
+  _hs='[]'
+  _hs_f=$(ls "$HISTD" 2>/dev/null | grep '\.txt$' | sort -r | sed "s|^|$HISTD/|")
+  if [ -n "$_hs_f" ]; then
+    _hs=$(awk -v now="$(now)" "$AWK_HIST" $_hs_f 2>/dev/null)
+    case $_hs in '['*']') ;; *) _hs='[]' ;; esac
+  fi
+  reply true history '' "{\"items\":$_hs,\"max\":$HIST_MAX}"
+}
+
+cmd_history_restore() {
+  case ${1:-} in
+    [0-9]*.[0-9]*) ;;
+    *) reply false invalid_snapshot '❌ Unknown entry.'; return 0 ;;
+  esac
+  case $1 in *[!0-9.]*) reply false invalid_snapshot '❌ Unknown entry.'; return 0 ;; esac
+  [ -f "$HISTD/$1.txt" ] || { reply false invalid_snapshot '❌ That entry isn’t in your history anymore.'; return 0; }
+  lock_take "$LOCKD" || { busy_reply; return 0; }
+  cfg_load
+  _hr_c=$(fmt_clock "${1%%.*}")
+  log INFO "Restoring the setup from before a change at $_hr_c"
+  history_apply "$HISTD/$1.txt" "Restored the setup from $_hr_c"
+}
+
+cmd_undo() {
+  _ud=$(ls "$HISTD" 2>/dev/null | grep '\.txt$' | sort | tail -n 1)
+  [ -n "$_ud" ] || { reply false nothing_to_undo 'ℹ️ There is nothing to undo.'; return 0; }
+  lock_take "$LOCKD" || { busy_reply; return 0; }
+  cfg_load
+  cp -f "$HISTD/$_ud" "$TMPD/undo.snap" 2>/dev/null
+  rm -f "$HISTD/$_ud"
+  log INFO "Undo: going back to the setup before the last change"
+  history_apply "$TMPD/undo.snap" ''
+  rm -f "$TMPD/undo.snap"
+  return 0
+}
+
+id_new() {
+  _in=$(printf '%s %s %s' "$1" "$(now)" "$$" | md5sum 2>/dev/null | cut -c1-6)
+  case $_in in [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) R_ID=$1-$_in; return 0 ;; esac
+  _in=$(printf '%s %s %s' "$1" "$(now)" "$$" | cksum 2>/dev/null | awk '{ printf "%06x", $1 % 16777216 }')
+  R_ID=$1-$_in
+}
+
+prof_load() {
+  P_NAME=; P_LIST=; P_ADDONS=
+  case ${1:-} in
+    base) _pf=$PROFD/.base ;;
+    p-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) _pf=$PROFD/$1.txt ;;
+    *) return 1 ;;
+  esac
+  [ -f "$_pf" ] || return 1
+  while IFS= read -r _pf_l || [ -n "$_pf_l" ]; do
+    case $_pf_l in
+      'name '*) P_NAME=${_pf_l#name } ;;
+      'list '*) P_LIST=${_pf_l#list } ;;
+      addons*) P_ADDONS=${_pf_l#addons} ;;
+    esac
+  done < "$_pf"
+  list_info "$P_LIST" && [ "$L_KIND" = base ] || return 1
+  addons_clean "$P_ADDONS"
+  P_ADDONS=$R_ADDONS
+  return 0
+}
+
+prof_write() {
+  printf 'name %s\nlist %s\naddons %s\n' "$2" "$3" "$4" > "$1.tmp" 2>/dev/null && mv -f "$1.tmp" "$1"
+}
+
+own_addons() {
+  R_OWN=
+  for _oa in $C_ADDONS; do word_in "$_oa" "$C_FAMADD" || R_OWN="$R_OWN $_oa"; done
+  R_OWN=${R_OWN# }
+}
+
+same_set() {
+  for _ss_x in $1; do word_in "$_ss_x" "$2" || return 1; done
+  for _ss_x in $2; do word_in "$_ss_x" "$1" || return 1; done
+  return 0
+}
+
+name_clean() {
+  R_NAME=$(printf '%s' "$1" | tr -cd 'A-Za-z0-9 ._()+&\200-\377-')
+  R_NAME=${R_NAME#"${R_NAME%%[! ]*}"}
+  R_NAME=${R_NAME%"${R_NAME##*[! ]}"}
+  _nc_c=$(printf '%s' "$R_NAME" | tr -d '\200-\277' | wc -c)
+  [ -n "$R_NAME" ] && [ "$((_nc_c + 0))" -le 24 ]
+}
+
+cmd_profiles() {
+  _pr=
+  for _pr_f in "$PROFD"/p-*.txt; do
+    [ -f "$_pr_f" ] || continue
+    _pr_i=${_pr_f##*/}
+    _pr_i=${_pr_i%.txt}
+    prof_load "$_pr_i" || continue
+    js "$P_NAME"; _pr_n=$JS
+    list_info "$P_LIST"
+    js "$L_NAME"; _pr_l=$JS
+    words_json "$P_ADDONS"
+    _pr="$_pr{\"id\":\"$_pr_i\",\"name\":$_pr_n,\"list\":\"$P_LIST\",\"listName\":$_pr_l,\"addons\":$R_WORDS},"
+  done
+  _sc=
+  if [ -s "$SCHEDF" ]; then
+    _sc=$(awk -F'|' 'NF == 5 && $1 ~ /^s-[0-9a-f]+$/ { printf "{\"id\":\"%s\",\"days\":\"%s\",\"start\":\"%s\",\"end\":\"%s\",\"profile\":\"%s\"},", $1, $2, $3, $4, $5 }' "$SCHEDF")
+  fi
+  cfg_load
+  _pr_b=false
+  [ -f "$PROFD/.base" ] && _pr_b=true
+  reply true profiles '' "{\"profiles\":[${_pr%,}],\"schedules\":[${_sc%,}],\"active\":\"$C_SCHEDACT\",\"base\":$_pr_b,\"max\":$PROFILE_MAX,\"schedMax\":$SCHED_MAX}"
+}
+
+cmd_profile_save() {
+  if ! name_clean "${1:-}"; then
+    reply false invalid_name '✏️ Give the profile a name of up to 24 characters.'
+    return 0
+  fi
+  _ps_n=$R_NAME
+  _ps_i=${2:-}
+  if [ -n "$_ps_i" ]; then
+    case $_ps_i in p-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) reply false invalid_profile '❌ Unknown profile.'; return 0 ;; esac
+    [ -f "$PROFD/$_ps_i.txt" ] || { reply false invalid_profile '❌ Unknown profile.'; return 0; }
+  else
+    _ps_c=$(ls "$PROFD" 2>/dev/null | grep -c '^p-.*\.txt$')
+    if is_num "$_ps_c" && [ "$_ps_c" -ge "$PROFILE_MAX" ]; then
+      reply false profile_limit "📦 You can keep up to $PROFILE_MAX profiles. Delete one first."
+      return 0
+    fi
+    id_new p
+    _ps_i=$R_ID
+  fi
+  cfg_load
+  own_addons
+  mkdir -p "$PROFD" 2>/dev/null
+  if ! prof_write "$PROFD/$_ps_i.txt" "$_ps_n" "$C_LIST" "$R_OWN"; then
+    reply false write_failed '❌ Couldn’t save the profile.'
+    return 0
+  fi
+  log INFO "Profile saved: $_ps_n ($L_NAME)"
+  reply true profile_saved "💾 Saved your current lists as $_ps_n." "{\"id\":\"$_ps_i\"}"
+}
+
+cmd_profile_put() {
+  if ! name_clean "${1:-}"; then reply false invalid_name '✏️ Give the profile a name of up to 24 characters.'; return 0; fi
+  _pp_n=$R_NAME
+  if ! list_info "${2:-}" || [ "$L_KIND" != base ]; then reply false invalid_list '❌ Unknown list.'; return 0; fi
+  addons_clean "$(printf '%s' "${3:-}" | tr ',' ' ')"
+  _pp_c=$(ls "$PROFD" 2>/dev/null | grep -c '^p-.*\.txt$')
+  if is_num "$_pp_c" && [ "$_pp_c" -ge "$PROFILE_MAX" ]; then
+    reply false profile_limit "📦 You can keep up to $PROFILE_MAX profiles. Delete one first."
+    return 0
+  fi
+  id_new p
+  mkdir -p "$PROFD" 2>/dev/null
+  prof_write "$PROFD/$R_ID.txt" "$_pp_n" "$2" "$R_ADDONS" || { reply false write_failed '❌ Couldn’t save the profile.'; return 0; }
+  reply true profile_saved "💾 Profile $_pp_n saved." "{\"id\":\"$R_ID\"}"
+}
+
+cmd_profile_apply() {
+  if ! prof_load "${1:-}" || [ "$1" = base ]; then reply false invalid_profile '❌ Unknown profile.'; return 0; fi
+  cfg_load
+  if [ "$C_ENABLED" != 1 ]; then reply false blocker_disabled '⏻ Enable the blocker first.'; return 0; fi
+  own_addons
+  if [ "$P_LIST" = "$C_LIST" ] && same_set "$P_ADDONS" "$R_OWN" && [ "$C_SETUP" = ready ] && sources_ready; then
+    reply true unchanged "✅ $P_NAME is already active."
+    return 0
+  fi
+  list_info "$P_LIST"
+  if [ "$L_TLS13" = 1 ] && ! tls13_ok; then
+    reply false tls13_required "🔒 $L_NAME only accepts TLS 1.3 connections, which the downloader on this device can’t make."
+    return 0
+  fi
+  lock_take "$LOCKD" || { busy_reply; return 0; }
+  snap_take "Applied the profile $P_NAME"
+  log INFO "Applying the profile $P_NAME"
+  if start_job profile "$P_LIST" "$P_ADDONS"; then
+    job_reply "⏰ Applying $P_NAME…"
+  else
+    spawn_failed_reply
+  fi
+}
+
+cmd_profile_del() {
+  if ! prof_load "${1:-}" || [ "$1" = base ]; then reply false invalid_profile '❌ Unknown profile.'; return 0; fi
+  lock_wait "$LOCKD" || { busy_reply; return 0; }
+  rm -f "$PROFD/$1.txt"
+  _pd_n=0
+  if [ -s "$SCHEDF" ]; then
+    _pd_n=$(awk -F'|' -v p="$1" '$5 == p { n++ } END { print n + 0 }' "$SCHEDF")
+    awk -F'|' -v p="$1" '$5 != p' "$SCHEDF" > "$SCHEDF.tmp" 2>/dev/null && mv -f "$SCHEDF.tmp" "$SCHEDF"
+  fi
+  lock_drop "$LOCKD"
+  cfg_load
+  timer_sync
+  log INFO "Profile deleted: $P_NAME"
+  _pd_m="🗑️ Deleted $P_NAME."
+  [ "$_pd_n" -gt 0 ] && _pd_m="$_pd_m Its $_pd_n $(plural "$_pd_n" schedule schedules) were removed too."
+  reply true profile_deleted "$_pd_m"
+}
+
+cmd_schedule_add() {
+  _sa_d=$(printf '%s\n' "${1:-}" | awk '{ for (i = 1; i <= 7; i++) if (index($0, i)) o = o i; print o }')
+  case ${2:-} in
+    [0-2][0-9][0-5][0-9]-[0-2][0-9][0-5][0-9]) ;;
+    *) reply false invalid_value '❌ Use a time range like 0900-1800.'; return 0 ;;
+  esac
+  _sa_s=${2%-*}
+  _sa_e=${2#*-}
+  if [ -z "$_sa_d" ] || [ "${_sa_s%??}" -gt 23 ] || [ "${_sa_e%??}" -gt 23 ] || [ "$_sa_s" = "$_sa_e" ]; then
+    reply false invalid_value '❌ Pick at least one day and two different times.'
+    return 0
+  fi
+  if ! prof_load "${3:-}" || [ "$3" = base ]; then reply false invalid_profile '❌ Unknown profile.'; return 0; fi
+  count_lines "$SCHEDF"
+  if [ "$R_LINES" -ge "$SCHED_MAX" ]; then
+    reply false schedule_limit "📦 You can keep up to $SCHED_MAX schedules. Delete one first."
+    return 0
+  fi
+  lock_wait "$LOCKD" || { busy_reply; return 0; }
+  id_new s
+  printf '%s|%s|%s|%s|%s\n' "$R_ID" "$_sa_d" "$_sa_s" "$_sa_e" "$3" >> "$SCHEDF"
+  lock_drop "$LOCKD"
+  cfg_load
+  timer_sync
+  log INFO "Schedule added: $P_NAME on days $_sa_d from $_sa_s to $_sa_e"
+  reply true schedule_added "⏰ $P_NAME is scheduled. StevenBlock switches to it by itself." "{\"id\":\"$R_ID\"}"
+}
+
+cmd_schedule_del() {
+  case ${1:-} in s-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) reply false invalid_value '❌ Unknown schedule.'; return 0 ;; esac
+  [ -s "$SCHEDF" ] && grep -q "^$1|" "$SCHEDF" || { reply false invalid_value '❌ Unknown schedule.'; return 0; }
+  lock_wait "$LOCKD" || { busy_reply; return 0; }
+  grep -v "^$1|" "$SCHEDF" > "$SCHEDF.tmp" 2>/dev/null
+  mv -f "$SCHEDF.tmp" "$SCHEDF"
+  lock_drop "$LOCKD"
+  cfg_load
+  timer_sync
+  log INFO "Schedule removed"
+  if [ "$C_SCHEDACT" = "$1" ]; then
+    reply true schedule_deleted '🗑️ Schedule removed. Your usual setup comes back in a moment.'
+  else
+    reply true schedule_deleted '🗑️ Schedule removed.'
+  fi
+}
+
+cmd_try() {
+  cfg_load
+  case ${1:-} in
+    keep)
+      [ "$C_TRIALEND" -gt 0 ] || { reply false not_trial 'ℹ️ No list trial is running.'; return 0; }
+      lock_wait "$LOCKD" || { busy_reply; return 0; }
+      cfg_load
+      _ty_n=$L_NAME
+      C_TRIAL=; C_TRIALPREV=; C_TRIALEND=0
+      cfg_save
+      lock_drop "$LOCKD"
+      timer_sync
+      log INFO "Trial kept: $_ty_n stays the main list"
+      reply true trial_kept "📌 $_ty_n stays your main list."
+      return 0
+      ;;
+    revert)
+      [ "$C_TRIALEND" -gt 0 ] || { reply false not_trial 'ℹ️ No list trial is running.'; return 0; }
+      if [ "$C_ENABLED" != 1 ]; then reply false blocker_disabled '⏻ Enable the blocker first.'; return 0; fi
+      lock_take "$LOCKD" || { busy_reply; return 0; }
+      list_info "$C_TRIALPREV"
+      log INFO "Ending the trial early; switching back to $L_NAME"
+      if start_job revert "$C_TRIALPREV" "$C_ADDONS"; then
+        job_reply "↩️ Switching back to $L_NAME…"
+      else
+        spawn_failed_reply
+      fi
+      return 0
+      ;;
+  esac
+  if ! list_info "${1:-}" || [ "$L_KIND" != base ]; then reply false invalid_list '❌ Unknown list.'; return 0; fi
+  _ty_l=$1
+  _ty_m=${2:-60}
+  if ! is_num "$_ty_m" || [ "$_ty_m" -lt 5 ] || [ "$_ty_m" -gt "$TRIAL_MAX" ]; then
+    reply false invalid_value "❌ Choose a trial between 5 minutes and $(dur_text "$TRIAL_MAX")."
+    return 0
+  fi
+  if [ "$C_ENABLED" != 1 ]; then reply false blocker_disabled '⏻ Enable the blocker first.'; return 0; fi
+  if [ "$C_SETUP" != ready ]; then reply false setup_pending '⏳ Download your main list first.'; return 0; fi
+  if [ "$C_LIST" = "$_ty_l" ]; then reply false already_active '⚠️ This list is already active.'; return 0; fi
+  list_info "$_ty_l"
+  if [ "$L_TLS13" = 1 ] && ! tls13_ok; then
+    reply false tls13_required "🔒 $L_NAME only accepts TLS 1.3 connections, which the downloader on this device can’t make. Pick another list."
+    return 0
+  fi
+  lock_take "$LOCKD" || { busy_reply; return 0; }
+  snap_take "Started trying $L_NAME"
+  log INFO "Trying $L_NAME for $(dur_text "$_ty_m")"
+  if start_job trial "$_ty_l" "$C_ADDONS" "$_ty_m"; then
+    job_reply "🧪 Getting $L_NAME ready for a trial of $(dur_text "$_ty_m")…"
+  else
+    spawn_failed_reply
+  fi
+}
+
+cmd_family() {
+  case ${1:-} in 0 | 1) ;; *) reply false invalid_value '❌ Use family 1 or family 0.'; return 0 ;; esac
+  _fm_y=${2:-}
+  cfg_load
+  [ -n "$_fm_y" ] || _fm_y=$C_FAMYT
+  case $_fm_y in strict | moderate) ;; *) reply false invalid_value '❌ YouTube can be strict or moderate.'; return 0 ;; esac
+  if [ "$C_ENABLED" != 1 ]; then reply false blocker_disabled '⏻ Enable the blocker first.'; return 0; fi
+  if [ "$C_SETUP" != ready ]; then reply false setup_pending '⏳ Download your main list first.'; return 0; fi
+  if [ "$1" = "$C_FAMILY" ] && { [ "$1" = 0 ] || [ "$_fm_y" = "$C_FAMYT" ]; }; then
+    if [ "$1" = 1 ]; then reply true unchanged '👨‍👩‍👧 Family Mode is already on.'; else reply true unchanged '👨‍👩‍👧 Family Mode is already off.'; fi
+    return 0
+  fi
+  if [ "$1" = 1 ] && [ "$C_FAMILY" = 1 ]; then
+    lock_wait "$LOCKD" || { busy_reply; return 0; }
+    cfg_load
+    snap_take 'Changed the YouTube level of Family Mode'
+    C_FAMYT=$_fm_y
+    cfg_save
+    if ! rebuild; then
+      lock_drop "$LOCKD"
+      reply false "$RB_STATE" '❌ Couldn’t rebuild the hosts file.'
+      return 0
+    fi
+    lock_drop "$LOCKD"
+    change_note
+    if [ "$_fm_y" = moderate ]; then _fm_t=moderate; else _fm_t=strict; fi
+    log INFO "Family Mode: YouTube Restricted Mode set to $_fm_t"
+    reply true family_saved "▶️ YouTube Restricted Mode is $_fm_t now.$R_NOTE"
+    return 0
+  fi
+  lock_take "$LOCKD" || { busy_reply; return 0; }
+  if [ "$1" = 1 ]; then
+    _fm_add=
+    for _fm_a in $FAMILY_ADDONS; do word_in "$_fm_a" "$C_ADDONS" || _fm_add="$_fm_add $_fm_a"; done
+    _fm_add=${_fm_add# }
+    snap_take 'Turned Family Mode on'
+    log INFO "Turning Family Mode on"
+    if start_job family "$C_LIST" "$C_ADDONS" "1:$_fm_y:$(printf '%s' "$_fm_add" | tr ' ' ',')"; then
+      job_reply '👨‍👩‍👧 Turning Family Mode on…'
+    else
+      spawn_failed_reply
+    fi
+  else
+    own_addons
+    snap_take 'Turned Family Mode off'
+    log INFO "Turning Family Mode off"
+    if start_job family "$C_LIST" "$R_OWN" "0:$C_FAMYT:"; then
+      job_reply '👨‍👩‍👧 Turning Family Mode off…'
+    else
+      spawn_failed_reply
+    fi
+  fi
+}
+
+cmd_packs() {
+  case ${1:-} in *[!a-z0-9,-]*) reply false invalid_value '❌ Unknown fix pack.'; return 0 ;; esac
+  _pk_n=
+  for _pk in $(printf '%s' "${1:-}" | tr ',' ' '); do
+    if ! cat_pack "$_pk"; then reply false invalid_value '❌ Unknown fix pack.'; return 0; fi
+    word_in "$_pk" "$_pk_n" || _pk_n="$_pk_n $_pk"
+  done
+  _pk_n=${_pk_n# }
+  lock_wait "$LOCKD" || { busy_reply; return 0; }
+  cfg_load
+  if same_set "$_pk_n" "$C_PACKS"; then
+    lock_drop "$LOCKD"
+    reply true unchanged '✅ These fix packs are already on.'
+    return 0
+  fi
+  snap_take 'Changed fix packs'
+  _pk_o=$C_PACKS
+  C_PACKS=$_pk_n
+  cfg_save
+  if ! rebuild; then
+    cfg_load
+    C_PACKS=$_pk_o
+    cfg_save
+    lock_drop "$LOCKD"
+    reply false "$RB_STATE" '❌ Couldn’t rebuild the hosts file, so your fix packs were kept.'
+    return 0
+  fi
+  lock_drop "$LOCKD"
+  change_note
+  log INFO "Fix packs: ${_pk_n:-none}"
+  set -- $_pk_n
+  if [ "$#" = 0 ]; then
+    reply true packs_saved "🩹 Fix packs are off.$R_NOTE"
+  else
+    reply true packs_saved "🩹 $# $(plural "$#" 'fix pack is' 'fix packs are') on.$R_NOTE"
+  fi
+}
+
+url_enc() {
+  printf '%s\n' "$1" | awk '
+BEGIN { s = "-_.~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"; for (i = 32; i < 127; i++) { c = sprintf("%c", i); H[c] = index(s, c) ? c : sprintf("%%%02X", i) } }
+{ if (NR > 1) printf "%%0A"; n = length($0); for (i = 1; i <= n; i++) { c = substr($0, i, 1); if (c in H) printf "%s", H[c] } }'
+}
+
+st_ok() { ST_PASS=$((ST_PASS + 1)); }
+st_fail() { ST_FAIL=$((ST_FAIL + 1)); ST_FAILS="$ST_FAILS\"$1\","; }
+st_eq() { if [ "$2" = "$3" ]; then st_ok; else st_fail "$1"; fi; }
+st_true() { _sq_n=$1; shift; if "$@"; then st_ok; else st_fail "$_sq_n"; fi; }
+
+st_same() {
+  compile_into "$TMPD/st.full" 1 || return 1
+  sort "$TMPD/st.full" > "$TMPD/st.a"
+  sort "$HOSTS" > "$TMPD/st.b"
+  cmp -s "$TMPD/st.a" "$TMPD/st.b"
+}
+
+selftest_main() {
+  MODE=selftest
+  ST_PASS=0; ST_FAIL=0; ST_FAILS=
+  ensure_dirs
+  mkdir -p "$HOSTSD"
+  st_true catalog-load catalog_load
+  list_info hagezi-pro
+  st_eq catalog-list "$L_NAME|$L_KIND|$L_LEVEL|$L_REPO" 'HaGeZi Pro|base|yellow|hagezi/dns-blocklists'
+  st_true catalog-addons word_in hz-doh "$ADDON_IDS"
+  cat_pack banking
+  st_true catalog-pack [ "$P_COUNT" -gt 0 ]
+  printf 'catalog|9|1\nlist|evil|base|x||A|||1|0||https://e.example/h|N%s; touch injected; %s|D\n' "'" "'" > "$TMPD/st.cat"
+  if catalog_build "$TMPD/st.cat" check "$TMPD/st.sh"; then
+    _st_n=$(cd "$TMPD" && . "$TMPD/st.sh" && cat_list evil && printf '%s' "$L_NAME")
+    st_eq catalog-escape "$_st_n" "N'; touch injected; '"
+    st_true catalog-noexec [ ! -e "$TMPD/injected" ]
+  else
+    st_fail catalog-escape
+  fi
+  printf 'catalog|9|1\nlist|bad|base|x||A|||1|0||http://e.example/h|N|D\n' > "$TMPD/st.cat"
+  st_true catalog-reject-http eval '! catalog_build "$TMPD/st.cat" check "$TMPD/st.sh"'
+  printf 'catalog|9|99999999\nlist|new|base|x||A|||1|0||https://e.example/h|N|D\n' > "$TMPD/st.cat"
+  st_true catalog-reject-version eval '! catalog_build "$TMPD/st.cat" check "$TMPD/st.sh"'
+
+  printf '# comment\n0.0.0.0 Ads.Example.com\n127.0.0.1 t.example.net # x\n||pixel.example.org^\nplain.example.io\n0.0.0.0 bad_domain\n0.0.0.0 localhost.localdomain\n0.0.0.0 ads.example.com\n' > "$TMPD/st.in"
+  awk -v cntf="$TMPD/st.cnt" "$AWK_NORM" "$TMPD/st.in" > "$TMPD/st.out"
+  st_eq norm-output "$(tr '\n' ' ' < "$TMPD/st.out")" 'ads.example.com t.example.net pixel.example.org plain.example.io '
+  st_eq norm-count "$(cat "$TMPD/st.cnt")" 4
+
+  printf '%s\n' a.com b.com c.ads.com d.com keep.com www.google.com > "$TMPD/st.base"
+  printf '%s\n' b.com '*.ads.com' > "$TMPD/st.allow"
+  printf '%s\n' x.com d.com > "$TMPD/st.block"
+  printf '1.2.3.4 www.google.com\n' > "$TMPD/st.fam"
+  awk -F. -v allowf="$TMPD/st.allow" -v blockf="$TMPD/st.block" -v statf="$TMPD/st.stats" -v unusedf="$TMPD/st.unused" -v guards="keep.com" -v famf="$TMPD/st.fam" -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_COMPILE" "$TMPD/st.base" > "$TMPD/st.hosts"
+  st_eq compile-hosts "$(tr '\n' '|' < "$TMPD/st.hosts")" "$LOCAL_LINE|$LOCAL6_LINE|1.2.3.4 www.google.com|0.0.0.0 a.com|0.0.0.0 d.com|0.0.0.0 x.com|"
+  st_eq compile-stats "$(tr '\n' ' ' < "$TMPD/st.stats")" 'TOTAL=3 ALLOWED=2 BLOCKED=1 GUARDED=1 FAMILY=1 '
+  st_eq compile-unused "$(cat "$TMPD/st.unused")" 'b d.com'
+  st_true verify-ok awk -v want=3 -v fam=1 -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_VERIFY" "$TMPD/st.hosts"
+  st_true verify-family eval '! awk -v want=3 -v fam=0 -v local4="$LOCAL_LINE" -v local6="$LOCAL6_LINE" "$AWK_VERIFY" "$TMPD/st.hosts"'
+
+  printf 'deny.example.com\n' > "$TMPD/st.rb"
+  printf '' > "$TMPD/st.ra"
+  printf 'a\tdeny.example.com\n' > "$TMPD/st.rin"
+  rules_engine merge "$TMPD/st.rin" "$TMPD/st.ra" "$TMPD/st.rb"
+  st_eq rules-conflict "$RE_ADDED_A:$RE_LASTREJ" '0:conflict'
+  printf 'a\t*.wild.example.com\n' > "$TMPD/st.rin"
+  printf 'x.wild.example.com\n' > "$TMPD/st.rb"
+  rules_engine merge "$TMPD/st.rin" "$TMPD/st.ra" "$TMPD/st.rb"
+  st_eq rules-covers "$RE_ADDED_A:$RE_LASTREJ" '0:covers'
+  rm -f "$TMPD/rules.a.new" "$TMPD/rules.b.new"
+
+  st_eq sched-day "$(printf 's-000001|12345|0900|1800|p-000001\n' | awk -v now=1000000 -v wd=3 -v sod=36000 "$AWK_SCHED" | head -n 1)" 's-000001'
+  st_eq sched-night "$(printf 's-000002|1|2300|0700|p-000002\n' | awk -v now=1000000 -v wd=2 -v sod=3600 "$AWK_SCHED" | head -n 1)" 's-000002'
+  st_eq sched-off "$(printf 's-000003|67|0900|1800|p-000003\n' | awk -v now=1000000 -v wd=3 -v sod=36000 "$AWK_SCHED" | head -n 1)" '-'
+  st_eq sched-next "$(printf 's-000004|1234567|1200|1300|p-000004\n' | awk -v now=1000000 -v wd=3 -v sod=36000 "$AWK_SCHED" | sed -n 2p)" 1007200
+
+  printf '%s\n' a.com b.com c.com > "$TMPD/st.old"
+  printf '%s\n' b.com c.com d.com e.com > "$TMPD/st.new"
+  st_eq diff "$(awk "$AWK_DIFF" "$TMPD/st.old" "$TMPD/st.new" | tr '\n' ' ')" 'ADDED=2 REMOVED=1 SAMPLE=+d.com +e.com -a.com '
+
+  js 'say "hi" \ there'
+  st_eq json-escape "$JS" '"say \"hi\" \\ there"'
+  st_eq url-encode "$(url_enc 'a b&c/d')" 'a%20b%26c%2Fd'
+
+  printf 'LIST=stevenblack\nADDONS=\nENABLED=1\nSETUP=ready\nLIVE=0\n' > "$CFG"
+  printf '%s\n' a.com b.com c.ads.com d.com x2.com > "$LISTSD/stevenblack.domains"
+  src_write "$LISTSD/stevenblack.info" '' '' 5 100
+  : > "$ALLOWF"; : > "$BLOCKF"; : > "$TEMPF"
+  cfg_load
+  st_true fast-base rebuild
+  printf 'z.com\n' >> "$BLOCKF"
+  rules_apply b add z.com
+  st_true fast-block-add st_same
+  printf 'a.com\n' >> "$ALLOWF"
+  rules_apply a add a.com
+  st_true fast-allow-add st_same
+  printf '*.ads.com\n' >> "$ALLOWF"
+  rules_apply a add '*.ads.com'
+  st_true fast-wildcard-add st_same
+  grep -vxF z.com "$BLOCKF" > "$BLOCKF.t"; mv -f "$BLOCKF.t" "$BLOCKF"
+  rules_apply b del z.com
+  st_true fast-block-del st_same
+  grep -vxF a.com "$ALLOWF" > "$ALLOWF.t"; mv -f "$ALLOWF.t" "$ALLOWF"
+  rules_apply a del a.com
+  st_true fast-allow-del st_same
+  printf 'd.com\n' >> "$BLOCKF"
+  rules_apply b add d.com
+  st_true fast-block-listed st_same
+  grep -vxF d.com "$BLOCKF" > "$BLOCKF.t"; mv -f "$BLOCKF.t" "$BLOCKF"
+  rules_apply b del d.com
+  st_true fast-block-listed-del st_same
+  printf '%s|a|b.com\n' "$(($(now) + 600))" >> "$TEMPF"
+  rules_apply a add b.com
+  st_true temp-allow st_same
+  st_true temp-allow-effect eval '! grep -qxF "0.0.0.0 b.com" "$HOSTS"'
+  printf '%s|a|b.com\n' "$(($(now) - 5))" > "$TEMPF"
+  rules_apply a del b.com
+  st_true temp-expired st_same
+  st_true temp-expired-effect grep -qxF "0.0.0.0 b.com" "$HOSTS"
+
+  C_PACKS=microsoft
+  cfg_save
+  printf '%s\n' ecs.office.com a.teams.microsoft.com >> "$LISTSD/stevenblock.domains"
+  rm -f "$CACHED/merge.info"
+  rebuild
+  st_true pack-allow eval '! grep -q "teams.microsoft.com\|ecs.office.com" "$HOSTS"'
+
+  snap_take 'selftest'
+  printf 'q.com\n' >> "$BLOCKF"
+  rebuild
+  _st_h=$(ls "$HISTD" | grep '\.txt$' | sort | tail -n 1)
+  lock_take "$LOCKD"
+  history_apply "$HISTD/$_st_h" '' > /dev/null
+  st_true history-restore eval '! grep -qxF q.com "$BLOCKF" && ! grep -qxF "0.0.0.0 q.com" "$HOSTS"'
+
+  if has gzip; then
+    printf '%s\n' one.com two.com > "$LISTSD/hblock.domains"
+    cache_pack "stevenblack"
+    st_true cache-pack eval '[ -s "$LISTSD/hblock.domains.gz" ] && [ ! -f "$LISTSD/hblock.domains" ]'
+    st_true cache-ready src_ready hblock
+    src_unpack hblock
+    st_eq cache-unpack "$(tr '\n' ' ' < "$LISTSD/hblock.domains")" 'one.com two.com '
+  fi
+
+  C_FAMILY=1
+  family_build
+  st_true family-lines grep -qx '216.239.38.120 www.google.com' "$TMPD/family.lines"
+  st_true family-youtube grep -qx '216.239.38.120 www.youtube.com' "$TMPD/family.lines"
+  C_FAMILY=0
+
+  if fetch_ready; then
+    st_eq java-selftest "$(java_run 30 selftest | cut -d' ' -f1)" ok
+  fi
+
+  _st_ok=true
+  [ "$ST_FAIL" = 0 ] || _st_ok=false
+  [ "$ST_FAIL" = 0 ] || SB_RC=1
+  printf '{"ok":%s,"code":"selftest","message":"%s","data":{"passed":%d,"failed":%d,"failures":[%s]}}\n' "$_st_ok" "🧪 $ST_PASS passed, $ST_FAIL failed." "$ST_PASS" "$ST_FAIL" "${ST_FAILS%,}"
+}
+
+cmd_selftest() {
+  _sx=$TMPD/selftest.$$
+  mkdir -p "$_sx/mod/system/etc" "$_sx/mod/bin" "$_sx/data" || { reply false selftest_failed '❌ Couldn’t prepare the self-test.'; return 0; }
+  cp -f "$CATF" "$_sx/mod/catalog.txt" 2>/dev/null
+  [ -f "$FETCH_DEX" ] && cp -f "$FETCH_DEX" "$_sx/mod/bin/fetch.dex" 2>/dev/null
+  _sx_o=$(SB_DATA="$_sx/data" SB_MODDIR="$_sx/mod" sh "$SELF" _selftest 2>/dev/null | tail -n 1)
+  rm -rf "$_sx"
+  case $_sx_o in
+    '{"ok":true'*) printf '%s\n' "$_sx_o" ;;
+    '{"ok":false'*) printf '%s\n' "$_sx_o"; SB_RC=1 ;;
+    *) reply false selftest_failed '❌ The self-test didn’t finish.' ;;
+  esac
+}
+
 cmd_help() {
   cat << EOF
 🛡️ StevenBlock $SB_VER — command line
@@ -3871,33 +6260,64 @@ Usage: sh $SELF <command> [arguments]
 Every command except help prints one line of JSON and exits 0 on success, 1 on failure.
 
   status                     overall state
-  lists                      catalog of lists and add-ons
+  lists                      catalog of lists, add-ons and fix packs
   apply <list>               switch the main list
+  try <list> [minutes]       try a list for a while, then switch back by itself
+  try keep | try revert      keep the list you are trying, or switch back now
   update [force]             check every active list and download what changed
                              (force also installs updates that were held back)
   addons <id,id,...>         set the active add-ons (empty turns all off)
+  packs <id,id,...>          set the active fix packs (empty turns all off)
+  family <0|1> [strict|moderate]
+                             Family Mode with SafeSearch and YouTube Restricted Mode
   source-add <https-url> [name] [register]
                              add and enable a custom list (register only saves it)
   source-del <id>            remove a custom list
   progress                   state of the running task
   wait [seconds]             block until the running task has finished
   cancel                     cancel the running download
-  rules                      show allow and block rules
-  rule-add <allow|block> <domain>
+  rules                      show allow, block and timed rules
+  rule-add <allow|block> <domain> [minutes]
+                             add a rule, or a timed rule that ends by itself
   rule-del <allow|block> <domain>
   rules-import <allow,csv> <block,csv> [replace]
+  rules-prune <allow|block>  remove rules that no longer do anything
   lookup <domain|keyword>    explain whether and why a domain is blocked
   enable | disable           turn blocking on or off
-  pause <minutes> | resume   pause blocking for a while, or end the pause early
+  pause <minutes|HH:MM> | resume
+                             pause blocking for a while, or end the pause early
+  record start [minutes] | record stop | record clear
+                             Block Recorder: see what each app tries to reach
+  feed                       what the Block Recorder has seen
+  ptest                      Protection Test for the resolver and your browsers
+  bench                      measure how fast lookups are with your hosts file
+  advice | advice-dismiss <id>
+                             suggestions for your setup
+  history | history-restore <id> | undo
+                             earlier setups, and going back to one
+  profiles                   profiles and schedules
+  profile-save <name> [id]   save the current lists as a profile
+  profile-put <name> <list> <id,id,...>
+                             save a profile with the given lists
+  profile-apply <id> | profile-del <id>
+  schedule-add <days> <HHMM-HHMM> <profile-id>
+                             days are digits, 1 is Monday and 7 is Sunday
+  schedule-del <id>
   settings                   show settings
   set live <0|1>             apply changes without a reboot
   set autoupdate <0|1|3|7>   check for updates every N days
+  set wifionly <0|1>         automatic updates only on unmetered networks
+  set charging <0|1>         automatic updates only while charging
   set notify <0|1>           show notifications for updates and problems
+  set action <webui|pause|update>
+                             what the Action button does on KernelSU and APatch
   conflict-disable <module>  turn off a module that also replaces the hosts file
-  backup                     print your whole setup as text
-  restore <list> <id,id,...> switch to the list and add-ons of a backup
+  backup [share|save]        print, share or save your whole setup as text
+  restore <list> <id,id,...> [family]
+                             switch to the list and add-ons of a backup
   diag                       run the health check
   repair                     rebuild the hosts file and re-check the mount
+  selftest                   run the built-in tests in a sandbox
   logs | logs-clear
   reboot
 EOF
@@ -3911,31 +6331,52 @@ dispatch() {
     lists) cmd_lists ;;
     meta-refresh) cmd_meta_refresh "${2:-}" ;;
     apply) cmd_apply "${2:-}" ;;
+    try) cmd_try "${2:-}" "${3:-}" ;;
     update) cmd_update "${2:-}" ;;
     addons) cmd_addons "${2:-}" ;;
+    packs) cmd_packs "${2:-}" ;;
+    family) cmd_family "${2:-}" "${3:-}" ;;
     source-add) cmd_source_add "${2:-}" "${3:-}" "${4:-}" ;;
     source-del) cmd_source_del "${2:-}" ;;
     cancel) cmd_cancel ;;
     rules) cmd_rules ;;
-    rule-add) cmd_rule_add "${2:-}" "${3:-}" ;;
+    rule-add) cmd_rule_add "${2:-}" "${3:-}" "${4:-}" ;;
     rule-del) cmd_rule_del "${2:-}" "${3:-}" ;;
     rules-import) cmd_rules_import "${2:-}" "${3:-}" "${4:-}" ;;
+    rules-prune) cmd_rules_prune "${2:-}" ;;
     lookup) cmd_lookup "${2:-}" ;;
     disable) cmd_disable ;;
     enable) cmd_enable ;;
     pause) cmd_pause "${2:-}" ;;
     resume) cmd_resume ;;
+    record) cmd_record "${2:-}" "${3:-}" ;;
+    feed) cmd_feed ;;
+    ptest) cmd_ptest ;;
+    bench) cmd_bench ;;
+    advice) cmd_advice ;;
+    advice-dismiss) cmd_advice_dismiss "${2:-}" ;;
+    history) cmd_history ;;
+    history-restore) cmd_history_restore "${2:-}" ;;
+    undo) cmd_undo ;;
+    profiles) cmd_profiles ;;
+    profile-save) cmd_profile_save "${2:-}" "${3:-}" ;;
+    profile-put) cmd_profile_put "${2:-}" "${3:-}" "${4:-}" ;;
+    profile-apply) cmd_profile_apply "${2:-}" ;;
+    profile-del) cmd_profile_del "${2:-}" ;;
+    schedule-add) cmd_schedule_add "${2:-}" "${3:-}" "${4:-}" ;;
+    schedule-del) cmd_schedule_del "${2:-}" ;;
     conflict-disable) cmd_conflict_disable "${2:-}" ;;
-    backup) cmd_backup ;;
-    restore) cmd_restore "${2:-}" "${3:-}" ;;
+    backup) cmd_backup "${2:-}" ;;
+    restore) cmd_restore "${2:-}" "${3:-}" "${4:-}" ;;
     settings) cmd_settings ;;
     set) cmd_set "${2:-}" "${3:-}" ;;
     diag) cmd_diag ;;
     repair) cmd_repair ;;
+    selftest) cmd_selftest ;;
     logs) cmd_logs ;;
     logs-clear) cmd_logs_clear ;;
     reboot) cmd_reboot ;;
-    open) cmd_open "${2:-}" ;;
+    open) cmd_open "${2:-}" "${3:-}" "${4:-}" ;;
     ping) reply true pong '' ;;
     help | -h | --help) cmd_help ;;
     *) reply false unknown_command '❓ Unknown command. Run help to see what is available.' ;;
@@ -4098,6 +6539,11 @@ action_main() {
     KernelSU* | SukiSU* | APatch) _ac_ksu=1 ;;
     *) _ac_ksu=0 ;;
   esac
+  cfg_load
+  if [ "$_ac_ksu" = 1 ] && [ "$C_ACTION" != webui ]; then
+    action_quick
+    return 0
+  fi
   if ! httpd_available; then
     printf '%s\n' "❌ BusyBox httpd isn’t available on this device, so the local WebUI server can’t start."
     if [ "$_ac_ksu" = 1 ]; then
@@ -4160,6 +6606,46 @@ action_main() {
   printf '\n'
 }
 
+json_message() {
+  awk '{
+  s = $0; m = ""; k = "\"message\":\""
+  while ((i = index(s, k)) > 0) {
+    s = substr(s, i + length(k)); o = ""
+    for (j = 1; j <= length(s); j++) {
+      c = substr(s, j, 1)
+      if (c == "\\") { j++; c = substr(s, j, 1); if (c == "n") c = " "; o = o c; continue }
+      if (c == "\"") break
+      o = o c
+    }
+    if (o != "") m = o
+    s = substr(s, j + 1)
+  }
+  print m
+}'
+}
+
+action_quick() {
+  case $C_ACTION in
+    pause)
+      if [ "$C_ENABLED" != 1 ] && [ "$C_PAUSE" -gt 0 ]; then
+        printf '▶️ Ending the pause…\n'
+        _aq=$(cmd_resume)
+        case $_aq in *'"code":"started"'*) _aq=$(cmd_wait 600) ;; esac
+      else
+        printf '⏸️ Pausing blocking for 15 minutes…\n'
+        _aq=$(cmd_pause 15)
+      fi
+      ;;
+    update)
+      printf '🔄 Checking your lists for updates…\n'
+      _aq=$(cmd_update)
+      case $_aq in *'"code":"started"'*) _aq=$(cmd_wait 900) ;; esac
+      ;;
+  esac
+  printf '%s\n' "$(printf '%s\n' "$_aq" | json_message)"
+  printf '💡 Change what this button does in the WebUI: ⚙️ Settings → Action button.\n\n'
+}
+
 run_job() {
   if pipeline "$1" "$2" "$3" "${4:-}"; then
     OP_DOMAINS=$PL_DOMAINS
@@ -4167,6 +6653,9 @@ run_job() {
     OP_LIVE=$PL_LIVE
     OP_WARN=$PL_WARN
     OP_HELD=$PL_HELDTXT
+    OP_ADDED=$PL_ADDED
+    OP_REMOVED=$PL_REMOVED
+    OP_DIFF=$PL_SAMPLE
     op_finish success "$PL_CODE" "$PL_MSG"
     return 0
   fi
@@ -4237,87 +6726,284 @@ setup_main() {
   done
 }
 
-sched_due() {
-  cfg_load
-  [ "$C_AUTO" -gt 0 ] || return 1
-  [ "$C_ENABLED" = 1 ] && [ "$C_SETUP" = ready ] || return 1
-  _sd_now=$(now)
-  _sd_last=$C_CHECKED
-  [ "$C_UPDATED" -gt "$_sd_last" ] && _sd_last=$C_UPDATED
-  [ "$_sd_now" -ge $((_sd_last + C_AUTO * 86400)) ] || return 1
-  _sd_r=0
-  [ -f "$SCHEDRETRY" ] && read -r _sd_r < "$SCHEDRETRY"
-  is_num "$_sd_r" || _sd_r=0
-  [ "$_sd_now" -ge "$_sd_r" ]
+charging() {
+  for _cg in /sys/class/power_supply/*/status; do
+    [ -r "$_cg" ] || continue
+    case $(cat "$_cg" 2>/dev/null) in Charging | Full) return 0 ;; esac
+  done
+  [ -x /system/bin/dumpsys ] && timeout 10 /system/bin/dumpsys battery 2>/dev/null | grep -qE '(AC|USB|Wireless|Dock) powered: true'
 }
 
-sched_main() {
+update_allowed() {
+  R_WHY=
+  if [ "$C_WIFI" = 1 ]; then
+    net_state
+    if [ "$R_METERED" = -1 ] && [ -x /system/bin/ip ]; then
+      _ua_d=$(/system/bin/ip route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
+      case $_ua_d in wlan* | swlan* | eth*) R_METERED=0 ;; '') ;; *) R_METERED=1 ;; esac
+    fi
+    [ "$R_METERED" = 1 ] && R_WHY=metered
+  fi
+  if [ -z "$R_WHY" ] && [ "$C_CHARGE" = 1 ] && ! charging; then R_WHY=battery; fi
+  if [ -z "$R_WHY" ]; then
+    rm -f "$RUND/update.deferred"
+    return 0
+  fi
+  _ua_o=
+  [ -f "$RUND/update.deferred" ] && read -r _ua_o < "$RUND/update.deferred"
+  if [ "$_ua_o" != "$R_WHY" ]; then
+    echo "$R_WHY" > "$RUND/update.deferred"
+    if [ "$R_WHY" = metered ]; then
+      log INFO "Auto-update is due and waits for Wi-Fi or another unmetered network"
+    else
+      log INFO "Auto-update is due and waits until the device is charging"
+    fi
+  fi
+  return 1
+}
+
+auto_tick() {
+  [ "$C_AUTO" -gt 0 ] && [ "$C_ENABLED" = 1 ] && [ "$C_SETUP" = ready ] || return 0
+  _at_l=$C_CHECKED
+  [ "$C_UPDATED" -gt "$_at_l" ] && _at_l=$C_UPDATED
+  _at_d=$((_at_l + C_AUTO * 86400))
+  _at_r=0
+  [ -f "$UPDRETRY" ] && read -r _at_r < "$UPDRETRY"
+  is_num "$_at_r" || _at_r=0
+  [ "$_at_r" -gt "$_at_d" ] && _at_d=$_at_r
+  _at_n=$(now)
+  if [ "$_at_n" -lt "$_at_d" ]; then
+    next_at "$_at_d" 0
+    return 0
+  fi
+  if ! update_allowed; then
+    next_at $((_at_n + SCHED_TICK)) 0
+    return 0
+  fi
+  if ! lock_take "$LOCKD"; then
+    next_at $((_at_n + 300)) 0
+    return 0
+  fi
+  log INFO "Auto-update: checking for new list versions"
+  _at_x=0
+  [ -f "$UPDRETRY" ] && _at_x=1
+  op_begin auto "$C_LIST"
+  if run_job auto "$C_LIST" "$C_ADDONS"; then
+    rm -f "$UPDRETRY"
+    if [ -n "$PL_HELDTXT" ] || [ "$PL_CODE" = applied ]; then
+      notify "$PL_MSG"
+    fi
+  else
+    echo $(($(now) + 3600)) > "$UPDRETRY"
+    log WARN "Auto-update didn’t finish; trying again in about an hour"
+    if [ "$_at_x" = 0 ] && [ "$PL_CODE" != cancelled ]; then
+      notify "❌ The automatic update didn’t finish. ${PL_MSG#* } StevenBlock tries again in about an hour."
+    fi
+  fi
+  pl_cleanup
+  lock_drop "$LOCKD"
+  cfg_load
+  _at_l=$C_CHECKED
+  [ "$C_UPDATED" -gt "$_at_l" ] && _at_l=$C_UPDATED
+  _at_d=$((_at_l + C_AUTO * 86400))
+  _at_r=0
+  [ -f "$UPDRETRY" ] && read -r _at_r < "$UPDRETRY"
+  is_num "$_at_r" && [ "$_at_r" -gt 0 ] && _at_d=$_at_r
+  next_at "$_at_d" 0
+}
+
+temp_expire() {
+  lock_take "$LOCKD" || return 1
+  _te_n=$(now)
+  awk -F'|' -v now="$_te_n" '$1 ~ /^[0-9]+$/ && $1 <= now' "$TEMPF" > "$TMPD/temp.expired" 2>/dev/null
+  awk -F'|' -v now="$_te_n" '$1 ~ /^[0-9]+$/ && $1 > now' "$TEMPF" > "$TEMPF.tmp" 2>/dev/null && mv -f "$TEMPF.tmp" "$TEMPF"
+  count_lines "$TMPD/temp.expired"
+  _te_c=$R_LINES
+  if [ "$_te_c" = 1 ]; then
+    IFS='|' read -r _te_u _te_k _te_d < "$TMPD/temp.expired"
+    rules_apply "$_te_k" del "$_te_d"
+    log INFO "The timed rule for $_te_d ended"
+  elif [ "$_te_c" -gt 1 ]; then
+    rebuild
+    log INFO "$_te_c timed rules ended"
+  fi
+  rm -f "$TMPD/temp.expired"
+  lock_drop "$LOCKD"
+  return 0
+}
+
+trial_revert_auto() {
+  lock_take "$LOCKD" || return 1
+  cfg_load
+  if [ "$C_TRIALEND" -le 0 ]; then
+    lock_drop "$LOCKD"
+    return 0
+  fi
+  _tv_t=$L_NAME
+  list_info "$C_TRIALPREV"
+  _tv_p=$L_NAME
+  if [ "$C_ENABLED" != 1 ] || [ "$C_SETUP" != ready ]; then
+    C_LIST=$C_TRIALPREV
+    C_TRIAL=; C_TRIALPREV=; C_TRIALEND=0
+    cfg_save
+    lock_drop "$LOCKD"
+    log INFO "The trial ended while blocking was off; $_tv_p is the main list again"
+    return 0
+  fi
+  op_begin revert "$C_TRIALPREV"
+  if run_job revert "$C_TRIALPREV" "$C_ADDONS"; then
+    lock_drop "$LOCKD"
+    log INFO "The trial of $_tv_t ended; back to $_tv_p"
+    notify "🧪 Your trial of $_tv_t is over. StevenBlock switched back to $_tv_p."
+    return 0
+  fi
+  pl_cleanup
+  lock_drop "$LOCKD"
+  log WARN "The trial of $_tv_t ended, but switching back to $_tv_p failed; trying again in 5 minutes"
+  return 1
+}
+
+sched_eval() {
+  R_WIN=; R_WNEXT=0; R_WPID=
+  [ -s "$SCHEDF" ] || return 0
+  local_now
+  _se_o=$(awk -v now="$R_NOW" -v wd="$R_WD" -v sod="$R_SOD" "$AWK_SCHED" "$SCHEDF" 2>/dev/null)
+  { read -r R_WIN; read -r R_WNEXT; read -r R_WPID; } << EOF
+$_se_o
+EOF
+  [ "$R_WIN" = - ] && R_WIN=
+  [ "$R_WPID" = - ] && R_WPID=
+  is_num "$R_WNEXT" || R_WNEXT=0
+  return 0
+}
+
+sched_switch() {
+  lock_take "$LOCKD" || return 1
+  cfg_load
+  if [ "$C_ENABLED" != 1 ] || [ "$C_SETUP" != ready ]; then
+    lock_drop "$LOCKD"
+    return 1
+  fi
+  own_addons
+  if [ -n "$1" ]; then
+    if ! prof_load "$2"; then
+      C_SCHEDACT=$1
+      cfg_save
+      lock_drop "$LOCKD"
+      return 0
+    fi
+    [ -n "$C_SCHEDACT" ] && [ -f "$PROFD/.base" ] || prof_write "$PROFD/.base" Base "$C_LIST" "$R_OWN"
+    _sw_n="the $P_NAME profile"
+  else
+    if ! prof_load base; then
+      C_SCHEDACT=
+      cfg_save
+      lock_drop "$LOCKD"
+      return 0
+    fi
+    _sw_n='your usual setup'
+  fi
+  if [ "$P_LIST" = "$C_LIST" ] && same_set "$P_ADDONS" "$R_OWN"; then
+    C_SCHEDACT=$1
+    cfg_save
+    [ -n "$1" ] || rm -f "$PROFD/.base"
+    lock_drop "$LOCKD"
+    return 0
+  fi
+  op_begin profile "$P_LIST"
+  if run_job profile "$P_LIST" "$P_ADDONS"; then
+    cfg_load
+    C_SCHEDACT=$1
+    cfg_save
+    [ -n "$1" ] || rm -f "$PROFD/.base"
+    lock_drop "$LOCKD"
+    log INFO "Schedule: switched to $_sw_n"
+    notify "⏰ Schedule: switched to $_sw_n."
+    return 0
+  fi
+  pl_cleanup
+  lock_drop "$LOCKD"
+  log WARN "Schedule: couldn’t switch to $_sw_n; trying again in 5 minutes"
+  return 1
+}
+
+timer_tick() {
+  R_NEXT=0; R_PNEXT=0
+  cfg_load
+  _tt_n=$(now)
+  if [ "$C_ENABLED" != 1 ] && [ "$C_PAUSE" -gt 0 ]; then
+    if [ "$_tt_n" -ge "$C_PAUSE" ]; then
+      resume_now
+      cfg_load
+      [ "$C_ENABLED" != 1 ] && [ "$C_PAUSE" -gt 0 ] && next_at $((_tt_n + 60)) 1
+    else
+      next_at "$C_PAUSE" 1
+    fi
+  fi
+  if [ -s "$TEMPF" ]; then
+    _tt_x=$(awk -F'|' -v now="$_tt_n" '$1 ~ /^[0-9]+$/ { if ($1 <= now) e = 1; else if (!m || $1 < m) m = $1 } END { printf "%d %.0f\n", e, m + 0 }' "$TEMPF")
+    read -r _tt_e _tt_m << EOF
+$_tt_x
+EOF
+    if [ "$_tt_e" = 1 ]; then
+      temp_expire || next_at $((_tt_n + 60)) 1
+    fi
+    next_at "$_tt_m" 1
+  fi
+  cfg_load
+  if [ "$C_TRIALEND" -gt 0 ]; then
+    if [ "$_tt_n" -ge "$C_TRIALEND" ]; then
+      trial_revert_auto || next_at $((_tt_n + 300)) 1
+    else
+      next_at "$C_TRIALEND" 1
+    fi
+  fi
+  cfg_load
+  if [ -s "$SCHEDF" ] || [ -n "$C_SCHEDACT" ]; then
+    sched_eval
+    if [ "$R_WIN" != "$C_SCHEDACT" ]; then
+      sched_switch "$R_WIN" "$R_WPID" || next_at $((_tt_n + 300)) 1
+    fi
+    next_at "$R_WNEXT" 1
+  fi
+  cfg_load
+  auto_tick
+  return 0
+}
+
+timer_main() {
   MODE=worker
-  _sm_tick=$1
-  is_num "$_sm_tick" && [ "$_sm_tick" -gt 0 ] || _sm_tick=$SCHED_TICK
-  echo "$$" > "$SCHEDPID"
+  echo "$$" > "$TIMERPID"
   spawned
-  _sm_s=
-  trap 'kill $_sm_s 2>/dev/null; lock_drop_if_mine "$LOCKD"; [ "$(cat "$SCHEDPID" 2>/dev/null)" = "$$" ] && rm -f "$SCHEDPID"; exit 0' TERM INT HUP
-  log INFO "Auto-update scheduler started"
+  _tm_s=
+  trap 'kill $_tm_s 2>/dev/null; lock_drop_if_mine "$LOCKD"; [ "$(cat "$TIMERPID" 2>/dev/null)" = "$$" ] && rm -f "$TIMERPID" "$TIMERSLEEP"; exit 0' TERM INT HUP
+  log INFO "Timer started"
   wait_boot
   while :; do
-    _sm_p=
-    [ -f "$SCHEDPID" ] && read -r _sm_p < "$SCHEDPID"
-    [ "$_sm_p" = "$$" ] || break
+    _tm_p=
+    [ -f "$TIMERPID" ] && read -r _tm_p < "$TIMERPID"
+    [ "$_tm_p" = "$$" ] || break
+    timer_tick
     cfg_load
-    [ "$C_AUTO" -gt 0 ] || break
-    if sched_due && lock_take "$LOCKD"; then
-      log INFO "Auto-update: checking for new list versions"
-      _sm_r=0
-      [ -f "$SCHEDRETRY" ] && _sm_r=1
-      op_begin auto "$C_LIST"
-      if run_job auto "$C_LIST" "$C_ADDONS"; then
-        rm -f "$SCHEDRETRY"
-        if [ -n "$PL_HELDTXT" ] || [ "$PL_CODE" = applied ]; then
-          notify "$PL_MSG"
-        fi
-      else
-        echo $(($(now) + 3600)) > "$SCHEDRETRY"
-        log WARN "Auto-update didn’t finish; trying again in about an hour"
-        if [ "$_sm_r" = 0 ] && [ "$PL_CODE" != cancelled ]; then
-          notify "❌ The automatic update didn’t finish. ${PL_MSG#* } StevenBlock tries again in about an hour."
-        fi
-      fi
-      pl_cleanup
-      lock_drop "$LOCKD"
+    timer_needed || break
+    [ "$R_NEXT" -gt 0 ] || break
+    _tm_n=$(now)
+    _tm_w=$((R_NEXT - _tm_n))
+    [ "$_tm_w" -lt 1 ] && _tm_w=1
+    _tm_c=$SCHED_TICK
+    if [ "$R_PNEXT" -gt 0 ]; then
+      if [ $((R_PNEXT - _tm_n)) -le 3600 ]; then _tm_c=60; else _tm_c=300; fi
     fi
-    sleep "$_sm_tick" &
-    _sm_s=$!
-    wait "$_sm_s"
-    _sm_s=
+    [ "$_tm_w" -gt "$_tm_c" ] && _tm_w=$_tm_c
+    sleep "$_tm_w" &
+    _tm_s=$!
+    echo "$_tm_s" > "$TIMERSLEEP"
+    wait "$_tm_s"
+    _tm_s=
+    rm -f "$TIMERSLEEP"
   done
-  [ "$(cat "$SCHEDPID" 2>/dev/null)" = "$$" ] && rm -f "$SCHEDPID"
-  log INFO "Auto-update scheduler stopped"
-}
-
-resume_main() {
-  MODE=worker
-  echo "$$" > "$PAUSEPID"
-  spawned
-  _rm_s=
-  trap 'kill $_rm_s 2>/dev/null; [ "$(cat "$PAUSEPID" 2>/dev/null)" = "$$" ] && rm -f "$PAUSEPID"; exit 0' TERM INT HUP
-  while :; do
-    _rm_p=
-    [ -f "$PAUSEPID" ] && read -r _rm_p < "$PAUSEPID"
-    [ "$_rm_p" = "$$" ] || exit 0
-    cfg_load
-    [ "$C_ENABLED" != 1 ] && [ "$C_PAUSE" -gt 0 ] || break
-    if [ "$(now)" -ge "$C_PAUSE" ] && resume_now; then
-      break
-    fi
-    sleep 20 &
-    _rm_s=$!
-    wait "$_rm_s"
-    _rm_s=
-  done
-  [ "$(cat "$PAUSEPID" 2>/dev/null)" = "$$" ] && rm -f "$PAUSEPID"
-  return 0
+  [ "$(cat "$TIMERPID" 2>/dev/null)" = "$$" ] && rm -f "$TIMERPID" "$TIMERSLEEP"
+  log INFO "Timer stopped: nothing is scheduled"
 }
 
 bootnote_main() {
@@ -4347,7 +7033,8 @@ boot_main() {
   ensure_dirs
   op_running && op_interrupt '⚠️ A task was interrupted by a reboot. Your hosts file is intact — run it again if needed.'
   rm -rf "$LOCKD" "$METALOCK" "$RUND/www" 2>/dev/null
-  rm -f "$RUND"/spawn.* "$RUND/cancel" "$RUND/dl.pid" "$RUND/token" "$RUND/httpd.pid" "$RUND/watchdog.pid" "$RUND/last_request" "$RUND"/last_request.* "$RUND/httpd.conf" "$RUND/manager" "$RUND/device" "$SCHEDPID" "$SCHEDRETRY" "$PENDF" "$PAUSEPID" "$FETCHF" 2>/dev/null
+  rm -f "$RUND"/spawn.* "$RUND/cancel" "$RUND/dl.pid" "$RUND/token" "$RUND/httpd.pid" "$RUND/watchdog.pid" "$RUND/last_request" "$RUND"/last_request.* "$RUND/httpd.conf" "$RUND/manager" "$RUND/mgrcomp" "$RUND/device" "$TIMERPID" "$TIMERSLEEP" "$UPDRETRY" "$RUND/update.deferred" "$RECPID" "$PENDF" "$FETCHF" 2>/dev/null
+  rm -f "$RECD"/* "$RUND/sched.pid" "$RUND/sched.retry" "$RUND/sched.out" "$RUND/pause.pid" "$RUND/pause.out" 2>/dev/null
   rm -f "$METAD"/*.busy "$METAD"/*.tmp "$HOSTSD"/.hosts.sb* "$RULESD"/*.undo "$RULESD"/*.tmp 2>/dev/null
   rm -rf "$TMPD" 2>/dev/null
   mkdir -p "$TMPD"
@@ -4381,8 +7068,6 @@ boot_main() {
         log WARN "Boot: the pause ended, but blocking couldn’t be turned back on"
       fi
       cfg_load
-    else
-      spawn "$RUND/pause.out" _resume || log ERROR "Could not start the pause timer"
     fi
   fi
   if [ "$C_SETUP" = pending ]; then
@@ -4396,8 +7081,8 @@ boot_main() {
   else
     log INFO "Boot: blocker is disabled"
   fi
-  if [ "$C_AUTO" -gt 0 ]; then
-    spawn "$RUND/sched.out" _sched || log ERROR "Could not start the auto-update scheduler"
+  if timer_needed; then
+    spawn "$RUND/timer.out" _timer || log ERROR "Could not start the timer"
   fi
   if [ "$C_NOTIFY" = 1 ]; then
     spawn "$RUND/note.out" _bootnote || log WARN "Could not start the boot check for notifications"
@@ -4414,8 +7099,8 @@ mount_main() {
 
 uninstall_main() {
   server_stop
-  sched_stop
-  pause_stop
+  timer_stop
+  rec_stop
   for _un in "$LOCKD" "$METALOCK"; do
     lock_alive "$_un" && kill_tree "$(lock_pid "$_un")"
   done
@@ -4510,8 +7195,9 @@ install_main() {
     _in_name=$L_NAME
     rm -f "$HOSTSD/.hosts.sbnew"
     if compile_into "$HOSTSD/.hosts.sbnew" "$C_ENABLED"; then
-      if mv -f "$HOSTSD/.hosts.sbnew" "$HOSTS" && set_hosts_perm "$HOSTS" && verify_hosts "$CH_COUNT"; then
+      if mv -f "$HOSTSD/.hosts.sbnew" "$HOSTS" && set_hosts_perm "$HOSTS" && verify_hosts "$CH_COUNT" "$CH_FAM"; then
         _in_keep=1
+        C_FAMN=$CH_FAM
         [ "$C_ENABLED" = 1 ] && C_DOMAINS=$CH_COUNT
         cfg_save
         [ "$C_ENABLED" = 1 ] && stats_commit
@@ -4563,7 +7249,14 @@ install_main() {
   printf '\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n'
   printf '🎉 StevenBlock %s is installed!\n' "$SB_VER"
   printf '🔁 Reboot your device to activate it.\n'
-  printf '⚡ New in v3.0: downloads through Android’s network stack, pause, notifications and backups.\n'
+  printf '⚡ New in v4.0: Block Recorder, Protection Test, timed rules, list trials, Family Mode, profiles and schedules.\n'
+  case $MGR_NAME in
+    KernelSU* | SukiSU*)
+      printf '⚠️ Make sure to disable Umount for Chrome:\n'
+      printf '   %s → Superuser → Chrome → turn off Umount modules.\n' "$MGR_NAME"
+      printf '   Do the same for every browser you use, or ads may still show there.\n'
+      ;;
+  esac
   case $MGR_NAME in
     KernelSU* | SukiSU* | APatch)
       printf '🔗 Works with or without a metamodule: StevenBlock checks the mount at every boot.\n'
@@ -4580,20 +7273,21 @@ install_main() {
 }
 
 [ -d "$TMPD" ] && [ -d "$LISTSD" ] || ensure_dirs
+catalog_load
 SB_RC=0
 
 case ${1:-} in
   cgi) cgi_main; SB_RC=0 ;;
   _worker) worker_main "${2:-}" "${3:-}" "${4:-}" "${5:-}" ;;
-  _resume) resume_main ;;
   _bootnote) bootnote_main ;;
   _meta) shift; meta_worker_main "$@" ;;
   _setup) setup_main ;;
-  _sched) sched_main "${2:-}" ;;
   _serve) serve_main ;;
   _action) action_main ;;
   _install) install_main ;;
   _boot) boot_main ;;
+  _timer) timer_main ;;
+  _selftest) selftest_main ;;
   _mount) mount_main ;;
   _uninstall) uninstall_main ;;
   *) dispatch "$@" ;;
