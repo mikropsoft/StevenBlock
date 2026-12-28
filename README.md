@@ -1,3 +1,5 @@
+![StevenBlock: ads ask for an address, they get 0.0.0.0](assets/cover.png)
+
 # 🛡️ StevenBlock: The Zero-Bloat Digital Guardian 🛡️
 
 ![Downloads](https://img.shields.io/github/downloads/mikropsoft/StevenBlock/total?color=green&style=for-the-badge)
@@ -49,10 +51,10 @@ Pick one of **7 curated main lists**, stack **14 optional add-ons**, **fix packs
 
 ## 🚀 Why StevenBlock
 
-- **🖥️ A real WebUI.** Switch lists, toggle add-ons, manage domain rules, look up domains, check your setup's health and read logs from a fast, modern interface with dark and light themes. It opens right inside KernelSU, KernelSU Next, SukiSU and APatch, and from the Action button on Magisk.
+- **🖥️ A real WebUI.** Five tabs, one clear answer on the first screen, and every feature two taps away. It follows your thumb on phones and turns into a sidebar layout on tablets, in dark or light. It opens right inside KernelSU, KernelSU Next, SukiSU and APatch, and from the Action button on Magisk.
 - **⚡ Live apply.** StevenBlock writes changes straight into the hosts file that is already mounted, then checks that Android really sees them. In most setups a new list or rule is active immediately. When that isn't possible, StevenBlock says so and asks for a reboot — it never pretends.
 - **🔋 Zero-bloat by default.** Blocking is a static hosts file. The local WebUI server only runs while you use it and shuts itself down after 10 minutes without activity. Small helpers only run for features you turn on: one sleeping timer for auto-update, pauses, timed rules, list trials and schedules, the Block Recorder while it records, and one check after boot when notifications are on.
-- **🎬 See what gets blocked.** The Block Recorder lists every blocked domain an app tries to reach while you use it, grouped by app, with one-tap **✅ Allow**, **⏳ 15 min** and **🚩 Report a false positive**.
+- **🎬 See what gets blocked.** The Block Recorder lists every blocked domain an app tries to reach while you use it, grouped by app, with one-tap **✅ Allow**, **⏳ 15 min** and **🚩 Report**.
 - **🛡️ Know you're protected.** The Protection Test checks Android's resolver, finds browsers that can't see the hosts file or skip it with their own secure DNS, and gives you the fix for your root manager.
 - **⏳ Try without risk.** Timed rules end by themselves, a list trial switches back on its own, and **🕘 History** brings back any of your last 30 setups — **↩️ Undo** is one tap away after every rule change.
 - **👨‍👩‍👧 Family Mode.** SafeSearch on Google, Bing and DuckDuckGo and YouTube Restricted Mode for every app on the device, with the Adult content, Gambling and Encrypted DNS bypass add-ons.
@@ -67,7 +69,7 @@ Pick one of **7 curated main lists**, stack **14 optional add-ons**, **fix packs
 - **🌐 Downloads that just work.** Lists are downloaded through Android's own network stack: the network's DNS servers, TLS 1.3 and the system certificate store — also on networks that block public DNS.
 - **🛟 Backed-up, verified updates.** Every download is validated before it can touch your hosts file. Changes are staged, written, verified and checksummed. If anything fails, the previous state is restored automatically, and a list that suddenly shrinks or grows is held back until you confirm it.
 - **⏸️ Pause, 🔔 notifications and 💾 backups.** Pause blocking for a few minutes without forgetting to turn it back on, get notified when something needs you, and move your whole setup to another device as plain text.
-- **🩺 Health check and repair.** One tap checks the hosts file, the mount, your lists, the downloader and the network — and one more tap rebuilds everything from the cache.
+- **🩺 Health check and Repair.** One tap checks the hosts file, the mount, your lists, the downloader and the network — and one more tap rebuilds everything from the cache.
 - **🛡️ Essential domains guard.** The connectivity checks of Android and of your phone's maker, push notifications, Play services, time sync, the servers your lists come from and your Private DNS provider are never blocked, even when a list contains them.
 - **🔗 Works with or without a metamodule.** At every boot StevenBlock checks that Android really uses its hosts file. If your root manager didn't mount it, StevenBlock mounts it itself.
 - **🔒 Private by design.** Local only, token-protected, zero telemetry, and the WebUI loads nothing from the internet — not even fonts.
@@ -112,9 +114,9 @@ Lists change every day, so this table has no entry counts. The WebUI shows the c
 > 🔒 hBlock's server only accepts TLS 1.3 connections. StevenBlock's built-in downloader speaks TLS 1.3 on Android 10 and newer. On a device where only BusyBox `wget` works, hBlock is marked **🔒 Needs TLS 1.3** and can't be selected.
 
 > [!WARNING]
-> 🟠 Pro++ and 🔴 Ultimate are strict on purpose. If something stops working, use **🔍 Check this domain** or the **🎬 Block Recorder** to find the culprit, add it as an **✅ Allow** rule, or step down to a lighter list.
+> 🟠 Pro++ and 🔴 Ultimate are strict on purpose. If something stops working, use **🧩 Rules → Check this domain** or the **🎬 Block Recorder** to find the culprit, add it as an **✅ Allow** rule, or step down to a lighter list.
 
-- 🧪 **Try a list first.** **🧪 Try** on a list card uses that list for 30 minutes, 1 hour or 4 hours. A notice shows the trial with **📌 Keep it** and **↩️ Switch back now**, and when the time is up StevenBlock switches back to your previous list by itself — with a notification if you turned them on.
+- 🧪 **Try a list first.** Tap a list and pick **30 min**, **1 hour** or **4 hours**. A notice on **🏠 Home** shows the trial with **📌 Keep it** and **↩️ Switch back**, and when the time is up StevenBlock switches back to your previous list by itself — with a notification if you turned them on.
 - ⚡ **Cached lists switch instantly.** Lists you used before stay in a compressed cache and are marked **⚡ Cached**, so switching back, trials, profiles and restores need no download. A cached list that is more than a week old is checked for a newer version once when it comes back.
 - 📚 **A signed catalog.** The lists, add-ons and fix packs come from a small catalog file in the module. StevenBlock looks for a newer catalog once a day during updates and only uses it when its digital signature matches the key built into the module.
 
@@ -122,7 +124,7 @@ Lists change every day, so this table has no entry counts. The WebUI shows the c
 
 ## ➕ Add-ons
 
-Add-ons are optional lists that are **stacked on top of your main list**. Flip the switches you want in **📋 Lists → ➕ Add-ons**, tap **✅ Apply**, and StevenBlock downloads, merges and de-duplicates everything in one go. Each add-on shows how many entries it has and how many of them are actually new on top of your main list.
+Add-ons are optional lists that are **stacked on top of your main list**. Flip the switches you want in **📋 Lists → Add-ons**, tap **✅ Apply**, and StevenBlock downloads, merges and de-duplicates everything in one go. Each add-on shows how many entries it has and how many of them are actually new on top of your main list.
 
 | Group | Add-on | Source | What it blocks |
 |---|---|---|---|
@@ -150,7 +152,7 @@ Add-ons are optional lists that are **stacked on top of your main list**. Flip t
 
 ### 🩹 Fix packs
 
-Strict lists sometimes block services that apps can't work without. A fix pack lets them through with one switch, below the add-ons in **📋 Lists**. It takes effect right away — nothing is downloaded — and a toast offers **↩️ Undo**.
+Strict lists sometimes block services that apps can't work without. A fix pack lets them through with one switch in **📋 Lists → Fix packs**. It takes effect right away — nothing is downloaded — and a toast offers **↩️ Undo**.
 
 | Fix pack | Lets through |
 |---|---|
@@ -162,7 +164,7 @@ Your own **⛔ Block** rules always win over a fix pack.
 
 ### 🔗 Your own lists
 
-Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBlock understands classic hosts files, plain domain lists (one domain per line) and simple `||domain^` lists. You can add up to **8** custom lists, each up to **64 MB**.
+Tap **Add a list** below the add-ons and paste the HTTPS address of any hosts file. StevenBlock understands classic hosts files, plain domain lists (one domain per line) and simple `||domain^` lists. You can add up to **8** custom lists, each up to **64 MB**.
 
 > [!IMPORTANT]
 > A hosts file has no wildcards. When a list was written for wildcard-capable blockers — plain domain lists and `||domain^` lists usually are — StevenBlock blocks exactly the domains that are listed, not their subdomains. Lists published in hosts format work best.
@@ -184,7 +186,7 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 - ⚠️ **KernelSU, KernelSU Next and SukiSU: Make sure to disable Umount for Chrome.** Open your root manager → **Superuser** → **Chrome** → turn off **Umount modules**, and do the same for every browser you use. Otherwise the browser sees the original hosts file and ads may keep showing there. On **APatch** the same switch is called **Exclude modifications**, and on **Magisk** it's the **DenyList**.
 - 🔗 **Metamodules:** recent KernelSU, SukiSU and APatch releases leave module mounting to a *metamodule* (such as meta-overlayfs). StevenBlock doesn't depend on one: right after the boot-time mount, and again when boot finishes, it checks that `/system/etc/hosts` really is its file and bind-mounts the file itself if not.
 - 🧰 StevenBlock uses the BusyBox that ships with your root manager for every task, including requests from the browser WebUI. Without a root manager BusyBox it falls back to Android's own tools.
-- 🌐 Lists are downloaded by a tiny bundled helper that runs on Android's own network stack through `app_process`: it uses the network's DNS servers, the system certificate store, compressed transfers and, on Android 10 and newer, TLS 1.3. If the helper can't start, StevenBlock falls back to `curl` and then to BusyBox `wget`. **🩺 Health Check** shows which one is in use.
+- 🌐 Lists are downloaded by a tiny bundled helper that runs on Android's own network stack through `app_process`: it uses the network's DNS servers, the system certificate store, compressed transfers and, on Android 10 and newer, TLS 1.3. If the helper can't start, StevenBlock falls back to `curl` and then to BusyBox `wget`. **🩺 Health check** shows which one is in use.
 
 <a id="installation"></a>
 
@@ -201,7 +203,7 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 6. **⚠️ On KernelSU, KernelSU Next or SukiSU:** make sure to disable Umount for Chrome — **Superuser** → **Chrome** → turn off **Umount modules** — and for every other browser you use. Then run **🧰 Tools → 🛡️ Protection Test** to confirm.
 
 > [!TIP]
-> **No internet during install? No problem.** StevenBlock writes a clean localhost-only hosts file and finishes the installation anyway. After you reboot it tries the download again by itself, a few times at every boot, and you can always tap **⬇️ Download now** in the WebUI.
+> **No internet during install? No problem.** StevenBlock writes a clean localhost-only hosts file and finishes the installation anyway. After you reboot it keeps retrying in the background until your list is there, and you can always tap **⬇️ Download now** on **🏠 Home**.
 
 > [!NOTE]
 > Updating keeps your main list, add-ons, custom lists, domain rules, settings and your enabled or disabled state.
@@ -210,81 +212,55 @@ Tap **➕ Add a list** and paste the HTTPS address of any hosts file. StevenBloc
 
 ## 🖥️ WebUI Tour
 
-### 🛡️ Header
+The WebUI has five tabs: **🏠 Home**, **📋 Lists**, **🧩 Rules**, **🧰 Tools** and **⚙️ Settings**. On phones they sit in a bar at the bottom, on tablets and in landscape windows from 960 px in a sidebar. **🔄 Refresh** and the 🌙 / ☀️ button are always at the top right, and Android's back gesture works the way you expect: it closes a dialog first, then leaves a page.
 
-The StevenBlock logo, the version and a live status badge: **🟢 Active**, **⏸️ Paused**, **🔴 Disabled**, **🟡 Reboot required**, **⚠️ Overridden** or **🔴 Not active**. The 🌙 / ☀️ button switches between the dark (default) and light themes and remembers your choice. Right below, quick links jump to **Lists**, **Rules**, **Actions**, **Tools** and **Logs**.
+### 🏠 Home
 
-### 🔔 Banner
-
-The banner below the header only appears when something needs you:
-
-- 🔁 **Saved changes are waiting for a reboot.** **🔁 Reboot now** always asks for confirmation first. With live apply you will rarely see it.
-- ⏸️ **Blocking is paused.** It shows when blocking turns back on, and **▶️ Resume now** ends the pause right away.
-- ⚠️ **Another module overrides the hosts file.** **🧩 Fix it** turns that module off after a confirmation, and StevenBlock takes over — live when your device allows it, otherwise after a reboot.
-
-### 📊 Protection overview
-
-The number of blocked domains, the main list with its level, how many add-ons are stacked on top, your rule counts, when the lists were last updated and whether the hosts file is actually applied to the system. Small tags show whether **⚡ live apply** and **🔄 auto-update** are on, whether your **🔏 Private DNS** provider is protected, and whether **👨‍👩‍👧 Family Mode**, **🩹 fix packs** or **⏳ timed rules** are active. The update time turns amber when your lists are more than a week old.
-
-### 📣 Notices and suggestions
-
-Cards right below the overview tell you what's going on and what's worth doing:
-
-- ⚠️ **“Make sure to disable Umount for Chrome.”** — on KernelSU, KernelSU Next and SukiSU, with the steps, **🛡️ Check my browsers** and **👍 Got it**.
-- 🧪 **A list trial** — when it switches back, with **📌 Keep it** and **↩️ Switch back now**.
-- 🎬 **The Block Recorder is running** — until when, with **🎬 Open**.
-- ⏰ **A scheduled profile is active.**
-- 💡 **Suggestions** with a one-tap fix and **✕ Hide**: the tracker add-on for your phone, add-ons that add almost nothing on top of your main list, allow rules that don't match anything, block rules your lists already cover, old lists, live apply being off, browsers that can't see the hosts file or skip it with secure DNS, and a slow hosts file.
+- 🛡️ **The headline says what's true right now** — *You're protected*, *Taking a break*, *Almost there* or *Not protected* — with the reason below it.
+- 🔢 **The main card** shows how many domains are blocked, how many come from your main list, your add-ons and your rules, and which main list is active. The round **⏻ power button** turns blocking off or on. Turning it off swaps in a clean localhost-only hosts file and keeps your lists and rules; turning it on rebuilds from the cache without a download.
+- 🔄 **Update lists** checks your main list and every add-on and downloads only what changed.
+- ⏸️ **Pause** offers **5 minutes**, **15 minutes**, **1 hour** or **Custom**: any number of minutes up to 24 hours, or until a time of day. Blocking turns back on by itself, even across a reboot. Pausing needs live apply, because a pause that only starts after a reboot wouldn't help.
+- 🧱 **Four tiles** open the page behind them: last update, add-ons, your rules and the hosts file.
+- 📣 **Notices appear only when something needs you:**
+  - 🔁 changes that wait for a reboot, with **🔁 Reboot now**,
+  - ⚠️ another module that overrides the hosts file, with **🧩 Fix it**,
+  - ⚠️ **“Make sure to disable Umount for Chrome.”** on KernelSU, KernelSU Next and SukiSU, with the steps, **🛡️ Check my browsers** and **👍 Got it**,
+  - 🧪 a list trial with **📌 Keep it**, a running Block Recorder, or a scheduled profile,
+  - 💡 suggestions with a one-tap fix and **Hide**: the tracker add-on for your phone, add-ons that add almost nothing, rules that no longer do anything, old lists, live apply being off, browsers that skip the hosts file and a slow hosts file.
+- 📊 **All details** lists everything StevenBlock knows about its state: lists, counts, who mounted the hosts file, automation, Private DNS, storage, root manager and version.
 
 ### 📋 Lists
 
-Every main list as a card with its name, a short description, a level badge (🟢 / 🔵 / 🟡 / 🟠 / 🔴), the entry count and the last-update date. The active list is highlighted with a **✅ Active** badge and a colored border.
+- 🎚️ **Main list** — every list with its strength, entry count and age. Tap one to see its details, then **⬇️ Use this list** or try it for **30 min**, **1 hour** or **4 hours**. **⚡ Cached** marks lists that switch without a download.
+- ➕ **Add-ons** — one switch each, grouped into **🎭 Content categories**, **🔐 Security**, **📱 Device and app trackers** and **🔗 Your own lists**. Flip as many as you like, then tap **✅ Apply**. The confirmation shows exactly what is turned on and off, with any warnings.
+- 🩹 **Fix packs** — each switch takes effect right away.
 
-- **⬇️ Use this list** opens a confirmation with the list's details, then shows live progress: **⬇️ Download → 🔍 Verify → 🧹 Optimize → 📦 Install**, with percentage, size and speed. Your add-ons and rules are kept.
-- **✖️ Cancel** stops a download safely — nothing is changed.
-- **🔽 Hide** tucks the progress into a small bar at the bottom while you keep exploring. Close the WebUI and come back later — a running task is still shown.
-- **🧪 Try** uses a list for a while and switches back by itself. **⚡ Cached** marks lists that switch without a download.
-- **🔄 Refresh** re-reads entry counts and dates. They are cached for 6 hours.
-- If a count can't be fetched, the card says **❌ Couldn't fetch entry count** with a **🔁 Retry** button.
+While StevenBlock works, a progress card shows every step — **Download → Verify → Optimize → Install** — with percentage and size. **✖️ Cancel** stops a download safely, and **Hide** turns the card into a small bar while you keep exploring. Close the WebUI and come back later: a running task is still there.
 
-### ➕ Add-ons
+### 🧩 Rules
 
-Below the main lists: one row per add-on with a switch, grouped into **🎭 Content categories**, **🔐 Security**, **📱 Device & app trackers** and **🔗 Your own lists**. Flip as many switches as you like — a bar appears with **↩️ Reset** and **✅ Apply**, and the confirmation lists exactly what will be turned on and off, including any warnings. When several lists are downloaded, the progress shows which one is in flight, for example *Downloading Gambling (2 of 3)*. The **🩹 Fix packs** follow below the add-ons, each with its own switch that takes effect right away.
+Type a domain, paste a full link or enter a keyword. **Check this domain** tells you whether and why it is blocked. **✅ Allow** and **⛔ Block** add a rule that lasts **Forever**, **15 min**, **1 hour** or **1 day**. Your rules are listed below with a filter, the end time of timed rules, **📥 Import** and **📤 Export**. A toast offers **↩️ Undo** after every change. See the [🧩 Domain Rules Guide](#domain-rules-guide).
 
-### 🧩 Domain Rules
+### ⚙️ Settings
 
-Type a domain or paste a full URL, pick how long the rule should last — **♾️ Always**, **⏳ 15 min**, **⏳ 1 hour** or **⏳ 1 day** — then tap **✅ Allow Domain** or **⛔ Block Domain**. **🔍 Check this domain** tells you whether and why a domain is blocked. Your rules appear in two tabs with a 🗑️ button to remove each one, a **⏳** tag with the end time on timed rules, a filter box once the list gets long, and **📥 Import rules** / **📤 Export rules** at the bottom. After every change a toast offers **↩️ Undo**. See the [🧩 Domain Rules Guide](#domain-rules-guide).
-
-### ⚡ Actions
-
-- **🔄 Update Lists** — checks your main list and every add-on, and only downloads what changed. Otherwise you'll see **✅ Already up to date**.
-- **📊 Check Status** — the main list, add-ons, enabled state, total blocked domains, rule counts, last update, auto-update and live apply, whether a reboot is pending, how the hosts file is mounted, your Private DNS provider, the hosts file size, your root manager and the module version.
-- **⏻ Disable / Enable Blocker** — Disable swaps in a clean localhost-only hosts file but keeps your lists and rules. Enable rebuilds the hosts file from the cache instantly, without downloading again.
-- **⏸️ Pause** — The Disable dialog also offers **5 min**, **15 min**, **1 hour** and **⏱️ Custom**: any number of minutes up to 24 hours, or until a time of day. Blocking turns back on by itself when the time is up, even across a reboot. While paused, the tile reads **Resume Blocker**. Pausing needs live apply, because a pause that only starts after a reboot wouldn't help.
-- **🩺 Health Check** — verifies the hosts file line by line and by checksum, the mount, conflicting modules, the cache, list age, the timer, Family Mode, the list catalog, the downloader, the connection to the list server, BusyBox, free storage and your Private DNS provider, and shows the last Speed Test and Protection Test. **📋 Report** turns it all into text you can copy into a bug report.
-- **⚙️ Settings** — **⚡ Live apply** on or off, **🔔 Notifications** on or off, the **🔄 Auto-update** interval with **📶 Only on Wi-Fi**, **🔌 Only while charging** and this month's data use, the **▶️ Action button** on KernelSU, KernelSU Next, SukiSU and APatch, and **💾 Backup**: **📤 Export** shows your whole setup as text, **🔗 Share** sends it to another app, **💾 Save to Downloads** writes it to `Download/StevenBlock`, and **📥 Restore backup** brings it back on this or another device, with a preview before anything changes.
-- **🛠️ Repair** — rebuilds the hosts file from your cached lists and rules, checks it again and mounts it if needed. Nothing is downloaded.
-
-### 📜 Logs
-
-Every operation is logged with a timestamp and a level — **ℹ️ INFO**, **⚠️ WARN** or **❌ ERROR** — color-coded and scrolled to the newest entry. Filter by **⚠️ Warnings** or **❌ Errors**, copy the log with **📋**, or **🧹 Clear logs** after a confirmation. The log keeps the latest 500 lines.
+- **⚡ Live apply** and **🔔 Notifications**.
+- **🔄 Auto-update** off, daily, every 3 days or weekly, with **📶 Only on Wi-Fi**, **🔌 Only while charging** and the data used this month.
+- **▶️ Action button** — what it does on KernelSU, KernelSU Next, SukiSU and APatch.
+- **🎨 Appearance** — 🌙 Dark, ☀️ Light or 📱 System.
+- **💾 Backup & Restore**, **📜 Logs**, the version, and links to the project and the lists it is built on.
 
 > [!TIP]
 > 📋 **Long-press to copy.** Long-press a domain, a rule, a lookup result or a log line to copy it.
-
-### 🙌 Credits
-
-Links to the developer's GitHub and the Telegram group, plus the blocklist and font projects StevenBlock is built on. Links open in your browser.
 
 <a id="tools"></a>
 
 ## 🧰 Tools
 
-The **🧰 Tools** section of the WebUI holds six tools.
+Everything on the **🧰 Tools** tab, one page each.
 
 ### 🎬 Block Recorder
 
-Something doesn't load and you don't know which domain is to blame? Tap **🎬 Block Recorder**, pick **2**, **5** or **10 minutes**, open the app or website that misbehaves, and come back. Every blocked domain it tried to reach is listed under the app, with how often it was tried and which list or rule blocks it. Each row offers:
+Something doesn't load and you don't know which domain is to blame? Open **🎬 Block Recorder**, pick **2**, **5** or **10 minutes**, open the app or website that misbehaves, and come back. Every blocked domain it tried to reach is listed under the app, with how often it was tried and which list or rule blocks it. Each row offers:
 
 - **✅ Allow** — adds an allow rule.
 - **⏳ 15 min** — allows it for 15 minutes, to find out whether it's the culprit.
@@ -293,7 +269,7 @@ Something doesn't load and you don't know which domain is to blame? Tap **🎬 B
 How it works: blocked domains point to `0.0.0.0`, which Android connects to the device itself. While the Recorder runs, a small helper listens on `127.0.0.1` ports 443 and 80, reads only the name of the server the app wanted — the TLS server name or the HTTP `Host` header — and closes the connection right away. It finds the app from Android's connection table. The hosts file isn't changed, nothing leaves the device, the recording stops by itself and is cleared at every boot.
 
 > [!NOTE]
-> Chrome and other Chromium browsers drop requests to `0.0.0.0` before they leave the browser, so websites in them don't show up. Apps, Firefox and its forks do. For websites in Chrome, use **🔍 Check this domain** or a timed allow rule.
+> Chrome and other Chromium browsers drop requests to `0.0.0.0` before they leave the browser, so websites in them don't show up. Apps, Firefox and its forks do. For websites in Chrome, use **Check this domain** or a timed allow rule.
 
 ### 🛡️ Protection Test
 
@@ -311,13 +287,13 @@ Android reads the hosts file from top to bottom on every lookup on many ROMs. Th
 
 ### ⏰ Profiles & Schedules
 
-- 💾 **Save current lists** stores your main list and add-ons under a name such as *Work*, *Travel* or *Kids*. **▶️ Apply** switches to a profile — cached lists switch without a download. Up to 8 profiles.
+- 💾 **Save** stores your main list and add-ons under a name such as *Work*, *Travel* or *Kids*. **Apply** switches to a profile — cached lists switch without a download. Up to 8 profiles.
 - 🗓️ A **schedule** picks days, a start and an end time and a profile — for example weekdays 09:00–18:00 *Focus*, or every night 23:00–07:00 *Sleep*. StevenBlock switches to the profile when the schedule starts and back to your usual setup when it ends. Changes you make in between stay until the next switch. Up to 8 schedules.
 - 🔁 Schedules keep working across reboots: if the phone was off when a schedule started or ended, StevenBlock catches up at the next boot.
 
 ### 🕘 History & Undo
 
-Before every change of your lists, add-ons, fix packs, Family Mode or rules, StevenBlock saves your setup. **🕘 History** lists the last 30 changes — what changed and when — and **↩️ Restore** brings back the setup from before any of them. Your current setup is saved first, so a restore can be undone too. **↩️ Undo** in the toast after a rule change reverts just that change.
+Before every change of your lists, add-ons, fix packs, Family Mode or rules, StevenBlock saves your setup. **🕘 History & Undo** lists the last 30 changes — what changed and when. **↩️ Undo** takes the newest one back, and **Restore** brings back the setup from before any other. Your current setup is saved first, so a restore can be undone too. **↩️ Undo** in the toast after a rule change reverts just that change.
 
 ### 👨‍👩‍👧 Family Mode
 
@@ -329,6 +305,20 @@ Family Mode makes the web safer for every app on the device:
 
 The redirects are written by StevenBlock itself, never by a list, and checked like every other line of the hosts file. Anyone who can open your root manager can still turn Family Mode off.
 
+### 🩺 Health check & Repair
+
+**🩺 Health check** verifies the hosts file line by line and by checksum, the mount, conflicting modules, the cache, list age, the timer, Family Mode, the list catalog, the downloader, the connection to the list server, BusyBox, free storage and your Private DNS provider, and shows the last Speed Test and Protection Test. **📋 Report** turns it all into text you can copy into a bug report.
+
+**🛠️ Repair** rebuilds the hosts file from your cached lists and rules, checks it again and mounts it if needed. Nothing is downloaded.
+
+### 💾 Backup & Restore
+
+**📋 Show and copy**, **🔗 Share** or **💾 Save to Downloads** (`Download/StevenBlock`) your whole setup as plain text: main list, add-ons, fix packs, Family Mode, your own lists, profiles, schedules, rules and settings. **📥 Restore** takes that text back on this or another device and shows what it contains before anything changes.
+
+### 📜 Logs
+
+Every operation is logged with a time and a level. Filter by **⚠️ Warnings** or **❌ Errors**, **📋 Copy** the log or **🧹 Clear** it after a confirmation. The log keeps the latest 500 lines.
+
 <a id="live-apply"></a>
 
 ## ⚡ Live Apply
@@ -338,7 +328,7 @@ Most changes take effect right away, without a reboot, whenever your device allo
 1. **✍️ Write in place.** The new hosts file is first built and checked next to the old one, then written into the very file that is already mounted over `/system/etc/hosts`. Everything that reads the hosts file sees the new content right away.
 2. **🔍 Check the result.** StevenBlock compares the live `/system/etc/hosts` with its own file. Only when they match does it report **Active now**.
 3. **🔗 Mount directly if needed.** If Android is using a stale copy — some metamodules mount a copy made at install time — and no other module provides a hosts file, StevenBlock bind-mounts its own file.
-4. **🔁 Fall back honestly.** If none of that works, for example because another module owns the hosts file, you get the **🟡 Reboot required** banner. Your change is saved either way.
+4. **🔁 Fall back honestly.** If none of that works, for example because another module owns the hosts file, **🏠 Home** asks you for a reboot. Your change is saved either way.
 
 - 🧽 After a live change StevenBlock asks Android to flush its DNS cache where the system supports it. Apps that were already open can hold on to old answers for a little while — close and reopen them if a change doesn't seem to arrive.
 - 🧱 **Prefer changes to wait for a reboot?** Turn **⚡ Live apply** off in **⚙️ Settings**. StevenBlock then swaps the hosts file atomically, and the change takes effect after the next reboot.
@@ -356,7 +346,7 @@ Auto-update is **off by default**. Turn it on in **⚙️ Settings** and choose 
 - 🗜️ **Compressed downloads.** Lists are transferred compressed — in our measurements about 75–80% less data than the plain file. Only BusyBox `wget`, the last fallback, can't do this.
 - ⚡ **No reboot.** With live apply, an updated list is active as soon as it is installed.
 - 📊 **What changed.** After an update the result shows how many domains were added and removed, with examples.
-- 🧯 **Held for review.** If a list suddenly shrinks below half or grows to more than three times its size (by at least 10,000 entries), the new version is held back and the previous one stays in use. The result shows examples from the held version — open **🔄 Update Lists** and tap **⬇️ Install anyway** if you expect the change.
+- 🧯 **Held for review.** If a list suddenly shrinks below half or grows to more than three times its size (by at least 10,000 entries), the new version is held back and the previous one stays in use. The result shows examples from the held version — tap **⬇️ Install anyway** if you expect the change.
 - 🛑 **Polite on failure.** If an update fails, for example because you're offline, StevenBlock waits about an hour before trying again and logs it once.
 - 🔔 **Notifications.** With notifications on, you're told when an automatic update installed something, was held back or failed.
 - 📈 **⚙️ Settings** shows how much data StevenBlock used for downloads this month. Some lists change several times a day — **Weekly** and **📶 Only on Wi-Fi** keep mobile data use low.
@@ -382,7 +372,7 @@ Domain rules sit on top of your lists, and they stay when you switch lists or ch
 
 ### ⏳ Timed rules
 
-Pick **⏳ 15 min**, **⏳ 1 hour** or **⏳ 1 day** before you tap **✅ Allow Domain** or **⛔ Block Domain**, and the rule removes itself on time — even across a reboot. It's the quick way to test whether a domain is the one that breaks something, or to let a site through for one visit. A timed rule shows a **⏳** tag with its end time. Adding the same timed rule again extends it. From the command line, add the minutes: `rule-add allow example.com 30`.
+Pick **15 min**, **1 hour** or **1 day** before you tap **✅ Allow** or **⛔ Block**, and the rule removes itself on time — even across a reboot. It's the quick way to test whether a domain is the one that breaks something, or to let a site through for one visit. A timed rule shows a **⏳** tag with its end time. Adding the same timed rule again extends it. From the command line, add the minutes: `rule-add allow example.com 30`.
 
 ### 🧹 Keeping rules tidy
 
@@ -393,10 +383,10 @@ After every rebuild StevenBlock notes which allow rules don't match anything on 
 
 ### 🔍 Check a domain
 
-Type a domain, a URL or just a keyword and tap **🔍 Check this domain**:
+Type a domain, a URL or just a keyword and tap **Check this domain**:
 
 - ⛔ **Blocked** — and by which list, add-on or rule. One tap on **✅ Allow it** fixes a false positive.
-- ⏳ **Allow for 15 min** and **🚩 Report a false positive** sit next to **✅ Allow it** for domains your lists block.
+- ⏳ **Allow for 15 min** and **🚩 Report a mistake** sit next to **✅ Allow it** for domains your lists block.
 - ✅ **Allowed** by one of your rules (with its end time when it's a timed rule) or by a fix pack — including which lists would block it otherwise.
 - 👨‍👩‍👧 **Family Mode** — for the search and YouTube domains that are sent to their SafeSearch or Restricted Mode server.
 - ✅ **Not blocked** — with **⛔ Block it** right there, and a count of blocked subdomains if there are any, plus **✅ Allow all subdomains**.
@@ -404,7 +394,7 @@ Type a domain, a URL or just a keyword and tap **🔍 Check this domain**:
 
 ### 📥 Import and 📤 export
 
-**📤 Export rules** shows all of your rules as plain text to copy and keep. **📥 Import rules** takes that text back — or any list of domains:
+**📤 Export** shows all of your rules as plain text to copy and keep. **📥 Import** takes that text back — or any list of domains:
 
 ```
 allow example.com
@@ -432,13 +422,13 @@ Your hosts file is too important to gamble with, so StevenBlock checks everythin
 8. **🧾 Checksum at every boot.** StevenBlock records a checksum after each change and compares it at boot. A truncated, tampered or missing hosts file is rebuilt from the cache before it is mounted.
 9. **🔗 Mount check at every boot.** If Android isn't using StevenBlock's file and no other module provides one, StevenBlock bind-mounts it directly — `/system` itself is never written.
 10. **🔏 Private DNS guard.** If Android's Private DNS is set to a provider hostname, that hostname is left out of the blocklist, so a list can never cut you off from your own DNS provider. Your own Block rule still wins if you add one.
-11. **🛡️ Essential domains guard.** Android's connectivity checks, push notifications (FCM), Play services, time sync and the servers your lists are downloaded from are left out of the blocklist too, whatever a list contains. Your own Block rule still wins. **🔍 Check this domain** tells you when a domain is kept reachable this way.
+11. **🛡️ Essential domains guard.** Android's connectivity checks, push notifications (FCM), Play services, time sync and the servers your lists are downloaded from are left out of the blocklist too, whatever a list contains. Your own Block rule still wins. **Check this domain** tells you when a domain is kept reachable this way.
 12. **🧯 Unusual updates are held back.** A list that suddenly shrinks below half or grows to more than three times its size keeps its previous version until you confirm the new one.
 13. **🧯 Connectivity Guard.** The connectivity check addresses your phone actually uses, read from Android's settings, and those of Xiaomi, Huawei, Honor, OPPO, OnePlus, realme and vivo are left out of the blocklist. On Android 9 and older, where a blocked check address can make Android drop the connection, StevenBlock also asks Android to check the connection after every list change and rolls back automatically when the new hosts file is to blame.
 14. **🕘 History.** Your setup is saved before every change, so any of the last 30 can be brought back.
 15. **📚 Signed catalog.** A list catalog downloaded from the StevenBlock repository is only used when its ECDSA signature matches the key built into the module.
 16. **🧽 DNS cache flush.** StevenBlock tries the `ndc resolver` methods your Android version supports after a live change.
-17. **📜 Nothing fails silently.** Every error appears in the WebUI and in the log, and **🩺 Health Check** re-verifies the whole setup whenever you ask.
+17. **📜 Nothing fails silently.** Every error appears in the WebUI and in the log, and **🩺 Health check** re-verifies the whole setup whenever you ask.
 
 <a id="privacy-security"></a>
 
@@ -446,11 +436,11 @@ Your hosts file is too important to gamble with, so StevenBlock checks everythin
 
 - 🏠 **Local only.** When you open the WebUI with the Action button, its server listens on `127.0.0.1:9090` only — never on your network — and only while you use it. The built-in WebUI of KernelSU, KernelSU Next, SukiSU and APatch needs no server at all.
 - 🔑 **Token protected.** Every server start creates a fresh random session token. It reaches your browser in the fragment of the link — the part browsers never send to a server — is removed from the address bar right away, and travels in the request body from then on. Requests without the right token, with a foreign `Host` or `Referer`, or with an unexpected method are rejected, so other apps and websites can't control StevenBlock.
-- 🖼️ **No framing.** In a browser, the WebUI refuses to run inside another page.
+- 🖼️ **No framing, no foreign code.** In a browser, the WebUI refuses to run inside another page, and a strict content security policy keeps it from loading anything that isn't part of the module.
 - 🧱 **Locked-down backend.** The WebUI can only call a fixed list of commands. It never sends file paths or shell commands, and every input is validated again on the device. The only addresses it can pass along are the custom lists you add yourself: HTTPS only, a real domain name, a strict character set, and still nothing but `0.0.0.0` entries can come out of them.
 - 📵 **Zero telemetry.** No analytics, no tracking, no accounts.
 - 🔤 **No external requests from the WebUI.** Fonts, icons and code are all bundled in the module.
-- 🌐 **The only network traffic** is downloading the lists you chose — and reading their first 8 KB for entry counts, dates and update checks — from their official sources, plus the small signed list catalog from the StevenBlock repository once a day during updates. **🚩 Report** opens GitHub in your browser only when you tap it.
+- 🌐 **The only network traffic** is downloading the lists you chose — and reading their first 8 KB for entry counts, dates and update checks — from their official sources, plus the small signed list catalog from the StevenBlock repository once a day during updates. **🚩 Report a mistake** opens GitHub in your browser only when you tap it.
 - 🎬 **The Block Recorder stays on the device.** It only listens on `127.0.0.1`, reads nothing but the server name an app asked for, answers nothing, and keeps the recording in StevenBlock's private folder until you clear it or reboot.
 - 🎯 **Lists can only block.** Every entry is rewritten to `0.0.0.0`, so even a tampered list can't redirect a domain to another server.
 - 🔐 **Transport.** The built-in downloader and `curl` verify the server's certificate, the built-in downloader against Android's own certificate store. BusyBox `wget`, the last fallback, can't do that — which is exactly why lists can only block and never redirect.
@@ -472,6 +462,7 @@ Every command except `help` prints exactly one line of JSON — `{"ok":…,"code
 | Command | What it does |
 |---|---|
 | `status` | Overall state: lists, counts, applied state, settings. |
+| `bundle <command,command,…>` | Several read-only answers in one call, for example `bundle status,rules,lists`. |
 | `lists` | The catalog of main lists and add-ons. |
 | `apply <list>` | Switch the main list, for example `apply hagezi-pro`. |
 | `try <list> [minutes]` · `try keep` · `try revert` | Try a list for 5 to 1,440 minutes (60 by default), keep it, or switch back now. |
@@ -521,7 +512,7 @@ Your root manager shows new releases on the StevenBlock card. You can also insta
 1. Open your root manager → **Modules** → StevenBlock → **Remove**.
 2. **Reboot.**
 
-On removal StevenBlock stops its WebUI server, its timer and the Block Recorder, then deletes `/data/adb/stevenblock/` with all of its lists, rules, profiles, history and temporary files. Because `/system` was never modified, your original hosts file is back after the reboot — no traces left. Want to keep your setup? Use **💾 Save to Downloads** in **⚙️ Settings → 💾 Backup** first.
+On removal StevenBlock stops its WebUI server, its timer and the Block Recorder, then deletes `/data/adb/stevenblock/` with all of its lists, rules, profiles, history and temporary files. Because `/system` was never modified, your original hosts file is back after the reboot — no traces left. Want to keep your setup? Use **🧰 Tools → 💾 Backup & Restore → 💾 Save to Downloads** first.
 
 <a id="faq"></a>
 
@@ -530,7 +521,7 @@ On removal StevenBlock stops its WebUI server, its timer and the Block Recorder,
 <details>
 <summary>❔ Can I use StevenBlock together with AdAway or Magisk's “Systemless hosts”?</summary>
 
-Please don't. Only one module can provide `/system/etc/hosts`, so two hosts-based blockers fight over the same file. Turn off **Systemless hosts** in Magisk (it creates a module called “Systemless Hosts” — remove it in the Modules tab) and don't use AdAway's root (hosts) mode alongside StevenBlock. The installer, **📊 Check Status** and **🩺 Health Check** warn you when they spot a conflict.
+Please don't. Only one module can provide `/system/etc/hosts`, so two hosts-based blockers fight over the same file. Turn off **Systemless hosts** in Magisk (it creates a module called “Systemless Hosts” — remove it in the Modules tab) and don't use AdAway's root (hosts) mode alongside StevenBlock. The installer, **🏠 Home** and **🩺 Health check** warn you when they spot a conflict.
 
 </details>
 
@@ -562,7 +553,7 @@ They can. Chromium-based browsers (Chrome, Brave, Edge and others) have a built-
 <details>
 <summary>❔ Is a bigger list always better?</summary>
 
-No. Stricter lists block more but also break more, and size has a cost of its own: some ROMs read the whole hosts file on every lookup, so a file with more than a million entries can make name resolution noticeably slower. **🧰 Tools → ⚡ Speed Test** measures that cost on your phone. Start with a list that fits your needs, add the add-ons you actually want, try a stricter list with **🧪 Try** before you switch, and use **🔍 Check this domain** when something breaks.
+No. Stricter lists block more but also break more, and size has a cost of its own: some ROMs read the whole hosts file on every lookup, so a file with more than a million entries can make name resolution noticeably slower. **🧰 Tools → ⚡ Speed Test** measures that cost on your phone. Start with a list that fits your needs, add the add-ons you actually want, try a stricter list for an hour before you switch, and use **Check this domain** when something breaks.
 
 </details>
 
@@ -577,18 +568,18 @@ Those ads are served from the same servers as the videos themselves. A hosts fil
 <summary>❔ A website or app broke. What now?</summary>
 
 1. 🎬 Start the **🧰 Tools → 🎬 Block Recorder**, open the app (or the website in Firefox) that broke, and come back: it lists every blocked domain the app tried to reach. Tap **⏳ 15 min** on a suspect to test it, and **✅ Allow** once you've found it.
-2. 🔍 Know the domain? Type it into **🧩 Domain Rules** and tap **🔍 Check this domain**. If it or one of its subdomains is blocked, tap **✅ Allow it**, **⏳ Allow for 15 min** or **✅ Allow all subdomains**.
+2. 🔍 Know the domain? Type it into **🧩 Rules** and tap **Check this domain**. If it or one of its subdomains is blocked, tap **✅ Allow it**, **⏳ Allow for 15 min** or **✅ Allow all subdomains**.
 3. 🩹 A banking, Microsoft 365 or smart home app? Turn on the matching **🩹 fix pack**.
 4. 🧪 Still not sure? **⏸️ Pause** blocking for 5 minutes and try again — with live apply that takes a second and no reboot, and blocking comes back by itself.
 5. 🎚️ Using 🟠 Pro++ or 🔴 Ultimate? Step down to 🟡 Pro or 🔵 Normal — the stricter lists trade compatibility for blocking power.
-6. 🚩 If a list blocks something it shouldn't, tap **🚩 Report a false positive** so the list's maintainer can fix it for everyone.
+6. 🚩 If a list blocks something it shouldn't, tap **🚩 Report a mistake** so the list's maintainer can fix it for everyone.
 
 </details>
 
 <details>
 <summary>❔ Do I need a metamodule on KernelSU, SukiSU or APatch?</summary>
 
-No. Recent releases of these root managers only mount module files through a metamodule, and some metamodules mount a copy of the module that was made during installation — so later list changes would never reach the system. StevenBlock checks at every boot, and after every change, whether `/system/etc/hosts` is its current file. If it isn't, and no other module provides a hosts file, StevenBlock bind-mounts its own file directly. **📊 Check Status** shows who mounted it under **🔗 Mounted by**.
+No. Recent releases of these root managers only mount module files through a metamodule, and some metamodules mount a copy of the module that was made during installation — so later list changes would never reach the system. StevenBlock checks at every boot, and after every change, whether `/system/etc/hosts` is its current file. If it isn't, and no other module provides a hosts file, StevenBlock bind-mounts its own file directly. **🏠 Home → 📊 All details** shows who mounted it.
 
 </details>
 
@@ -624,43 +615,44 @@ StevenBlock catches up at the next boot: an expired trial switches back to your 
 
 ## 🩺 Troubleshooting
 
-Start with **🩺 Health Check** — it finds most problems on its own — and try **🛠️ Repair** when it reports one.
+Start with **🧰 Tools → 🩺 Health check** — it finds most problems on its own — and try **🛠️ Repair** when it reports one.
 
 | Symptom | Solution |
 |---|---|
-| 🟡 “Not applied yet — reboot required” | Reboot. This appears when live apply is off or when Android couldn't be switched to the new file right away. |
-| ⚠️ “Overridden by another module” | Another module provides `/system/etc/hosts` (often Magisk's Systemless hosts or AdAway). Tap **🧩 Fix it** in the banner to turn it off, or remove it in your root manager. **📊 Check Status** lists the conflicting modules. |
-| 🔴 “Not active” | Android isn't using StevenBlock's hosts file. Tap **🛠️ Repair**, or reboot — StevenBlock mounts it at startup. If it stays, share the **📋 Report** from **🩺 Health Check** in the Telegram group. |
+| 🔁 “Reboot to apply your changes” | Reboot. This appears when live apply is off or when Android couldn't be switched to the new file right away. |
+| ⚠️ “Another module overrides the hosts file” | Another module provides `/system/etc/hosts` (often Magisk's Systemless hosts or AdAway). Tap **🧩 Fix it** to turn it off, or remove it in your root manager. **📊 All details** lists the conflicting modules. |
+| 🔴 “Android isn't using the hosts file yet” | Tap **🛠️ Repair**, or reboot — StevenBlock mounts it at startup. If it stays, share the **📋 Report** from **🩺 Health check** in the Telegram group. |
 | 🧾 “The hosts file doesn't match what StevenBlock built” | Something else changed the file. Tap **🛠️ Repair**. |
 | 🔏 “Your Private DNS provider … is blocked right now” | Tap **🛠️ Repair**. StevenBlock picks up the provider you set in Android and leaves it out of the blocklist. |
-| 🔌 “WebUI server stopped” in the browser | The server stops after 10 minutes without activity. Tap **Action ▶️** again. |
+| 🔌 “The WebUI server stopped” in the browser | The server stops after 10 minutes without activity. Tap **Action ▶️** again. |
 | 🔑 “Session expired” or “Secure session required” | Open the WebUI from the **Action ▶️** button — each press creates a new secure link. |
 | ❌ “Port 9090 is already in use by another app” | Another app is using port 9090. Close it (or reboot) and press **Action ▶️** again. |
 | ❌ “BusyBox httpd isn't available” | Your BusyBox lacks `httpd`. Open the WebUI with KsuWebUI, MMRL or WebUI X instead. |
 | 🌐 “Couldn't reach the list server” | Check your connection and try again. Your previous hosts file stays in place. |
-| 🌐 “… couldn't be looked up (DNS lookup failed)” | The network's DNS didn't answer. The built-in downloader uses the same DNS as your apps, so check your connection or switch networks. If **🩺 Health Check** says BusyBox `wget` is in use, some networks block the DNS it uses. |
+| 🌐 “… couldn't be looked up (DNS lookup failed)” | The network's DNS didn't answer. The built-in downloader uses the same DNS as your apps, so check your connection or switch networks. If **🩺 Health check** says BusyBox `wget` is in use, some networks block the DNS it uses. |
 | 🔒 “… only accepts TLS 1.3 connections” | That list's server (hBlock) needs TLS 1.3, which the downloader on your device can't make. Pick another list. |
-| 🧯 “… changed unusually … the previous version was kept” | A list shrank or grew far more than usual, so StevenBlock kept the version you had. If you expect the change, open **🔄 Update Lists** and tap **⬇️ Install anyway**, or run `update force`. |
-| ⏸️ “Pausing needs live apply” | Pausing only works when changes take effect without a reboot. Use **⏻ Disable** instead, or turn **⚡ Live apply** on and fix what keeps it from working. |
+| 🧯 “… changed unusually … the previous version was kept” | A list shrank or grew far more than usual, so StevenBlock kept the version you had. If you expect the change, tap **🔄 Update lists** and then **⬇️ Install anyway**, or run `update force`. |
+| ⏸️ “Pausing needs live apply” | Pausing only works when changes take effect without a reboot. Turn blocking off with the **⏻ power button** instead, or turn **⚡ Live apply** on and fix what keeps it from working. |
 | 🔔 No notifications appear | Make sure notifications for Android's **Shell** app are allowed in the system settings. Turning **🔔 Notifications** on sends a test notification. |
 | 🧱 “The server sent a web page instead of a hosts list” | A captive portal or network filter answered instead of the list server. Sign in to the network or switch networks, then retry. |
 | 🐘 “… is larger than 64 MB” | The list is too big for a hosts file. Pick a smaller edition of it. |
 | 📉 “Only … valid entries were found” | The address doesn't point to a list StevenBlock can read. Use the list's hosts-format address. |
-| ⏳ “Setup pending” after installing offline | Connect to the internet — StevenBlock retries automatically at boot — or tap **⬇️ Download now**. |
-| ❌ “Couldn't fetch entry count” on a card | Tap **🔁 Retry** on the card or **🔄 Refresh** at the top of the list section. |
+| ⏳ “Your first list isn't downloaded yet” after installing offline | Connect to the internet — StevenBlock keeps retrying while your phone is on — or tap **⬇️ Download now**. |
+| ⚠️ “Details unavailable” on a list | Its entry count couldn't be read. Tap **🔄 Refresh** at the top. |
 | 🔄 Auto-update is on but “the timer isn't running” | It starts at boot. Tap **🛠️ Repair**, or open **⚙️ Settings** and pick the interval again to start it right now. |
 | 🔄 An automatic update doesn't run | With **📶 Only on Wi-Fi** or **🔌 Only while charging** on, a due update waits for that — the log says so once. |
 | 🎬 “The Recorder couldn't start” | Another app already uses port 443 or 80 on this device. Close it and try again. The Recorder also needs active blocking and StevenBlock's Android helper. |
-| 🎬 The Recorder shows nothing for a website | Chromium browsers drop blocked requests themselves. Try the site in Firefox, or use **🔍 Check this domain**. |
+| 🎬 The Recorder shows nothing for a website | Chromium browsers drop blocked requests themselves. Try the site in Firefox, or use **Check this domain**. |
 | 🧯 “StevenBlock rolled it back” after a list change | On Android 9 and older, Android couldn't confirm the internet connection with the new hosts file, so the previous one came back. Pick another list or check your allow rules. |
 | 📺 Ads still show in a browser | **Make sure to disable Umount for Chrome** and your other browsers, and turn off their secure DNS — **🛡️ Protection Test** shows which one is to blame. See the FAQ. |
 
-Still stuck? Open **🩺 Health Check → 📋 Report**, copy it and ask in the [Telegram group](https://t.me/stevenblockmodule).
+Still stuck? Open **🩺 Health check → 📋 Report**, copy it and ask in the [Telegram group](https://t.me/stevenblockmodule).
 
 <a id="for-developers"></a>
 
 ## 🛠️ For Developers
 
+- 🖥️ **WebUI.** `webroot/` is plain HTML, CSS and JavaScript modules: `js/lib` talks to the engine and holds the shared parts, `js/views` has one file per tab. There is nothing to build. `sh src/sync-demo.sh <website-folder>` copies it into the live demo of the website.
 - 🧪 **Self-test.** `sh sb.sh selftest` runs the built-in tests — list catalog, list processing, compiling, verification, rules, incremental rule changes, timed rules, schedules, history, cache and Family Mode — in a sandbox, and the Android helper's own tests when it can start. It never touches your real setup.
 - ☕ **Android helper.** `src/stevenblock/Fetch.java` is the downloader, resolver, speed test, network check, Block Recorder and signature check in one small class. `src/build.sh` tests it and rebuilds `bin/fetch.dex` (set `JAVA_HOME` and `R8_JAR`).
 - 📚 **List catalog.** `catalog.txt` defines the main lists, add-ons, fix packs and notices. After editing it, raise the revision in its first line and sign it with `sh src/sign-catalog.sh <private-key.pem>`, which writes `catalog.sig`. Never remove a list from the catalog — mark it `retired` in the warning field instead, so nobody's setup breaks. The private key never goes into the repository.
@@ -674,13 +666,13 @@ StevenBlock stands on the shoulders of these outstanding open-source projects:
 - **[StevenBlack](https://github.com/StevenBlack/hosts)** — the unified hosts list behind our default, StevenBlack Main, and the fake news, gambling, adult content and social network extensions.
 - **[hBlock](https://github.com/hectorm/hblock)** — merges many reputable blocklists into one hosts file.
 - **[HaGeZi](https://github.com/hagezi/dns-blocklists)** — the Light, Normal, Pro, Pro++ and Ultimate lists, the Encrypted DNS bypass and Threat Intelligence feeds and the native tracker lists.
-- **[Inter](https://github.com/rsms/inter)** by Rasmus Andersson — the typeface of the WebUI, bundled under the SIL Open Font License 1.1.
+- **[Geist](https://github.com/vercel/geist-font)** by Vercel and basement.studio — the typeface of the WebUI and the website, bundled under the SIL Open Font License 1.1.
 
 <a id="license"></a>
 
 ## 📄 License
 
-StevenBlock is released under the **GNU General Public License v2.0** — see [LICENSE](LICENSE). The blocklists belong to their maintainers and are downloaded directly from their official sources. The Inter font is distributed under the SIL Open Font License 1.1; its license is included in `webroot/fonts/LICENSE.txt`.
+StevenBlock is released under the **GNU General Public License v2.0** — see [LICENSE](LICENSE). The blocklists belong to their maintainers and are downloaded directly from their official sources. The Geist font is distributed under the SIL Open Font License 1.1; its license is included in `webroot/fonts/OFL.txt`.
 
 <a id="support"></a>
 
@@ -690,7 +682,7 @@ StevenBlock is built and maintained in spare time. If it keeps your phone clean,
 
 - ⭐ **Star the repository** — it helps others find StevenBlock.
 - 📣 **Share it** with friends who root their phones.
-- 🐞 **Report bugs** with the **📋 Report** from **🩺 Health Check** — it contains everything that's needed, and your Private DNS address is shortened. The log part can include domains from your rules, so look it over before you share it.
+- 🐞 **Report bugs** with the **📋 Report** from **🩺 Health check** — it contains everything that's needed, and your Private DNS address is shortened. The log part can include domains from your rules, so look it over before you share it.
 
 <a id="community"></a>
 

@@ -1,5 +1,6 @@
 package stevenblock;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -1008,21 +1009,16 @@ public final class Fetch {
         InputStream in = null;
         try {
             in = new FileInputStream(f);
-            byte[] buf = new byte[max + 1];
-            int n = 0;
-            while (n < buf.length) {
-                int r = in.read(buf, n, buf.length - n);
-                if (r < 0) {
-                    break;
+            ByteArrayOutputStream out = new ByteArrayOutputStream(16384);
+            byte[] buf = new byte[16384];
+            int r;
+            while ((r = in.read(buf)) >= 0) {
+                if (out.size() + r > max) {
+                    return null;
                 }
-                n += r;
+                out.write(buf, 0, r);
             }
-            if (n > max) {
-                return null;
-            }
-            byte[] out = new byte[n];
-            System.arraycopy(buf, 0, out, 0, n);
-            return out;
+            return out.toByteArray();
         } catch (IOException e) {
             return null;
         } finally {

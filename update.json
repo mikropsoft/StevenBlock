@@ -1,6 +1,6 @@
 {
-  "version": "v4.0",
-  "versionCode": 4000,
+  "version": "v5.0",
+  "versionCode": 5000,
   "zipUrl": "https://github.com/mikropsoft/StevenBlock/raw/main/StevenBlock.zip",
   "changelog": "https://raw.githubusercontent.com/mikropsoft/StevenBlock/main/CHANGELOG.md"
 }
